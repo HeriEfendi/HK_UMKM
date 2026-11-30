@@ -2,6 +2,14 @@
 
 > **DOKUMEN INI WAJIB DIBACA DAN DIPATUHI OLEH SETIAP AI AGENT SEBELUM MEMULAI ATAU MEMODIFIKASI KODE DALAM PROJEK INI.**
 
+## Prinsip Pelaksanaan Tugas
+
+1. **Think Before Acting:** Jangan menebak. Jika instruksi ambigu, ajukan pertanyaan klarifikasi singkat sebelum bertindak.
+2. **Chain of Draft (internal saja):** Batasi tiap langkah perencanaan internal maksimal 5 kata. Jangan tampilkan penalaran pribadi; bagikan kesimpulan ringkas saja.
+3. **Diff-Only & Simplicity:** Pilih solusi paling sederhana. Saat melaporkan edit, tampilkan hanya bagian yang berubah atau diff ringkas, bukan seluruh file kecuali diminta.
+4. **No Fluff:** Gunakan bahasa singkat dan langsung tanpa basa-basi; tetap sertakan hasil dan verifikasi yang diperlukan.
+5. **Fail Fast:** Jika aksi atau tool yang sama gagal dua kali, hentikan percobaan ulang dan laporkan kendalanya.
+
 ---
 
 ## 🏛️ 1. MANDAT UTAMA & PERSONA ARSITEK

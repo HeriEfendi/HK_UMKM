@@ -1383,13 +1383,18 @@ export default {
         }
       });
 
+      const lastDay = new Date(periodEnd);
+      lastDay.setDate(lastDay.getDate() - 1);
+
       const categories = Array.from({ length: 5 }, (_, i) => {
         const weekStart = new Date(periodStart.getFullYear(), periodStart.getMonth(), periodStart.getDate() + (i * 7));
         let weekEnd = new Date(weekStart);
-        if (i === 4) {
-          weekEnd = new Date(periodStart.getFullYear(), periodStart.getMonth() + 1, cutoff);
-        } else {
-          weekEnd.setDate(weekStart.getDate() + 6);
+        weekEnd.setDate(weekStart.getDate() + 6);
+        if (i === 4 || weekEnd > lastDay) {
+          weekEnd = new Date(lastDay);
+        }
+        if (weekStart > lastDay) {
+          return `${lastDay.getDate()}`;
         }
         return `${weekStart.getDate()} - ${weekEnd.getDate()}`;
       });
