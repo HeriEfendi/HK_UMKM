@@ -1,19 +1,14 @@
 <template>
   <ion-page class="app-page">
-    <ion-header class="app-header">
-      <ion-toolbar class="app-toolbar">
-        <div class="app-hero" style="display: flex; flex-direction: column; gap: 8px;">
-          <div style="display: flex; align-items: center; justify-content: space-between;">
-            <ion-title class="app-hero-title" style="padding: 0;">Personal Todo</ion-title>
-            <ion-buttons style="margin: 0;">
-              <button class="btn btn-action primary btn-md" @click="openDialog()">
-                <ion-icon :icon="addOutline" class="me-1" /> Tambah
-              </button>
-            </ion-buttons>
-          </div>
-          <p class="app-hero-subtitle" style="margin: 0;">Atur tugas pribadi dengan ringkasan, deadline, dan status yang jelas.</p>
-        </div>
-      </ion-toolbar>
+    <AppPageHeader
+      title="Personal Todo"
+      subtitle="Atur tugas pribadi dengan ringkasan, deadline, dan status yang jelas."
+    >
+      <template #actions>
+        <AppButton variant="primary" size="md" :icon="addOutline" @click="openDialog()">
+          Tambah
+        </AppButton>
+      </template>
 
       <!-- Main Tab Segment -->
       <div class="px-3 pt-2">
@@ -26,50 +21,25 @@
           </ion-segment-button>
         </ion-segment>
       </div>
-
-    </ion-header>
+    </AppPageHeader>
 
     <ion-content class="app-content-wrap">
       <!-- DASHBOARD TAB CONTENT -->
       <div v-show="activeTab === 'dashboard'">
         <!-- Metrics Grid -->
         <ion-grid class="mx-2 mb-4 mt-2">
-          <ion-row>
+          <ion-row class="g-2">
             <ion-col size="6" size-sm="4" size-md="3">
-              <ion-card class="mobile-card m-0 h-100">
-                <ion-card-content class="py-3">
-                  <small class="text-muted d-block text-xs">Total Task</small>
-                  <div class="fs-6 fw-black text-indigo mt-1">{{ metrics.total }}</div>
-                  <small class="text-muted mt-1 d-block small">Semua tugas pribadi</small>
-                </ion-card-content>
-              </ion-card>
+              <MetricCard title="Total Task" :value="metrics.total" subtitle="Semua tugas pribadi" color="indigo" />
             </ion-col>
             <ion-col size="6" size-sm="4" size-md="3">
-              <ion-card class="mobile-card m-0 h-100">
-                <ion-card-content class="py-3">
-                  <small class="text-muted d-block text-xs">Sedang Berjalan</small>
-                  <div class="fs-6 fw-black text-warning mt-1">{{ metrics.inProgress }}</div>
-                  <small class="text-muted mt-1 d-block small">Tugas aktif</small>
-                </ion-card-content>
-              </ion-card>
+              <MetricCard title="Sedang Berjalan" :value="metrics.inProgress" subtitle="Tugas aktif" color="warning" />
             </ion-col>
             <ion-col size="6" size-sm="4" size-md="3">
-              <ion-card class="mobile-card m-0 h-100">
-                <ion-card-content class="py-3">
-                  <small class="text-muted d-block text-xs">Selesai</small>
-                  <div class="fs-6 fw-black text-success mt-1">{{ metrics.done }}</div>
-                  <small class="text-muted mt-1 d-block small">Tugas selesai</small>
-                </ion-card-content>
-              </ion-card>
+              <MetricCard title="Selesai" :value="metrics.done" subtitle="Tugas selesai" color="success" />
             </ion-col>
             <ion-col size="6" size-sm="4" size-md="3">
-              <ion-card class="mobile-card m-0 h-100">
-                <ion-card-content class="py-3">
-                  <small class="text-muted d-block text-xs">Due Hari Ini</small>
-                  <div class="fs-6 fw-black text-danger mt-1">{{ metrics.dueToday }}</div>
-                  <small class="text-muted mt-1 d-block small">Tugas mendesak</small>
-                </ion-card-content>
-              </ion-card>
+              <MetricCard title="Due Hari Ini" :value="metrics.dueToday" subtitle="Tugas mendesak" color="danger" />
             </ion-col>
           </ion-row>
         </ion-grid>
@@ -122,20 +92,21 @@
           </div>
 
           <!-- Filter chips -->
-          <div class="mx-3 my-2 d-flex gap-2 overflow-x-auto" style="scrollbar-width: none;">
-            <button
-              v-for="opt in statusFilterOptions"
-              :key="opt.value"
-              class="btn btn-action primary chip-btn btn-md"
-              :class="filterStatus === opt.value ? 'pill-badge primary' : 'pill-badge secondary'"
-              @click="filterStatus = opt.value"
-              style="margin: 0;"
+          <div class="mx-2 my-2">
+            <AppFilterChips
+              v-model="filterStatus"
+              no-margin
+              :options="statusFilterOptions.map(opt => ({
+                label: opt.label,
+                value: opt.value,
+                count: filterCount(opt.value)
+              }))"
             >
-              {{ opt.label }}
-              <ion-badge slot="end" class="ms-2 small-badge">{{ filterCount(opt.value) }}</ion-badge>
-            </button>
-            <button class="btn btn-action outline chip-btn btn-md" style="margin: 0;" @click="refreshTasks">Refresh</button>
-            <button class="btn btn-action success chip-btn btn-md" style="margin: 0;" @click="exportExcel">Export</button>
+              <template #append>
+                <AppButton variant="outline" size="sm" pill @click="refreshTasks">Refresh</AppButton>
+                <AppButton variant="success" size="sm" pill @click="exportExcel">Export</AppButton>
+              </template>
+            </AppFilterChips>
           </div>
         </div>
         <!-- Empty State -->
@@ -163,13 +134,9 @@
                       <span :class="['pill-badge', getStatusClass(task.status)]">{{ task.status }}</span>
                       <span :class="['pill-badge', getPriorityClass(task.priority)]">{{ task.priority || 'Medium' }}</span>
                     </div>
-                    <div class="d-flex gap-2">
-                      <button class="btn btn-light btn-md text-primary" @click.stop="startEdit(task)" title="Edit">
-                        <ion-icon :icon="pencilOutline" />
-                      </button>
-                      <button class="btn btn-light btn-md text-danger" @click.stop="confirmDelete(task.id)" title="Hapus">
-                        <ion-icon :icon="trashOutline" />
-                      </button>
+                    <div class="d-flex gap-1">
+                      <AppButton variant="ghost-primary" size="sm" icon-only :icon="pencilOutline" title="Edit" @click.stop="startEdit(task)" />
+                      <AppButton variant="ghost-danger" size="sm" icon-only :icon="trashOutline" title="Hapus" @click.stop="confirmDelete(task.id)" />
                     </div>
                   </div>
                   <ion-card-title class="mobile-card-title mt-2" :class="{'text-decoration-line-through': task.status === 'DONE'}">{{ task.title }}</ion-card-title>
@@ -215,61 +182,68 @@
     <ion-modal :is-open="dialogVisible" @didDismiss="closeDialog">
       <AppModalHeader :title="editMode ? 'Edit Todo Pribadi' : 'Tambah Todo Pribadi'" @close="closeDialog" />
       <ion-content class="ion-padding modal-content">
-        <div class="form-container mb-4">
-          <div class="form-section">
-            <label class="form-label">Judul Task <span class="text-danger">*</span></label>
-            <input v-model="newTask.title" class="form-control app-control" placeholder="Judul tugas..." required />
-          </div>
-          
-          <div class="form-section">
-            <div class="row g-2">
-              <div class="col-6">
-                <label class="form-label">Target</label>
-                <input v-model="newTask.target_time" class="form-control app-control" placeholder="Contoh: 2 hari" />
-              </div>
-              <div class="col-6">
-                <label class="form-label">Due Date</label>
-                <input type="date" v-model="newTask.due_date" class="form-control app-control" />
-              </div>
+        <div class="form-container px-1 mb-4">
+          <AppInput
+            v-model="newTask.title"
+            label="Judul Task"
+            placeholder="Judul tugas..."
+            required
+            no-margin
+          />
+
+          <div class="row g-2">
+            <div class="col-6">
+              <AppInput
+                v-model="newTask.target_time"
+                label="Target"
+                placeholder="Contoh: 2 hari"
+                no-margin
+              />
+            </div>
+            <div class="col-6">
+              <AppInput
+                v-model="newTask.due_date"
+                label="Due Date"
+                type="date"
+                no-margin
+              />
             </div>
           </div>
 
-          <div class="form-section">
-            <div class="row g-2">
-              <div class="col-6">
-                <label class="form-label">Prioritas</label>
-                <select v-model="newTask.priority" class="form-select app-control">
-                  <option>Highest</option>
-                  <option>High</option>
-                  <option>Medium</option>
-                  <option>Low</option>
-                </select>
-              </div>
-              <div class="col-6">
-                <label class="form-label">Status</label>
-                <select v-model="newTask.status" class="form-select app-control">
-                  <option>TO DO</option>
-                  <option>IN PROGRESS</option>
-                  <option>DONE</option>
-                </select>
-              </div>
+          <div class="row g-2">
+            <div class="col-6">
+              <AppSelect
+                v-model="newTask.priority"
+                label="Prioritas"
+                :options="['Highest', 'High', 'Medium', 'Low']"
+                no-margin
+              />
+            </div>
+            <div class="col-6">
+              <AppSelect
+                v-model="newTask.status"
+                label="Status"
+                :options="['TO DO', 'IN PROGRESS', 'DONE']"
+                no-margin
+              />
             </div>
           </div>
 
-          <div class="form-section">
-            <label class="form-label">Deskripsi</label>
-            <textarea v-model="newTask.description" class="form-control app-control form-control-textarea" rows="3" placeholder="Detail tugas..."></textarea>
-          </div>
+          <AppTextarea
+            v-model="newTask.description"
+            label="Deskripsi"
+            :rows="3"
+            placeholder="Detail tugas..."
+            no-margin
+          />
         </div>
       </ion-content>
-      <ion-footer>
-        <div style="padding: 12px; background-color: #ecf3fd;">
-          <div class="form-actions gap-2">
-            <button type="button" class="btn btn-action light w-100 m-0" @click="closeDialog">Batal</button>
-            <button type="button" class="btn btn-action primary w-100 m-0" @click="saveTodo">Simpan</button>
-          </div>
-        </div>
-      </ion-footer>
+      <AppModalFooter
+        submit-text="Simpan"
+        cancel-text="Batal"
+        @cancel="closeDialog"
+        @submit="saveTodo"
+      />
     </ion-modal>
 
     <!-- Confirmation Delete Alert -->

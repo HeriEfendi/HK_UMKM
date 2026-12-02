@@ -1,20 +1,15 @@
 <template>
   <ion-page class="app-page">
-    <ion-header class="app-header">
-      <ion-toolbar class="app-toolbar">
-        <div class="app-hero">
-          <div class="d-flex align-items-center justify-content-between">
-            <ion-title class="app-hero-title">Kontak & Pelanggan</ion-title>
-            <ion-buttons slot="end">
-              <ion-button class="btn-action primary" @click="createUser">
-                <ion-icon slot="start" :icon="addOutline" /> Tambah Kontak
-              </ion-button>
-            </ion-buttons>
-          </div>
-          <p class="app-hero-subtitle">Kelola database pelanggan, pemasok (supplier), riwayat belanja, dan buku utang.</p>
-        </div>
-      </ion-toolbar>
-    </ion-header>
+    <AppPageHeader
+      title="Kontak & Pelanggan"
+      subtitle="Kelola database pelanggan, pemasok (supplier), riwayat belanja, dan buku utang."
+    >
+      <template #actions>
+        <AppButton variant="primary" size="md" :icon="addOutline" @click="createUser">
+          Tambah Kontak
+        </AppButton>
+      </template>
+    </AppPageHeader>
 
     <ion-content class="app-content-wrap">
       <div class="ion-padding">
@@ -60,15 +55,9 @@
               </div>
 
               <div class="d-flex align-items-center gap-1 flex-shrink-0">
-                <button class="btn btn-light btn-sm text-indigo" @click="openHistoryModal(user)" title="Riwayat Transaksi & Utang (M-06)">
-                  <ion-icon :icon="receiptOutline" />
-                </button>
-                <button class="btn btn-light btn-sm text-primary" @click="editUser(user.id)" title="Edit">
-                  <ion-icon :icon="createOutline" />
-                </button>
-                <button class="btn btn-light btn-sm text-danger" @click="deleteUser(user.id)" title="Hapus">
-                  <ion-icon :icon="trashOutline" />
-                </button>
+                <AppButton variant="ghost-indigo" size="sm" icon-only :icon="receiptOutline" title="Riwayat Transaksi & Utang (M-06)" @click="openHistoryModal(user)" />
+                <AppButton variant="ghost-primary" size="sm" icon-only :icon="createOutline" title="Edit" @click="editUser(user.id)" />
+                <AppButton variant="ghost-danger" size="sm" icon-only :icon="trashOutline" title="Hapus" @click="deleteUser(user.id)" />
               </div>
             </div>
           </div>
@@ -95,13 +84,15 @@
               <h5 class="fw-bold text-dark mb-0">{{ selectedContact.name }}</h5>
               <small class="text-muted">{{ selectedContact.role || 'Pelanggan' }} • {{ selectedContact.phone || 'Tanpa No. HP' }}</small>
             </div>
-            <button 
-              v-if="selectedContact.phone" 
-              class="btn btn-sm btn-success d-flex align-items-center gap-1"
+            <AppButton
+              v-if="selectedContact.phone"
+              variant="success"
+              size="sm"
+              :icon="logoWhatsapp"
               @click="openWhatsApp(selectedContact.phone)"
             >
-              <ion-icon :icon="logoWhatsapp" /> Chat WA
-            </button>
+              Chat WA
+            </AppButton>
           </div>
         </div>
 

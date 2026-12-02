@@ -15,7 +15,18 @@ import SearchInput from './components/SearchInput.vue'
 import EmptyState from './components/EmptyState.vue'
 import AppButton from './components/AppButton.vue'
 import AppInput from './components/AppInput.vue'
+import AppTextarea from './components/AppTextarea.vue'
+import AppSelect from './components/AppSelect.vue'
+import AppDropdown from './components/AppDropdown.vue'
+import AppCheckbox from './components/AppCheckbox.vue'
+import AppToggle from './components/AppToggle.vue'
+import AppOptionGroup from './components/AppOptionGroup.vue'
 import AppModalHeader from './components/AppModalHeader.vue'
+import AppModalFooter from './components/AppModalFooter.vue'
+import AppPageHeader from './components/AppPageHeader.vue'
+import AppFilterChips from './components/AppFilterChips.vue'
+import AppAttachmentField from './components/AppAttachmentField.vue'
+import AppImagePreviewModal from './components/AppImagePreviewModal.vue'
 import LoadMoreFooter from './components/LoadMoreFooter.vue'
 import MetricCard from './components/MetricCard.vue'
 import AppToast from './components/AppToast.vue'
@@ -54,7 +65,18 @@ async function initializeApp() {
   app.component('EmptyState', EmptyState);
   app.component('AppButton', AppButton);
   app.component('AppInput', AppInput);
+  app.component('AppTextarea', AppTextarea);
+  app.component('AppSelect', AppSelect);
+  app.component('AppDropdown', AppDropdown);
+  app.component('AppCheckbox', AppCheckbox);
+  app.component('AppToggle', AppToggle);
+  app.component('AppOptionGroup', AppOptionGroup);
   app.component('AppModalHeader', AppModalHeader);
+  app.component('AppModalFooter', AppModalFooter);
+  app.component('AppPageHeader', AppPageHeader);
+  app.component('AppFilterChips', AppFilterChips);
+  app.component('AppAttachmentField', AppAttachmentField);
+  app.component('AppImagePreviewModal', AppImagePreviewModal);
   app.component('LoadMoreFooter', LoadMoreFooter);
   app.component('MetricCard', MetricCard);
   app.component('AppToast', AppToast);

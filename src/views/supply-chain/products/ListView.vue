@@ -1,20 +1,15 @@
 <template>
   <ion-page>
-    <ion-header class="app-header">
-      <ion-toolbar class="app-toolbar">
-        <div class="app-hero" style="display: flex; flex-direction: column; gap: 8px; padding: 12px 16px;">
-          <div style="display: flex; align-items: center; justify-content: space-between;">
-            <ion-title style="padding: 0; font-size: 1.25rem;">Manajemen Produk</ion-title>
-            <ion-buttons style="margin: 0;">
-              <ion-button class="btn-action primary" @click="openCreate">
-                <ion-icon slot="start" :icon="addOutline" /> Tambah
-              </ion-button>
-            </ion-buttons>
-          </div>
-          <p style="margin: 0; font-size: 0.85rem; color: #6c757d;">Kelola daftar produk, stok, dan kategori untuk operasional bisnis Anda.</p>
-        </div>
-      </ion-toolbar>
-    </ion-header>
+    <AppPageHeader
+      title="Manajemen Produk"
+      subtitle="Kelola daftar produk, stok, dan kategori untuk operasional bisnis Anda."
+    >
+      <template #actions>
+        <AppButton variant="primary" size="md" :icon="addOutline" @click="openCreate">
+          Tambah
+        </AppButton>
+      </template>
+    </AppPageHeader>
 
     <ion-content class="app-content-wrap bg-light">
       <!-- Search Bar -->
@@ -23,58 +18,33 @@
           v-model="searchQuery" 
           placeholder="Cari nama produk..." 
           size="sm" 
-          class="mb-3" 
+          class="mb-2" 
         />
 
         <!-- Category Filter Chips -->
-        <div class="filter-chips--mobile mb-2">
-          <button 
-            type="button" 
-            class="btn btn-action btn-sm me-1"
-            :class="selectedCategory === 'all' ? 'primary' : 'light'"
-            @click="selectedCategory = 'all'"
-          >
-            Semua Kategori
-          </button>
-          <button 
-            v-for="cat in categories" 
-            :key="cat.id"
-            type="button" 
-            class="btn btn-action btn-sm me-1"
-            :class="selectedCategory === cat.id ? 'primary' : 'light'"
-            @click="selectedCategory = cat.id"
-          >
-            {{ cat.name }}
-          </button>
-        </div>
+        <AppFilterChips
+          v-model="selectedCategory"
+          size="sm"
+          class="mb-2"
+          no-margin
+          :options="[
+            { label: 'Semua Kategori', value: 'all' },
+            ...categories.map(cat => ({ label: cat.name, value: cat.id }))
+          ]"
+        />
 
         <!-- Status Filter Chips (M-04) -->
-        <div class="filter-chips--mobile mb-3">
-          <button 
-            type="button" 
-            class="btn btn-xs rounded-pill me-1"
-            :class="statusFilter === 'all' ? 'btn-dark' : 'btn-outline-secondary'"
-            @click="statusFilter = 'all'"
-          >
-            Semua Status
-          </button>
-          <button 
-            type="button" 
-            class="btn btn-xs rounded-pill me-1"
-            :class="statusFilter === 'low_stock' ? 'btn-warning text-dark' : 'btn-outline-warning text-dark'"
-            @click="statusFilter = 'low_stock'"
-          >
-            ⚠️ Stok Menipis
-          </button>
-          <button 
-            type="button" 
-            class="btn btn-xs rounded-pill me-1"
-            :class="statusFilter === 'near_expired' ? 'btn-danger' : 'btn-outline-danger'"
-            @click="statusFilter = 'near_expired'"
-          >
-            ⏳ Mendekati / Lewat Expired
-          </button>
-        </div>
+        <AppFilterChips
+          v-model="statusFilter"
+          size="sm"
+          class="mb-3"
+          no-margin
+          :options="[
+            { label: 'Semua Status', value: 'all', variant: 'dark' },
+            { label: 'Stok Menipis', emoji: '⚠️', value: 'low_stock', variant: 'warning' },
+            { label: 'Mendekati / Lewat Expired', emoji: '⏳', value: 'near_expired', variant: 'danger' }
+          ]"
+        />
       </div>
 
       <!-- Empty State -->
@@ -134,10 +104,10 @@
                   </div>
 
                   <div class="d-flex gap-1">
-                    <button class="btn btn-light btn-sm flex-fill text-primary" @click="openEdit(product)" title="Edit Produk"><ion-icon :icon="createOutline" /></button>
-                    <button class="btn btn-light btn-sm flex-fill text-info" @click="duplicateProduct(product)" title="Duplikat Produk (B-07)"><ion-icon :icon="copyOutline" /></button>
-                    <button class="btn btn-light btn-sm flex-fill text-dark" @click="openLabelModal(product)" title="Cetak Barcode (B-03)"><ion-icon :icon="barcodeOutline" /></button>
-                    <button class="btn btn-light btn-sm flex-fill text-danger" @click="confirmDelete(product.id)" title="Hapus"><ion-icon :icon="trashOutline" /></button>
+                    <AppButton variant="ghost-primary" size="sm" icon-only class="flex-fill" :icon="createOutline" title="Edit Produk" @click="openEdit(product)" />
+                    <AppButton variant="ghost-info" size="sm" icon-only class="flex-fill" :icon="copyOutline" title="Duplikat Produk (B-07)" @click="duplicateProduct(product)" />
+                    <AppButton variant="ghost-dark" size="sm" icon-only class="flex-fill" :icon="barcodeOutline" title="Cetak Barcode (B-03)" @click="openLabelModal(product)" />
+                    <AppButton variant="ghost-danger" size="sm" icon-only class="flex-fill" :icon="trashOutline" title="Hapus" @click="confirmDelete(product.id)" />
                   </div>
                 </div>
               </ion-card-content>
@@ -183,12 +153,12 @@
             </div>
 
             <div class="mt-4 d-flex flex-column gap-2">
-              <button class="btn btn-action primary py-2 fw-bold d-flex align-items-center justify-content-center gap-2" @click="printBarcodeLabel">
-                <ion-icon :icon="printOutline" /> Cetak Label Stiker
-              </button>
-              <button class="btn btn-action light py-2" @click="labelModalOpen = false">
+              <AppButton variant="primary" block :icon="printOutline" @click="printBarcodeLabel">
+                Cetak Label Stiker
+              </AppButton>
+              <AppButton variant="light" block @click="labelModalOpen = false">
                 Tutup
-              </button>
+              </AppButton>
             </div>
           </div>
         </ion-content>

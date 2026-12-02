@@ -31,14 +31,12 @@
             <img src="/profil.jpg" alt="Foto Profil" style="width: 60px; height: 60px; border-radius: 50%; object-fit: cover;" />
             <div class="ms-3">
               <div class="d-flex gap-2">
-                <ion-buttons class="app-action-row">
-                  <ion-button class="btn-action primary" href="mailto:hheri58@gmail.com">
-                    <ion-icon slot="start" :icon="mailOutline" /> Email
-                  </ion-button>
-                  <ion-button class="btn-action dark" href="https://github.com/HeriEfendi" target="_blank">
-                    <ion-icon slot="start" :icon="logoGithub" /> GitHub
-                  </ion-button>
-                </ion-buttons>              
+                <AppButton variant="primary" :icon="mailOutline" href="mailto:hheri58@gmail.com">
+                  Email
+                </AppButton>
+                <AppButton variant="dark" :icon="logoGithub" href="https://github.com/HeriEfendi" target="_blank">
+                  GitHub
+                </AppButton>
               </div>
             </div>
           </div>

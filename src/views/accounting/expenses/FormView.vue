@@ -1,15 +1,9 @@
 <template>
   <ion-page class="app-page">
-    <ion-header class="app-header">
-      <ion-toolbar class="app-toolbar">
-        <div class="app-hero">
-          <div>
-            <ion-title class="app-hero-title">{{ isEdit ? 'Edit Pengeluaran' : 'Tambah Pengeluaran' }}</ion-title>
-            <p class="app-hero-subtitle">Catat pengeluaran Anda dan potong saldo akun bank secara otomatis.</p>
-          </div>
-        </div>
-      </ion-toolbar>
-    </ion-header>
+    <AppPageHeader
+      :title="isEdit ? 'Edit Pengeluaran' : 'Tambah Pengeluaran'"
+      subtitle="Catat pengeluaran Anda dan potong saldo akun bank secara otomatis."
+    />
 
     <ion-content class="app-content-wrap">
       <div v-if="!loaded" class="loading-state text-center py-5">
@@ -20,170 +14,88 @@
       <ion-card v-else class="mobile-card mx-3">
         <ion-card-content>
           <div class="form-stack">
-            <div class="field-group">
-              <label class="field-label">Deskripsi / Keperluan</label>
-              <input type="text" v-model="form.description" class="form-control app-control" placeholder="Contoh: Beli Bahan Baku, Bayar Listrik Toko" />
-            </div>
-            
-            <div class="field-group">
-              <label class="field-label">Jumlah (Rp)</label>
-              <NumberInput v-model="form.amount" placeholder="0" />
-            </div>
+            <AppInput
+              v-model="form.description"
+              label="Deskripsi / Keperluan"
+              placeholder="Contoh: Beli Bahan Baku, Bayar Listrik Toko"
+              required
+              no-margin
+            />
 
-            <div class="field-group">
-              <label class="field-label">Tanggal</label>
-              <input type="date" v-model="form.date" class="form-control app-control" />
-            </div>
+            <NumberInput
+              v-model="form.amount"
+              label="Jumlah (Rp)"
+              placeholder="0"
+              required
+              no-margin
+            />
 
-            <div class="field-group">
-              <label class="field-label">Kategori Biaya (M-05)</label>
-              <select v-model="selectedCategoryChoice" class="form-control app-control" @change="onCategoryChange">
-                <option v-for="cat in categories" :key="cat" :value="cat">{{ cat }}</option>
-                <option value="__custom__">+ Kategori Kustom Baru...</option>
-              </select>
-            </div>
+            <AppInput
+              v-model="form.date"
+              label="Tanggal"
+              type="date"
+              required
+              no-margin
+            />
 
-            <div v-if="selectedCategoryChoice === '__custom__'" class="field-group">
-              <label class="field-label text-primary">Tulis Nama Kategori Kustom</label>
-              <input type="text" v-model="customCategoryText" class="form-control app-control" placeholder="Contoh: Pemeliharaan Mesin, Iklan IG" />
-            </div>
+            <AppSelect
+              v-model="form.category"
+              label="Kategori Biaya (M-05)"
+              :options="categories"
+              allow-custom
+              custom-label="Tulis Nama Kategori Kustom"
+              custom-placeholder="Contoh: Pemeliharaan Mesin, Iklan IG"
+              no-margin
+            />
 
-            <div class="field-group">
-              <label class="field-label">Sumber Dana / Rekening</label>
-              <select v-model="form.accountId" class="form-control app-control">
-                <option :value="null">-- Tanpa Potong Saldo (Hanya Catat) --</option>
-                <option v-for="acc in accounts" :key="acc.id" :value="acc.id">{{ acc.name }}</option>
-              </select>
-              <small class="text-muted" v-if="form.accountId">Memilih akun bank akan otomatis memotong saldo tabungan terkait.</small>
-            </div>
+            <AppSelect
+              v-model="form.accountId"
+              label="Sumber Dana / Rekening"
+              :options="accountOptions"
+              :hint="form.accountId ? 'Memilih akun bank akan otomatis memotong saldo tabungan terkait.' : ''"
+              no-margin
+            />
 
-            <!-- LAMPIRAN NOTA / BUKTI BAYAR -->
-            <div class="field-group mt-2">
-              <label class="field-label d-flex justify-content-between align-items-center mb-1">
-                <span>Lampiran Nota / Struk (Opsional)</span>
-                <span v-if="attachmentBlob" class="badge bg-success text-white" style="font-size: 11px;">
-                  {{ attachmentFormat }} • {{ formatFileSize(attachmentSize) }}
-                </span>
-              </label>
-
-              <!-- Upload buttons if no attachment -->
-              <div v-if="!attachmentPreviewUrl && !compressing" class="attachment-actions-box">
-                <div class="d-flex gap-2">
-                  <button
-                    type="button"
-                    class="btn btn-outline-primary flex-fill d-flex align-items-center justify-content-center gap-2 py-2"
-                    @click="handleCameraCapture"
-                  >
-                    <ion-icon :icon="cameraOutline" style="font-size: 1.25rem;" />
-                    <span class="fw-semibold">Jepret Kamera</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    class="btn btn-outline-secondary flex-fill d-flex align-items-center justify-content-center gap-2 py-2"
-                    @click="handleGalleryPick"
-                  >
-                    <ion-icon :icon="imageOutline" style="font-size: 1.25rem;" />
-                    <span class="fw-semibold">Pilih Galeri</span>
-                  </button>
-                </div>
-
-                <!-- Fallback file input for web/desktop -->
-                <input
-                  type="file"
-                  ref="fileInputRef"
-                  accept="image/*"
-                  class="d-none"
-                  @change="onFileInputChange"
-                />
-
-                <small class="text-muted d-block mt-2" style="font-size: 11px;">
-                  ⚡ Otomatis di-resize &amp; kompres ke format <strong>WebP</strong> (ringan di DB, hemat memori, dan tetap jernih).
-                </small>
-              </div>
-
-              <!-- Compressing Loading State -->
-              <div v-else-if="compressing" class="text-center p-3 border rounded bg-light">
-                <ion-spinner name="crescent" color="primary" />
-                <p class="text-xs text-muted mb-0 mt-2">Mengompres &amp; mengoptimalkan nota ke WebP...</p>
-              </div>
-
-              <!-- Preview Card if attachment exists -->
-              <div v-else class="attachment-preview-card border rounded p-2 bg-light">
-                <div class="d-flex align-items-center gap-3">
-                  <img
-                    :src="attachmentPreviewUrl"
-                    alt="Preview Nota"
-                    class="rounded border shadow-sm cursor-pointer"
-                    style="width: 70px; height: 70px; object-fit: cover; background: #fff;"
-                    @click="showZoomModal = true"
-                  />
-                  <div class="flex-grow-1" style="min-width: 0;">
-                    <div class="fw-bold text-dark text-truncate" style="font-size: 13px;">
-                      {{ attachmentFileName || 'Nota_Pengeluaran.webp' }}
-                    </div>
-                    <div class="text-muted" style="font-size: 11px;">
-                      Ukuran: <strong class="text-success">{{ formatFileSize(attachmentSize) }}</strong>
-                      <span v-if="attachmentDimensions"> • {{ attachmentDimensions }}</span>
-                    </div>
-                    <div class="mt-1 d-flex gap-2">
-                      <button
-                        type="button"
-                        class="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-1 py-0 px-2"
-                        style="font-size: 11px;"
-                        @click="showZoomModal = true"
-                      >
-                        <ion-icon :icon="eyeOutline" /> Lihat Penuh
-                      </button>
-                      <button
-                        type="button"
-                        class="btn btn-sm btn-outline-danger d-inline-flex align-items-center gap-1 py-0 px-2"
-                        style="font-size: 11px;"
-                        @click="removeAttachment"
-                      >
-                        <ion-icon :icon="trashOutline" /> Hapus
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
+            <AppAttachmentField
+              ref="attachmentFieldRef"
+              label="Lampiran Nota / Struk (Opsional)"
+              hint="⚡ Otomatis di-resize & kompres ke format WebP (ringan di DB, hemat memori, dan tetap jernih)."
+              :preview-url="attachmentPreviewUrl || ''"
+              :file-name="attachmentFileName"
+              :file-size="attachmentSize"
+              :dimensions="attachmentDimensions"
+              :format-label="attachmentFormat"
+              :loading="compressing"
+              no-margin
+              @camera="handleCameraCapture"
+              @gallery="handleGalleryPick"
+              @file-selected="onFileSelected"
+              @zoom="showZoomModal = true"
+              @remove="removeAttachment"
+            />
           </div>
 
           <div class="mobile-card-footer mt-4">
-            <ion-button class="btn-action light" router-link="/expenses">Batal</ion-button>
-            <ion-button class="btn-action primary" @click="onSubmit" :disabled="!form.description || form.amount <= 0 || compressing">
+            <AppButton variant="light" to="/expenses">Batal</AppButton>
+            <AppButton
+              variant="primary"
+              :disabled="!form.description || form.amount <= 0 || compressing"
+              @click="onSubmit"
+            >
               {{ isEdit ? 'Simpan Perubahan' : 'Simpan' }}
-            </ion-button>
+            </AppButton>
           </div>
         </ion-card-content>
       </ion-card>
 
-      <!-- Zoom Modal -->
-      <ion-modal :is-open="showZoomModal" @didDismiss="showZoomModal = false">
-        <ion-header>
-          <ion-toolbar>
-            <ion-title>Lampiran Nota</ion-title>
-            <ion-buttons slot="end">
-              <ion-button @click="showZoomModal = false">
-                <ion-icon :icon="closeOutline" />
-              </ion-button>
-            </ion-buttons>
-          </ion-toolbar>
-        </ion-header>
-        <ion-content class="ion-padding text-center">
-          <div class="d-flex flex-column align-items-center justify-content-center h-100">
-            <img
-              :src="attachmentPreviewUrl"
-              alt="Nota Lengkap"
-              style="max-width: 100%; max-height: 75vh; object-fit: contain; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);"
-            />
-            <div class="mt-3 text-muted text-xs">
-              {{ attachmentFileName }} • {{ attachmentFormat }} • {{ formatFileSize(attachmentSize) }}
-            </div>
-          </div>
-        </ion-content>
-      </ion-modal>
+      <AppImagePreviewModal
+        :is-open="showZoomModal"
+        title="Lampiran Nota"
+        alt="Nota Lengkap"
+        :image-url="attachmentPreviewUrl || ''"
+        :meta-text="attachmentBlob ? `${attachmentFileName} • ${attachmentFormat} • ${formatFileSize(attachmentSize)}` : ''"
+        @close="showZoomModal = false"
+      />
     </ion-content>
   </ion-page>
 </template>
@@ -196,24 +108,10 @@ import { expensesRepo, savingAccountsRepo, savingTransactionsRepo, expenseAttach
 import {
   IonPage,
   IonContent,
-  IonHeader,
-  IonToolbar,
-  IonTitle,
-  IonButton,
   IonSpinner,
   IonCard,
-  IonCardContent,
-  IonIcon,
-  IonModal,
-  IonButtons
+  IonCardContent
 } from '@ionic/vue'
-import {
-  cameraOutline,
-  imageOutline,
-  trashOutline,
-  eyeOutline,
-  closeOutline
-} from 'ionicons/icons'
 import {
   compressReceiptImage,
   capturePhotoFromCamera,
@@ -225,25 +123,17 @@ export default {
   components: {
     IonPage,
     IonContent,
-    IonHeader,
-    IonToolbar,
-    IonTitle,
-    IonButton,
     IonSpinner,
     IonCard,
-    IonCardContent,
-    IonIcon,
-    IonModal,
-    IonButtons
+    IonCardContent
   },
   setup() {
     const route = useRoute()
     const router = useRouter()
     const loaded = ref(false)
     const accounts = ref([])
-    const fileInputRef = ref(null)
+    const attachmentFieldRef = ref(null)
 
-    // Attachment state
     const attachmentBlob = ref(null)
     const attachmentMime = ref('image/webp')
     const attachmentFileName = ref('')
@@ -254,7 +144,7 @@ export default {
     const attachmentChanged = ref(false)
     const compressing = ref(false)
     const showZoomModal = ref(false)
-    
+
     const categories = [
       'Makanan & Minuman',
       'Transportasi & Bensin',
@@ -272,9 +162,6 @@ export default {
       'Lain-lain'
     ]
 
-    const selectedCategoryChoice = ref('Makanan & Minuman')
-    const customCategoryText = ref('')
-
     const form = ref({
       description: '',
       amount: null,
@@ -284,11 +171,10 @@ export default {
       savingTxId: null
     })
 
-    const onCategoryChange = () => {
-      if (selectedCategoryChoice.value !== '__custom__') {
-        form.value.category = selectedCategoryChoice.value
-      }
-    }
+    const accountOptions = computed(() => [
+      { label: '-- Tanpa Potong Saldo (Hanya Catat) --', value: null },
+      ...accounts.value.map((acc) => ({ label: acc.name, value: acc.id }))
+    ])
 
     const isEdit = computed(() => Boolean(route.params.id))
 
@@ -320,8 +206,7 @@ export default {
         }
       } catch (err) {
         console.warn('Camera capture error, fallback to file input:', err)
-        // If native camera fails or denied, trigger standard input
-        fileInputRef.value?.click()
+        attachmentFieldRef.value?.openFilePicker()
       } finally {
         compressing.value = false
       }
@@ -336,16 +221,14 @@ export default {
         }
       } catch (err) {
         console.warn('Gallery pick error, fallback to file input:', err)
-        fileInputRef.value?.click()
+        attachmentFieldRef.value?.openFilePicker()
       } finally {
         compressing.value = false
       }
     }
 
-    const onFileInputChange = async (event) => {
-      const file = event.target.files?.[0]
+    const onFileSelected = async (file) => {
       if (!file) return
-
       try {
         compressing.value = true
         const result = await compressReceiptImage(file, 1200, 0.75)
@@ -357,7 +240,6 @@ export default {
         alert('Gagal mengompres gambar: ' + err.message)
       } finally {
         compressing.value = false
-        event.target.value = ''
       }
     }
 
@@ -379,8 +261,6 @@ export default {
     }
 
     const resetForm = () => {
-      selectedCategoryChoice.value = 'Makanan & Minuman'
-      customCategoryText.value = ''
       form.value = {
         description: '',
         amount: null,
@@ -397,7 +277,7 @@ export default {
       loaded.value = false
       try {
         accounts.value = await savingAccountsRepo.getAll()
-        
+
         if (!isEdit.value) {
           resetForm()
           loaded.value = true
@@ -407,25 +287,15 @@ export default {
         const data = await expensesRepo.getById(Number(route.params.id))
         if (!data) return router.push('/expenses')
 
-        const cat = data.category || 'Lain-lain'
-        if (categories.includes(cat)) {
-          selectedCategoryChoice.value = cat
-          customCategoryText.value = ''
-        } else {
-          selectedCategoryChoice.value = '__custom__'
-          customCategoryText.value = cat
-        }
-
         form.value = {
           description: data.description || '',
           amount: data.amount || 0,
           date: (data.date || new Date().toISOString()).slice(0, 10),
-          category: cat,
+          category: data.category || 'Lain-lain',
           accountId: data.accountId || null,
           savingTxId: data.savingTxId || null
         }
 
-        // Load existing attachment from DB if present
         clearAttachmentPreview()
         attachmentBlob.value = null
         attachmentChanged.value = false
@@ -447,13 +317,9 @@ export default {
     }
 
     const onSubmit = async () => {
-      const finalCat = selectedCategoryChoice.value === '__custom__'
-        ? (customCategoryText.value.trim() || 'Lain-lain')
-        : selectedCategoryChoice.value
-
       const payload = {
         ...form.value,
-        category: finalCat,
+        category: String(form.value.category || '').trim() || 'Lain-lain',
         amount: Number(form.value.amount),
         accountId: form.value.accountId ? Number(form.value.accountId) : null,
         hasAttachment: Boolean(attachmentBlob.value)
@@ -465,7 +331,6 @@ export default {
         if (isEdit.value) {
           expenseId = Number(route.params.id)
 
-          // If previously had a linked saving transaction
           if (payload.savingTxId) {
             if (payload.accountId) {
               await savingTransactionsRepo.update(payload.savingTxId, {
@@ -492,7 +357,6 @@ export default {
 
           await expensesRepo.update(expenseId, payload)
 
-          // Handle attachment changes
           if (attachmentChanged.value) {
             await expenseAttachmentsRepo.deleteByExpenseId(expenseId)
             if (attachmentBlob.value) {
@@ -505,7 +369,6 @@ export default {
             }
           }
         } else {
-          // Create new expense
           if (payload.accountId) {
             const tx = await savingTransactionsRepo.add({
               accountId: payload.accountId,
@@ -550,11 +413,7 @@ export default {
       loaded,
       isEdit,
       categories,
-      accounts,
-      selectedCategoryChoice,
-      customCategoryText,
-      onCategoryChange,
-      // Attachment returns
+      accountOptions,
       attachmentBlob,
       attachmentFileName,
       attachmentSize,
@@ -563,33 +422,13 @@ export default {
       attachmentPreviewUrl,
       compressing,
       showZoomModal,
-      fileInputRef,
+      attachmentFieldRef,
       handleCameraCapture,
       handleGalleryPick,
-      onFileInputChange,
+      onFileSelected,
       removeAttachment,
-      formatFileSize,
-      // Icons
-      cameraOutline,
-      imageOutline,
-      trashOutline,
-      eyeOutline,
-      closeOutline
+      formatFileSize
     }
   }
 }
 </script>
-
-<style scoped>
-.attachment-actions-box button {
-  border-radius: 8px;
-  font-size: 13px;
-}
-.attachment-preview-card {
-  background-color: #f8fafc;
-  border: 1px solid #e2e8f0;
-}
-.cursor-pointer {
-  cursor: pointer;
-}
-</style>

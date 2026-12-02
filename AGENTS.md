@@ -121,18 +121,13 @@ Menggantikan puluhan baris empty state manual di berbagai view dengan ikon serag
 ```
 
 ### 3. `AppButton` — Tombol Aksi Seragam
-Menggabungkan styling `.btn-action`, ikon ionicons, spinner loading, dan varian warna sesuai design system.
+Menggabungkan styling `.btn-action`, ikon ionicons, mode icon-only (`icon-only`), tautan (`to`/`href`), spinner loading, dan varian warna sesuai design system.
 ```html
 <!-- Contoh Penggunaan -->
-<AppButton 
-  variant="primary" 
-  size="sm" 
-  :icon="addOutline" 
-  :loading="submitting" 
-  @click="handleSave"
->
+<AppButton variant="primary" size="md" :icon="addOutline" :loading="submitting" @click="handleSave">
   Simpan Transaksi
 </AppButton>
+<AppButton variant="ghost-primary" size="sm" :icon="createOutline" icon-only title="Edit" @click="editItem" />
 ```
 
 ### 4. `LoadMoreFooter` — Footer Pagination & Lazy Loading
@@ -149,7 +144,7 @@ Mengenkapsulasi `<ion-infinite-scroll>`, tombol manual *"Muat Lebih Banyak"*, se
 ```
 
 ### 5. `MetricCard` — Kartu KPI & Snapshot Ringkasan
-Standar kartu ringkasan keuangan dan analitik dengan tipografi rapi, penyesuaian dark-mode, dan badge status.
+Standar kartu ringkasan keuangan dan analitik dengan opsi `border-color`, ikon, dan slot `#footer`.
 ```html
 <!-- Contoh Penggunaan -->
 <MetricCard
@@ -162,37 +157,99 @@ Standar kartu ringkasan keuangan dan analitik dengan tipografi rapi, penyesuaian
 ```
 
 ### 6. `NumberInput` — Input Angka dengan Format Ribuan IDR
-Input angka dengan pemisah titik otomatis untuk nominal uang (Rupiah).
+Input angka dengan pemisah titik otomatis untuk nominal uang (Rupiah), mendukung label, prefix/suffix, hint, dan error.
 ```html
 <!-- Contoh Penggunaan -->
-<NumberInput v-model="amount" placeholder="0" />
+<NumberInput v-model="form.amount" label="Nominal (Rp)" placeholder="0" required />
 ```
 
 ### 7. `AppInput` — Input Form Serbaguna Terstandar
-Menyediakan input teks/email/password/textarea dengan integrasi label, indikator wajib (`required`), hint, pesan error validasi, dan icon prefix/suffix.
+Menyediakan input teks/email/tel/date/time/number dengan label, indikator wajib (`required`), hint, error, prefix/suffix, clearable, dan aksesibilitas `for`/`id`.
 ```html
 <!-- Contoh Penggunaan -->
-<AppInput 
-  v-model="form.name" 
-  label="Nama Lengkap" 
-  placeholder="Masukkan nama..." 
-  required 
-  :error="errors.name" 
-/>
-<AppInput 
-  v-model="form.description" 
-  label="Keterangan" 
-  type="textarea" 
-  :rows="3" 
-  placeholder="Catatan tambahan..." 
+<AppInput v-model="form.name" label="Nama Lengkap" placeholder="Masukkan nama..." required :error="errors.name" />
+<AppInput v-model="form.date" label="Tanggal" type="date" />
+```
+
+### 8. `AppTextarea` — Input Teks Multibaris Terstandar
+Standar `<textarea>` dengan `.app-control`, label, counter karakter (`show-count`), hint, dan error.
+```html
+<!-- Contoh Penggunaan -->
+<AppTextarea v-model="form.notes" label="Catatan" :rows="3" placeholder="Keterangan tambahan..." />
+```
+
+### 9. `AppSelect` — Select Dropdown Form Terstandar
+Standar `<select class="form-select app-control">` dengan label, array `options` atau `<option>` slot, serta opsi `allow-custom` untuk input kategori kustom otomatis.
+```html
+<!-- Contoh Penggunaan -->
+<AppSelect
+  v-model="form.category"
+  label="Kategori"
+  :options="categories"
+  allow-custom
+  custom-placeholder="Contoh: Sponsor Event"
 />
 ```
 
-### 8. `AppModalHeader` — Header Modal Seragam
-Mengenkapsulasi header toolbar modal dengan judul tebal dan tombol tutup konsisten.
+### 10. `AppDropdown` — Menu Dropdown Popover Kustom
+Dropdown/popover interaktif untuk multi-select checklist, pilihan dengan pencarian (`searchable`), atau slot menu kustom.
 ```html
 <!-- Contoh Penggunaan -->
+<AppDropdown v-model="selectedLabels" :options="labelOptions" multiple searchable button-text="+ Label" />
+```
+
+### 11. `AppCheckbox` & `AppToggle` — Checkbox & Sakelar Toggle Terstandar
+Menyatukan checkbox Bootstrap dan toggle Ionic dengan `v-model` langsung serta varian kartu (`card`) untuk opsi bersyarat.
+```html
+<AppCheckbox v-model="product.isFeatured" label="Produk Unggulan" />
+<AppToggle v-model="form.hasDueDate" label="Tentukan Jatuh Tempo?" subtitle="Batas pelunasan" card>
+  <AppInput v-model="form.dueDate" label="Tanggal Jatuh Tempo" type="date" no-margin />
+</AppToggle>
+```
+
+### 12. `AppOptionGroup` — Pemilih Opsi Eksklusif (2–5 Pilihan)
+Menggantikan tombol pilihan ad-hoc (metode bayar, tipe presensi, ukuran kertas, pengulangan) dengan gaya tombol pilihan seragam dan aksesibel.
+```html
+<AppOptionGroup
+  v-model="form.type"
+  label="Tipe Presensi"
+  :options="[{ label: 'WFO', value: 'WFO' }, { label: 'WFH', value: 'WFH' }, { label: 'Dinas', value: 'Dinas' }]"
+/>
+```
+
+### 13. `AppFilterChips` — Bilah Filter Chip Horizontal
+Standar filter chip horizontal scrollable dengan penghitung badge opsional dan slot `#append`.
+```html
+<AppFilterChips v-model="activeFilter" :options="filterOptions" />
+```
+
+### 14. `AppPageHeader`, `AppModalHeader` & `AppModalFooter` — Struktur Halaman & Modal Seragam
+Standar hero header halaman dan header/footer modal yang selaras di seluruh aplikasi.
+```html
+<AppPageHeader title="Pengeluaran" subtitle="Pantau anggaran belanja bisnis.">
+  <template #actions>
+    <AppButton variant="primary" :icon="addOutline" @click="openCreate">Tambah</AppButton>
+  </template>
+</AppPageHeader>
+
 <AppModalHeader title="Tambah Data Baru" @close="closeModal" />
+<AppModalFooter submit-text="Simpan" :loading="submitting" @cancel="closeModal" @submit="save" />
+```
+
+### 15. `AppAttachmentField` & `AppImagePreviewModal` — Unggah & Pratinjau Gambar/Nota
+Standar unggah foto (kamera/galeri/file) serta modal zoom/pratinjau lampiran nota dan foto produk.
+```html
+<AppAttachmentField
+  label="Lampiran Nota"
+  :preview-url="attachmentPreviewUrl"
+  :loading="compressing"
+  @camera="handleCameraCapture"
+  @gallery="handleGalleryPick"
+  @file-selected="onFileSelected"
+  @zoom="showZoomModal = true"
+  @remove="removeAttachment"
+/>
+<AppImagePreviewModal :is-open="showZoomModal" :image-url="attachmentPreviewUrl" @close="showZoomModal = false" />
 ```
 
 ---

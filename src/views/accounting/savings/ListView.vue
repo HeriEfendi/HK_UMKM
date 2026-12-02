@@ -1,25 +1,18 @@
 <template>
   <ion-page class="app-page">
-    <!-- Header -->
-    <ion-header class="app-header">
-      <ion-toolbar class="app-toolbar">
-        <div class="app-hero">
-          <div class="d-flex align-items-center justify-content-between">
-            <ion-title class="app-hero-title">Tabungan & Aset</ion-title>
-            <div class="d-flex gap-2">
-              <ion-button class="btn-action secondary btn-sm" @click="openTransferModal">
-                <ion-icon slot="start" :icon="swapHorizontalOutline" /> Transfer
-              </ion-button>
-              <ion-button class="btn-action primary btn-sm" @click="openTxModal('DEPOSIT')">
-                <ion-icon slot="start" :icon="addOutline" /> Setor/Tarik
-              </ion-button>
-            </div>
-          </div>
-          <p class="app-hero-subtitle">Kelola akun bank, simpanan, dan mutasi aset keuangan Anda.</p>
-        </div>
-      </ion-toolbar>
+    <AppPageHeader
+      title="Tabungan & Aset"
+      subtitle="Kelola akun bank, simpanan, dan mutasi aset keuangan Anda."
+    >
+      <template #actions>
+        <AppButton variant="secondary" size="sm" :icon="swapHorizontalOutline" @click="openTransferModal">
+          Transfer
+        </AppButton>
+        <AppButton variant="primary" size="sm" :icon="addOutline" @click="openTxModal('DEPOSIT')">
+          Setor/Tarik
+        </AppButton>
+      </template>
 
-      <!-- Tabs Segment -->
       <div class="px-3 pb-3">
         <ion-segment v-model="activeTab" class="custom-segment">
           <ion-segment-button value="akun">
@@ -33,7 +26,7 @@
           </ion-segment-button>
         </ion-segment>
       </div>
-    </ion-header>
+    </AppPageHeader>
 
     <ion-content class="app-content-wrap">
       <!-- Loading State -->
@@ -47,9 +40,9 @@
         <div v-if="activeTab === 'akun'" class="ion-padding">
           <div class="d-flex justify-content-between align-items-center mb-3 mx-3">
             <h6 class="fw-bold text-dark m-0">Rekening & Aset Anda</h6>
-            <button class="btn btn-action primary btn-sm" @click="openAccountModal()">
-              <ion-icon :icon="addOutline" class="me-1" /> Tambah Akun
-            </button>
+            <AppButton variant="primary" size="sm" :icon="addOutline" @click="openAccountModal()">
+              Tambah Akun
+            </AppButton>
           </div>
 
           <!-- Total Wealth Banner -->
@@ -82,20 +75,16 @@
 
                 <div class="d-flex justify-content-between align-items-center mt-3 border-top pt-2">
                   <div class="d-flex gap-1">
-                    <button class="btn btn-action secondary btn-sm px-2 py-1 text-xs" @click="openTxModal('DEPOSIT', acc.id)">
-                      <ion-icon :icon="arrowDownOutline" class="me-1" /> Setor
-                    </button>
-                    <button class="btn btn-action light btn-sm px-2 py-1 text-xs" @click="openTxModal('WITHDRAWAL', acc.id)">
-                      <ion-icon :icon="arrowUpOutline" class="me-1" /> Tarik
-                    </button>
+                    <AppButton variant="secondary" size="xs" :icon="arrowDownOutline" @click="openTxModal('DEPOSIT', acc.id)">
+                      Setor
+                    </AppButton>
+                    <AppButton variant="light" size="xs" :icon="arrowUpOutline" @click="openTxModal('WITHDRAWAL', acc.id)">
+                      Tarik
+                    </AppButton>
                   </div>
-                  <div class="d-flex gap-2">
-                    <button class="btn btn-light btn-sm text-secondary" @click="openAccountModal(acc)">
-                      <ion-icon :icon="pencilOutline" />
-                    </button>
-                    <button class="btn btn-light btn-sm text-danger" @click="onDeleteAccount(acc.id)">
-                      <ion-icon :icon="trashOutline" />
-                    </button>
+                  <div class="d-flex gap-1">
+                    <AppButton variant="ghost" size="sm" icon-only :icon="pencilOutline" title="Edit Akun" @click="openAccountModal(acc)" />
+                    <AppButton variant="ghost-danger" size="sm" icon-only :icon="trashOutline" title="Hapus Akun" @click="onDeleteAccount(acc.id)" />
                   </div>
                 </div>
               </div>
@@ -115,20 +104,25 @@
           <div class="mobile-card p-3 mb-3 mx-3">
             <div class="row g-2">
               <div class="col-12 col-md-4">
-                <input type="text" v-model="filterSearch" class="form-control app-control" placeholder="Cari deskripsi mutasi..." />
+                <SearchInput v-model="filterSearch" placeholder="Cari deskripsi mutasi..." size="sm" />
               </div>
               <div class="col-6 col-md-4">
-                <select v-model="filterAccount" class="form-control app-control">
+                <AppSelect v-model="filterAccount" size="sm" no-margin>
                   <option value="">Semua Akun</option>
                   <option v-for="acc in accounts" :key="acc.id" :value="acc.id">{{ acc.name }}</option>
-                </select>
+                </AppSelect>
               </div>
               <div class="col-6 col-md-4">
-                <select v-model="filterType" class="form-control app-control">
-                  <option value="">Semua Tipe</option>
-                  <option value="DEPOSIT">Setoran (Masuk)</option>
-                  <option value="WITHDRAWAL">Penarikan (Keluar)</option>
-                </select>
+                <AppSelect
+                  v-model="filterType"
+                  size="sm"
+                  no-margin
+                  :options="[
+                    { label: 'Semua Tipe', value: '' },
+                    { label: 'Setoran (Masuk)', value: 'DEPOSIT' },
+                    { label: 'Penarikan (Keluar)', value: 'WITHDRAWAL' }
+                  ]"
+                />
               </div>
             </div>
           </div>
@@ -178,14 +172,8 @@
         <div v-show="activeTab === 'analisa'" class="ion-padding">
           <!-- Quick Statistics -->
           <div class="project-actions d-grid gap-2 mx-2 mb-3">
-            <div class="mobile-card p-3 h-100">
-              <small class="text-muted d-block">Setoran Bulan Ini</small>
-              <div class="fs-6 fw-black text-success mt-1">{{ formatPrice(stats.depositsThisMonth) }}</div>
-            </div>
-            <div class="mobile-card p-3 h-100">
-              <small class="text-muted d-block">Penarikan Bulan Ini</small>
-              <div class="fs-6 fw-black text-danger mt-1">{{ formatPrice(stats.withdrawalsThisMonth) }}</div>
-            </div>
+            <MetricCard title="Setoran Bulan Ini" :value="formatPrice(stats.depositsThisMonth)" color="success" />
+            <MetricCard title="Penarikan Bulan Ini" :value="formatPrice(stats.withdrawalsThisMonth)" color="danger" />
           </div>
 
           <!-- Trend Area Chart -->
@@ -209,139 +197,150 @@
 
     <!-- Modal 1: Manage Account (Add / Edit) -->
     <ion-modal :is-open="showAccountModal" @didDismiss="showAccountModal = false">
-      <ion-header>
-        <ion-toolbar class="app-toolbar">
-          <ion-title class="fw-black text-dark">{{ editingAccount ? 'Edit Akun Tabungan' : 'Tambah Akun Tabungan' }}</ion-title>
-          <ion-buttons slot="end">
-            <ion-button @click="showAccountModal = false"><ion-icon :icon="closeOutline" /></ion-button>
-          </ion-buttons>
-        </ion-toolbar>
-      </ion-header>
+      <AppModalHeader
+        :title="editingAccount ? 'Edit Akun Tabungan' : 'Tambah Akun Tabungan'"
+        @close="showAccountModal = false"
+      />
       <ion-content class="app-content-wrap ion-padding">
-        <div class="form-stack px-3">
-          <div class="field-group">
-            <label class="field-label">Nama Akun / Bank</label>
-            <input type="text" v-model="accountForm.name" class="form-control app-control" placeholder="Contoh: BCA Tabungan, E-Wallet Shopee, Emas Antam" />
-          </div>
-          <div class="field-group">
-            <label class="field-label">Kategori Aset</label>
-            <select v-model="accountForm.category" class="form-control app-control">
-              <option value="Rekening Bank">Rekening Bank</option>
-              <option value="E-Wallet">E-Wallet (OVO/Dana/Gopay)</option>
-              <option value="Logam Mulia">Logam Mulia (Emas)</option>
-              <option value="Investasi">Investasi (Reksadana/Saham)</option>
-              <option value="Tunai">Uang Tunai</option>
-              <option value="Lainnya">Lainnya</option>
-            </select>
-          </div>
-          <div class="field-group">
-            <label class="field-label">Nomor Rekening (Opsional)</label>
-            <input type="text" v-model="accountForm.accountNumber" class="form-control app-control" placeholder="Contoh: 1234567890" />
-          </div>
-          <div class="field-group" v-if="!editingAccount">
-            <label class="field-label">Saldo Awal</label>
-            <NumberInput v-model="accountForm.initialBalance" placeholder="0" />
-          </div>
-        </div>
-        <div class="mt-4 d-flex justify-content-end gap-2">
-          <ion-button class="btn-action light" @click="showAccountModal = false">Batal</ion-button>
-          <ion-button class="btn-action primary" @click="saveAccount" :disabled="!accountForm.name">Simpan</ion-button>
+        <div class="form-stack px-2">
+          <AppInput
+            v-model="accountForm.name"
+            label="Nama Akun / Bank"
+            placeholder="Contoh: BCA Tabungan, E-Wallet Shopee, Emas Antam"
+            required
+            no-margin
+          />
+          <AppSelect
+            v-model="accountForm.category"
+            label="Kategori Aset"
+            no-margin
+            :options="[
+              { label: 'Rekening Bank', value: 'Rekening Bank' },
+              { label: 'E-Wallet (OVO/Dana/Gopay)', value: 'E-Wallet' },
+              { label: 'Logam Mulia (Emas)', value: 'Logam Mulia' },
+              { label: 'Investasi (Reksadana/Saham)', value: 'Investasi' },
+              { label: 'Uang Tunai', value: 'Tunai' },
+              { label: 'Lainnya', value: 'Lainnya' }
+            ]"
+          />
+          <AppInput
+            v-model="accountForm.accountNumber"
+            label="Nomor Rekening (Opsional)"
+            placeholder="Contoh: 1234567890"
+            no-margin
+          />
+          <NumberInput
+            v-if="!editingAccount"
+            v-model="accountForm.initialBalance"
+            label="Saldo Awal"
+            placeholder="0"
+            no-margin
+          />
         </div>
       </ion-content>
+      <AppModalFooter
+        submit-text="Simpan"
+        :disabled="!accountForm.name"
+        @cancel="showAccountModal = false"
+        @submit="saveAccount"
+      />
     </ion-modal>
 
     <!-- Modal 2: Transaction (Deposit / Withdrawal) -->
     <ion-modal :is-open="showTxModal" @didDismiss="showTxModal = false">
-      <ion-header>
-        <ion-toolbar class="app-toolbar px-3">
-          <ion-title class="fw-black text-dark">Transaksi Setor / Tarik</ion-title>
-          <ion-buttons slot="end">
-            <ion-button @click="showTxModal = false"><ion-icon :icon="closeOutline" /></ion-button>
-          </ion-buttons>
-        </ion-toolbar>
-      </ion-header>
+      <AppModalHeader title="Transaksi Setor / Tarik" @close="showTxModal = false" />
       <ion-content class="app-content-wrap ion-padding">
-        <!-- Type Selection Segment -->
         <ion-segment v-model="txForm.type" class="custom-segment mb-3">
           <ion-segment-button value="DEPOSIT"><ion-label>Setor Uang (+)</ion-label></ion-segment-button>
           <ion-segment-button value="WITHDRAWAL"><ion-label>Tarik Uang (-)</ion-label></ion-segment-button>
         </ion-segment>
 
         <div class="form-stack">
-          <div class="field-group">
-            <label class="field-label">Pilih Akun / Rekening</label>
-            <select v-model="txForm.accountId" class="form-control app-control">
-              <option v-for="acc in accounts" :key="acc.id" :value="acc.id">{{ acc.name }}</option>
-            </select>
-          </div>
-          <div class="field-group">
-            <label class="field-label">Jumlah Uang (Rp)</label>
-            <NumberInput v-model="txForm.amount" placeholder="0" />
-          </div>
-          <div class="field-group">
-            <label class="field-label">Tanggal</label>
-            <input type="date" v-model="txForm.date" class="form-control app-control" />
-          </div>
-          <div class="field-group">
-            <label class="field-label">Kategori</label>
-            <select v-model="txForm.category" class="form-control app-control">
-              <option v-for="cat in activeCategories" :key="cat" :value="cat">{{ cat }}</option>
-            </select>
-          </div>
-          <div class="field-group">
-            <label class="field-label">Deskripsi / Catatan (Opsional)</label>
-            <input type="text" v-model="txForm.description" class="form-control app-control" placeholder="Keterangan tambahan..." />
-          </div>
-        </div>
-        <div class="mt-4 d-flex justify-content-end gap-2">
-          <ion-button class="btn-action light" @click="showTxModal = false">Batal</ion-button>
-          <ion-button class="btn-action primary" @click="saveTransaction" :disabled="!txForm.accountId || txForm.amount <= 0">Simpan</ion-button>
+          <AppSelect
+            v-model="txForm.accountId"
+            label="Pilih Akun / Rekening"
+            :options="accounts.map(acc => ({ label: acc.name, value: acc.id }))"
+            no-margin
+          />
+          <NumberInput
+            v-model="txForm.amount"
+            label="Jumlah Uang (Rp)"
+            placeholder="0"
+            required
+            no-margin
+          />
+          <AppInput
+            v-model="txForm.date"
+            label="Tanggal"
+            type="date"
+            no-margin
+          />
+          <AppSelect
+            v-model="txForm.category"
+            label="Kategori"
+            :options="activeCategories"
+            no-margin
+          />
+          <AppInput
+            v-model="txForm.description"
+            label="Deskripsi / Catatan (Opsional)"
+            placeholder="Keterangan tambahan..."
+            no-margin
+          />
         </div>
       </ion-content>
+      <AppModalFooter
+        submit-text="Simpan"
+        :disabled="!txForm.accountId || txForm.amount <= 0"
+        @cancel="showTxModal = false"
+        @submit="saveTransaction"
+      />
     </ion-modal>
 
     <!-- Modal 3: Transfer Between Accounts -->
     <ion-modal :is-open="showTransferModal" @didDismiss="showTransferModal = false">
-      <ion-header>
-        <ion-toolbar class="app-toolbar px-0">
-          <ion-title class="fw-black text-dark">Transfer Antar Rekening</ion-title>
-          <ion-buttons slot="end">
-            <ion-button @click="showTransferModal = false"><ion-icon :icon="closeOutline" /></ion-button>
-          </ion-buttons>
-        </ion-toolbar>
-      </ion-header>
+      <AppModalHeader title="Transfer Antar Rekening" @close="showTransferModal = false" />
       <ion-content class="app-content-wrap ion-padding">
-        <div class="form-stack mx-3">
-          <div class="field-group">
-            <label class="field-label">Dari Rekening / Akun</label>
-            <select v-model="transferForm.fromAccountId" class="form-control app-control">
-              <option v-for="acc in accounts" :key="acc.id" :value="acc.id">{{ acc.name }}</option>
-            </select>
-          </div>
-          <div class="field-group">
-            <label class="field-label">Ke Rekening / Akun</label>
-            <select v-model="transferForm.toAccountId" class="form-control app-control">
-              <option v-for="acc in availableDestinationAccounts" :key="acc.id" :value="acc.id">{{ acc.name }}</option>
-            </select>
-          </div>
-          <div class="field-group">
-            <label class="field-label">Jumlah Uang (Rp)</label>
-            <NumberInput v-model="transferForm.amount" placeholder="0" />
-          </div>
-          <div class="field-group">
-            <label class="field-label">Tanggal</label>
-            <input type="date" v-model="transferForm.date" class="form-control app-control" />
-          </div>
-          <div class="field-group">
-            <label class="field-label">Catatan / Deskripsi (Opsional)</label>
-            <input type="text" v-model="transferForm.description" class="form-control app-control" placeholder="Keterangan transfer..." />
-          </div>
-        </div>
-        <div class="mt-4 d-flex justify-content-end gap-2 mx-3">
-          <ion-button class="btn-action light" @click="showTransferModal = false">Batal</ion-button>
-          <ion-button class="btn-action primary" @click="saveTransfer" :disabled="!transferForm.fromAccountId || !transferForm.toAccountId || transferForm.amount <= 0">Proses Transfer</ion-button>
+        <div class="form-stack px-2">
+          <AppSelect
+            v-model="transferForm.fromAccountId"
+            label="Dari Rekening / Akun"
+            :options="accounts.map(acc => ({ label: acc.name, value: acc.id }))"
+            no-margin
+          />
+          <AppSelect
+            v-model="transferForm.toAccountId"
+            label="Ke Rekening / Akun"
+            :options="availableDestinationAccounts.map(acc => ({ label: acc.name, value: acc.id }))"
+            no-margin
+          />
+          <NumberInput
+            v-model="transferForm.amount"
+            label="Jumlah Uang (Rp)"
+            placeholder="0"
+            required
+            no-margin
+          />
+          <AppInput
+            v-model="transferForm.date"
+            label="Tanggal"
+            type="date"
+            no-margin
+          />
+          <AppInput
+            v-model="transferForm.description"
+            label="Catatan / Deskripsi (Opsional)"
+            placeholder="Keterangan transfer..."
+            no-margin
+          />
         </div>
       </ion-content>
+      <AppModalFooter
+        submit-text="Proses Transfer"
+        :disabled="!transferForm.fromAccountId || !transferForm.toAccountId || transferForm.amount <= 0"
+        @cancel="showTransferModal = false"
+        @submit="saveTransfer"
+      />
     </ion-modal>
   </ion-page>
 </template>

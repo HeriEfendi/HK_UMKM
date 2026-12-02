@@ -1,87 +1,94 @@
 <template>
-  <form ref="formRef" class="form-container" @submit.prevent="emitSave">
-    <section class="form-section">
-      <div class="mb-3">
-        <label class="form-label fw-semibold">Task Title / Work Description <span class="text-danger">*</span></label>
-        <input
-          v-model="localForm.title"
-          type="text"
-          class="form-control app-control"
-          placeholder="Deskripsi pekerjaan..."
+  <form ref="formRef" class="form-container px-1" @submit.prevent="emitSave">
+    <AppInput
+      v-model="localForm.title"
+      label="Task Title / Work Description"
+      placeholder="Deskripsi pekerjaan..."
+      required
+      no-margin
+    />
+
+    <div class="row g-2">
+      <div class="col-md-6">
+        <AppSelect
+          v-model="localForm.assignee_id"
+          label="Assignee"
+          no-margin
+        >
+          <option :value="null">-- Pilih Assignee --</option>
+          <option v-for="user in users" :key="user.id" :value="user.id">
+            {{ user.name }}
+          </option>
+        </AppSelect>
+      </div>
+      <div class="col-md-6">
+        <AppSelect
+          v-model="localForm.reporter_id"
+          label="Reporter"
+          no-margin
+        >
+          <option :value="null">-- Pilih Reporter --</option>
+          <option v-for="user in users" :key="user.id" :value="user.id">
+            {{ user.name }}
+          </option>
+        </AppSelect>
+      </div>
+    </div>
+
+    <div class="row g-2">
+      <div class="col-4">
+        <NumberInput
+          v-model="localForm.story_points"
+          label="Points"
+          placeholder="Points..."
           required
+          no-margin
         />
       </div>
-
-      <div class="row g-3 mb-3">
-        <div class="col-md-6">
-          <label class="form-label fw-semibold">Assignee</label>
-          <select v-model="localForm.assignee_id" class="form-select app-control">
-            <option :value="null">-- Pilih Assignee --</option>
-            <option v-for="user in users" :key="user.id" :value="user.id">
-              {{ user.name }}
-            </option>
-          </select>
-        </div>
-        <div class="col-md-6">
-          <label class="form-label fw-semibold">Reporter</label>
-          <select v-model="localForm.reporter_id" class="form-select app-control">
-            <option :value="null">-- Pilih Reporter --</option>
-            <option v-for="user in users" :key="user.id" :value="user.id">
-              {{ user.name }}
-            </option>
-          </select>
-        </div>
+      <div class="col-4">
+        <AppSelect
+          v-model="localForm.priority"
+          label="Priority"
+          :options="['Highest', 'High', 'Medium', 'Low']"
+          no-margin
+        />
       </div>
-
-      <div class="row g-3 mb-3">
-        <div class="col-4">
-          <label class="form-label fw-semibold">Points</label>
-          <NumberInput
-            v-model="localForm.story_points"
-            placeholder="Points..."
-            required
-          />
-        </div>
-        <div class="col-4">
-          <label class="form-label fw-semibold">Priority</label>
-          <select v-model="localForm.priority" class="form-select app-control">
-            <option>Highest</option>
-            <option>High</option>
-            <option>Medium</option>
-            <option>Low</option>
-          </select>
-        </div>
-        <div class="col-4">
-          <label class="form-label fw-semibold">Status</label>
-          <select v-model="localForm.status" class="form-select app-control">
-            <option>TO DO</option>
-            <option>IN PROGRESS</option>
-            <option>DONE</option>
-          </select>
-        </div>
+      <div class="col-4">
+        <AppSelect
+          v-model="localForm.status"
+          label="Status"
+          :options="['TO DO', 'IN PROGRESS', 'DONE']"
+          no-margin
+        />
       </div>
+    </div>
 
-      <div class="row g-3 mb-3">
-        <div class="col-md-6">
-          <label class="form-label fw-semibold">Due Date</label>
-          <input v-model="localForm.due_date" type="date" class="form-control app-control" />
-        </div>
-        <div class="col-md-6">
-          <label class="form-label fw-semibold">Label</label>
-          <input
-            v-model="localForm.label"
-            type="text"
-            class="form-control app-control"
-            placeholder="e.g. env-staging, ui, backend"
-          />
-        </div>
+    <div class="row g-2">
+      <div class="col-md-6">
+        <AppInput
+          v-model="localForm.due_date"
+          label="Due Date"
+          type="date"
+          no-margin
+        />
       </div>
+      <div class="col-md-6">
+        <AppInput
+          v-model="localForm.label"
+          label="Label"
+          placeholder="e.g. env-staging, ui, backend"
+          no-margin
+        />
+      </div>
+    </div>
 
-      <div class="mb-3">
-        <label class="form-label fw-semibold">Description</label>
-        <textarea v-model="localForm.description" class="form-control app-control form-control-textarea" placeholder="Tulis detail tugas..."></textarea>
-      </div>
-    </section>
+    <AppTextarea
+      v-model="localForm.description"
+      label="Description"
+      :rows="3"
+      placeholder="Tulis detail tugas..."
+      no-margin
+    />
   </form>
 </template>
 

@@ -216,7 +216,7 @@ async function handleCameraCapture() {
     }
   } catch (err: any) {
     console.warn('Camera capture error, fallback to file input:', err)
-    attachmentFileInputRef.value?.click()
+    attachmentFileInputRef.value?.openFilePicker()
   } finally {
     compressing.value = false
   }
@@ -231,14 +231,13 @@ async function handleGalleryPick() {
     }
   } catch (err: any) {
     console.warn('Gallery pick error, fallback to file input:', err)
-    attachmentFileInputRef.value?.click()
+    attachmentFileInputRef.value?.openFilePicker()
   } finally {
     compressing.value = false
   }
 }
 
-async function onFileInputChange(event: any) {
-  const file = event.target?.files?.[0]
+async function onFileInputChange(file: File) {
   if (!file) return
 
   try {
@@ -252,7 +251,6 @@ async function onFileInputChange(event: any) {
     alert('Gagal mengompres gambar: ' + (err?.message || 'Error'))
   } finally {
     compressing.value = false
-    event.target.value = ''
   }
 }
 
@@ -947,12 +945,12 @@ onMounted(async () => {
             <span v-if="project" class="pill-badge" :class="getStatusColor(project.status)">{{ project.status }}</span>
 
           </div>
-          <div class="d-flex justify-content-between align-items-center">
-            <p class="app-hero-subtitle" style="margin: 0;">{{ project?.description || 'Tidak ada deskripsi.' }}</p>
-              <button class="btn btn-action primary btn-md" @click="openCreateDialog">
-                <ion-icon :icon="addOutline" class="me-1" /> Tambah
-              </button>
-          </div>
+            <div class="d-flex justify-content-between align-items-center">
+              <p class="app-hero-subtitle m-0">{{ project?.description || 'Tidak ada deskripsi.' }}</p>
+              <AppButton variant="primary" size="md" :icon="addOutline" @click="openCreateDialog">
+                Tambah
+              </AppButton>
+            </div>
         </div>
       </ion-toolbar>
 
@@ -1097,19 +1095,16 @@ onMounted(async () => {
             </div>
 
             <!-- Filter chips -->
-            <div class="mx-3 my-2 d-flex gap-2 overflow-x-auto" style="scrollbar-width: none;">
-              <button
-                v-for="opt in filterOptions" 
-                :key="opt.value"
-                class="btn btn-action primary chip-btn btn-md " 
-                :class="filterType === opt.value ? 'pill-badge primary' : 'pill-badge secondary'" 
-                @click="filterType = opt.value" 
-                size="small"
-                style="margin: 0;"
-              >
-                {{ opt.label }} 
-                <ion-badge slot="end" class="ms-2 small-badge">{{ filterCount(opt.value) }}</ion-badge>
-              </button>
+            <div class="mx-2 my-2">
+              <AppFilterChips
+                v-model="filterType"
+                no-margin
+                :options="filterOptions.map(opt => ({
+                  label: opt.label,
+                  value: opt.value,
+                  count: filterCount(opt.value)
+                }))"
+              />
             </div>
           </div>
 
@@ -1152,13 +1147,9 @@ onMounted(async () => {
                     <div class="transaction-amount text-end fw-bold me-2" :class="{ 'text-success': tx.type === 'DEPOSIT', 'text-danger': tx.type === 'EXPENSE' }">
                       {{ tx.type === 'DEPOSIT' ? '+' : '-' }}{{ formatCurrency(tx.amount) }}
                     </div>
-                    <div class="transaction-actions flex-shrink-0 d-flex justify-content-end gap-2">
-                      <button class="btn btn-light btn-md text-primary" @click="openEditDialog(tx)" title="Edit">
-                        <ion-icon :icon="pencilOutline" />
-                      </button>
-                      <button class="btn btn-light btn-md text-danger" @click="dialogDeleteTxId = tx.id" title="Hapus">
-                        <ion-icon :icon="trashOutline" />
-                      </button>
+                    <div class="transaction-actions flex-shrink-0 d-flex justify-content-end gap-1">
+                      <AppButton variant="ghost-primary" size="sm" icon-only :icon="pencilOutline" title="Edit" @click="openEditDialog(tx)" />
+                      <AppButton variant="ghost-danger" size="sm" icon-only :icon="trashOutline" title="Hapus" @click="dialogDeleteTxId = tx.id" />
                     </div>
                   </div>
                 </ion-card>
@@ -1188,19 +1179,19 @@ onMounted(async () => {
             
             <div class="row g-2">
               <div class="col-12 col-md-4">
-                <ion-button class="btn-action warning w-100" expand="block" style="margin: 0;" @click="handleImport">
-                  <ion-icon :icon="cloudUploadOutline" slot="start" /> Import
-                </ion-button>
+                <AppButton variant="warning" block :icon="cloudUploadOutline" @click="handleImport">
+                  Import
+                </AppButton>
               </div>
               <div class="col-12 col-md-4">
-                <ion-button class="btn-action info w-100" expand="block" style="margin: 0;" @click="downloadTemplate">
-                  <ion-icon :icon="listOutline" slot="start" /> Template
-                </ion-button>
+                <AppButton variant="info" block :icon="listOutline" @click="downloadTemplate">
+                  Template
+                </AppButton>
               </div>
               <div class="col-12 col-md-4">
-                <ion-button class="btn-action success w-100" expand="block" style="margin: 0;" @click="exportToExcel">
-                  <ion-icon :icon="cloudDownloadOutline" slot="start" /> Export
-                </ion-button>
+                <AppButton variant="success" block :icon="cloudDownloadOutline" @click="exportToExcel">
+                  Export
+                </AppButton>
               </div>
             </div>
           </div>
@@ -1231,196 +1222,94 @@ onMounted(async () => {
         @close="closeDialog" 
       />
         <ion-content class="ion-padding modal-content">
-            <div class="form-container">
-                <div class="form-section">
-                    <label class="form-label">Tipe</label>
-                    <select v-model="formTx.type" class="form-control app-control">
-                        <option value="DEPOSIT">Modal/Pendapatan</option>
-                        <option value="EXPENSE">Pengeluaran</option>
-                    </select>
-                </div>
-                <div class="form-section">
-                    <label class="form-label">Kategori</label>
-                    <select v-model="formTx.category" class="form-control app-control">
-                        <option v-for="cat in availableCategories" :key="cat" :value="cat">{{ cat }}</option>
-                    </select>
-                </div>
-                <div class="form-section">
-                    <label class="form-label">Tanggal</label>
-                    <input type="date" v-model="formTx.date" class="form-control app-control"/>
-                </div>
-                <div class="form-section">
-                    <label class="form-label">Nominal</label>
-                    <NumberInput v-model="formTx.amount" />
-                </div>
-                <div class="form-section">
-                    <label class="form-label">Deskripsi</label>
-                    <textarea v-model="formTx.description" rows="3" class="form-control app-control"></textarea>
-                </div>
+          <div class="form-container px-1">
+            <AppSelect
+              v-model="formTx.type"
+              label="Tipe"
+              no-margin
+              :options="[
+                { label: 'Modal/Pendapatan', value: 'DEPOSIT' },
+                { label: 'Pengeluaran', value: 'EXPENSE' }
+              ]"
+            />
 
-                <!-- LAMPIRAN NOTA / BUKTI BAYAR -->
-                <div class="form-section mt-2">
-                  <label class="form-label d-flex justify-content-between align-items-center mb-1">
-                    <span>Lampiran Nota / Bukti (Opsional)</span>
-                    <span v-if="attachmentBlob" class="badge bg-success text-white" style="font-size: 11px;">
-                      {{ attachmentFormat }} • {{ formatFileSize(attachmentSize) }}
-                    </span>
-                  </label>
+            <AppSelect
+              v-model="formTx.category"
+              label="Kategori"
+              :options="availableCategories"
+              no-margin
+            />
 
-                  <!-- Upload buttons if no attachment -->
-                  <div v-if="!attachmentPreviewUrl && !compressing" class="attachment-actions-box">
-                    <div class="d-flex gap-2">
-                      <button
-                        type="button"
-                        class="btn btn-outline-primary flex-fill d-flex align-items-center justify-content-center gap-2 py-2"
-                        @click="handleCameraCapture"
-                      >
-                        <ion-icon :icon="cameraOutline" style="font-size: 1.2rem;" />
-                        <span class="fw-semibold" style="font-size: 13px;">Kamera</span>
-                      </button>
+            <AppInput
+              v-model="formTx.date"
+              label="Tanggal"
+              type="date"
+              no-margin
+            />
 
-                      <button
-                        type="button"
-                        class="btn btn-outline-secondary flex-fill d-flex align-items-center justify-content-center gap-2 py-2"
-                        @click="handleGalleryPick"
-                      >
-                        <ion-icon :icon="imageOutline" style="font-size: 1.2rem;" />
-                        <span class="fw-semibold" style="font-size: 13px;">Galeri</span>
-                      </button>
-                    </div>
+            <NumberInput
+              v-model="formTx.amount"
+              label="Nominal"
+              no-margin
+            />
 
-                    <!-- Hidden file input for web/desktop fallback -->
-                    <input
-                      type="file"
-                      ref="attachmentFileInputRef"
-                      accept="image/*"
-                      class="d-none"
-                      @change="onFileInputChange"
-                    />
+            <AppTextarea
+              v-model="formTx.description"
+              label="Deskripsi"
+              :rows="3"
+              placeholder="Catatan transaksi..."
+              no-margin
+            />
 
-                    <small class="text-muted d-block mt-2" style="font-size: 11px;">
-                      ⚡ Otomatis di-resize &amp; kompres ke format <strong>WebP</strong> (ringan di DB dan tetap jernih).
-                    </small>
-                  </div>
-
-                  <!-- Compressing Loading State -->
-                  <div v-else-if="compressing" class="text-center p-3 border rounded bg-light">
-                    <ion-spinner name="crescent" color="primary" />
-                    <p class="text-xs text-muted mb-0 mt-2">Mengompres &amp; mengoptimalkan nota ke WebP...</p>
-                  </div>
-
-                  <!-- Preview Card if attachment exists -->
-                  <div v-else class="attachment-preview-card border rounded p-2 bg-light">
-                    <div class="d-flex align-items-center gap-3">
-                      <img
-                        :src="attachmentPreviewUrl"
-                        alt="Preview Nota"
-                        class="rounded border shadow-sm cursor-pointer"
-                        style="width: 64px; height: 64px; object-fit: cover; background: #fff;"
-                        @click="showZoomModal = true"
-                      />
-                      <div class="flex-grow-1" style="min-width: 0;">
-                        <div class="fw-bold text-dark text-truncate" style="font-size: 12px;">
-                          {{ attachmentFileName || 'Nota_Transaksi.webp' }}
-                        </div>
-                        <div class="text-muted" style="font-size: 11px;">
-                          Ukuran: <strong class="text-success">{{ formatFileSize(attachmentSize) }}</strong>
-                          <span v-if="attachmentDimensions"> • {{ attachmentDimensions }}</span>
-                        </div>
-                        <div class="mt-1 d-flex gap-2">
-                          <button
-                            type="button"
-                            class="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-1 py-0 px-2"
-                            style="font-size: 11px;"
-                            @click="showZoomModal = true"
-                          >
-                            <ion-icon :icon="eyeOutline" /> Lihat
-                          </button>
-                          <button
-                            type="button"
-                            class="btn btn-sm btn-outline-danger d-inline-flex align-items-center gap-1 py-0 px-2"
-                            style="font-size: 11px;"
-                            @click="removeAttachment"
-                          >
-                            <ion-icon :icon="trashOutline" /> Hapus
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-            </div>
+            <AppAttachmentField
+              ref="attachmentFileInputRef"
+              label="Lampiran Nota / Bukti (Opsional)"
+              hint="⚡ Otomatis di-resize & kompres ke format WebP (ringan di DB dan tetap jernih)."
+              :preview-url="attachmentPreviewUrl || ''"
+              :file-name="attachmentFileName"
+              :file-size="attachmentSize"
+              :dimensions="attachmentDimensions"
+              :format-label="attachmentFormat"
+              :loading="compressing"
+              no-margin
+              @camera="handleCameraCapture"
+              @gallery="handleGalleryPick"
+              @file-selected="onFileInputChange"
+              @zoom="showZoomModal = true"
+              @remove="removeAttachment"
+            />
+          </div>
         </ion-content>
-        <ion-footer>
-          <div class="form-actions p-3">
-            <button type="button" class="btn btn-action light w-100" @click="closeDialog">Cancel</button>
-            <button type="button" class="btn btn-action primary w-100 mt-2" @click="saveTransaction">Save Changes</button>
-          </div>
-        </ion-footer>
+        <AppModalFooter
+          submit-text="Simpan Perubahan"
+          cancel-text="Batal"
+          :loading="submitting"
+          @cancel="closeDialog"
+          @submit="saveTransaction"
+        />
     </ion-modal>
 
-    <!-- Quick Receipt Preview Modal for transactions list -->
-    <ion-modal :is-open="showReceiptModal" @didDismiss="closeReceiptModal">
-      <ion-header>
-        <ion-toolbar>
-          <ion-title>Lampiran Nota Transaksi</ion-title>
-          <ion-buttons slot="end">
-            <ion-button @click="closeReceiptModal">
-              <ion-icon :icon="closeOutline" />
-            </ion-button>
-          </ion-buttons>
-        </ion-toolbar>
-      </ion-header>
-      <ion-content class="ion-padding text-center">
-        <div v-if="selectedReceipt" class="d-flex flex-column align-items-center justify-content-center h-100">
-          <div class="mb-3 text-start w-100 p-2 bg-light rounded border">
-            <div class="d-flex justify-content-between align-items-center">
-              <span class="fw-bold text-dark fs-6">{{ selectedReceipt.txCategory }}</span>
-              <span :class="selectedReceipt.txType === 'DEPOSIT' ? 'text-success fw-bold' : 'text-danger fw-bold'">
-                {{ selectedReceipt.txType === 'DEPOSIT' ? '+' : '-' }}{{ formatCurrency(selectedReceipt.txAmount) }}
-              </span>
-            </div>
-            <div v-if="selectedReceipt.txDescription" class="text-muted text-xs mt-1">
-              {{ selectedReceipt.txDescription }}
-            </div>
-          </div>
-          <img
-            :src="selectedReceipt.url"
-            alt="Foto Nota"
-            style="max-width: 100%; max-height: 70vh; object-fit: contain; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);"
-          />
-          <div class="mt-2 text-muted" style="font-size: 11px;">
-            {{ selectedReceipt.fileName || 'Nota' }} • {{ formatFileSize(selectedReceipt.size) }}
-          </div>
-        </div>
-      </ion-content>
-    </ion-modal>
+    <AppImagePreviewModal
+      :is-open="showReceiptModal"
+      title="Lampiran Nota Transaksi"
+      alt="Foto Nota"
+      :image-url="selectedReceipt?.url || ''"
+      :header-title="selectedReceipt?.txCategory || ''"
+      :header-subtitle="selectedReceipt?.txDescription || ''"
+      :amount-text="selectedReceipt ? `${selectedReceipt.txType === 'DEPOSIT' ? '+' : '-'}${formatCurrency(selectedReceipt.txAmount)}` : ''"
+      :amount-class="selectedReceipt?.txType === 'DEPOSIT' ? 'text-success' : 'text-danger'"
+      :meta-text="selectedReceipt ? `${selectedReceipt.fileName || 'Nota'} • ${formatFileSize(selectedReceipt.size)}` : ''"
+      @close="closeReceiptModal"
+    />
 
-    <!-- Zoom Modal for Form Dialog -->
-    <ion-modal :is-open="showZoomModal" @didDismiss="showZoomModal = false">
-      <ion-header>
-        <ion-toolbar>
-          <ion-title>Lampiran Nota</ion-title>
-          <ion-buttons slot="end">
-            <ion-button @click="showZoomModal = false">
-              <ion-icon :icon="closeOutline" />
-            </ion-button>
-          </ion-buttons>
-        </ion-toolbar>
-      </ion-header>
-      <ion-content class="ion-padding text-center">
-        <div class="d-flex flex-column align-items-center justify-content-center h-100">
-          <img
-            :src="attachmentPreviewUrl || ''"
-            alt="Nota Lengkap"
-            style="max-width: 100%; max-height: 75vh; object-fit: contain; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);"
-          />
-          <div class="mt-3 text-muted text-xs">
-            {{ attachmentFileName }} • {{ attachmentFormat }} • {{ formatFileSize(attachmentSize) }}
-          </div>
-        </div>
-      </ion-content>
-    </ion-modal>
+    <AppImagePreviewModal
+      :is-open="showZoomModal"
+      title="Lampiran Nota"
+      alt="Nota Lengkap"
+      :image-url="attachmentPreviewUrl || ''"
+      :meta-text="attachmentBlob ? `${attachmentFileName} • ${attachmentFormat} • ${formatFileSize(attachmentSize)}` : ''"
+      @close="showZoomModal = false"
+    />
 
     <AppToast 
         :is-open="snackbar.show" 

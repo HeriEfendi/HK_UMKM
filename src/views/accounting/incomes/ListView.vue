@@ -1,19 +1,14 @@
 <template>
   <ion-page class="app-page">
-    <ion-header class="app-header">
-      <ion-toolbar class="app-toolbar">
-        <div class="app-hero">
-          <div class="d-flex align-items-center justify-content-between">
-            <ion-title class="app-hero-title">Pendapatan</ion-title>
-            <ion-buttons slot="end">
-              <ion-button class="btn-action primary" @click="openModal()">
-                <ion-icon slot="start" :icon="addOutline" /> Tambah
-              </ion-button>
-            </ion-buttons>
-          </div>
-          <p class="app-hero-subtitle">Pantau dan kelola sumber pendapatan pribadi Anda dengan mudah.</p>
-        </div>
-      </ion-toolbar>
+    <AppPageHeader
+      title="Pendapatan"
+      subtitle="Pantau dan kelola sumber pendapatan pribadi Anda dengan mudah."
+    >
+      <template #actions>
+        <AppButton variant="primary" size="md" :icon="addOutline" @click="openModal()">
+          Tambah
+        </AppButton>
+      </template>
 
       <div class="px-3 pb-3">
         <ion-segment v-model="activeTab" class="custom-segment">
@@ -28,36 +23,21 @@
           </ion-segment-button>
         </ion-segment>
       </div>
-    </ion-header>
+    </AppPageHeader>
 
     <ion-content class="app-content-wrap">
       <!-- DASHBOARD TAB -->
       <div v-show="activeTab === 'dashboard'" class="ion-padding">
         <ion-grid class="mx-2">
-          <ion-row>
+          <ion-row class="g-2">
             <ion-col size="6" size-md="6" size-lg="3">
-              <ion-card class="mobile-card m-0 h-100">
-                <ion-card-content>
-                  <small class="text-muted d-block text-xs">Hari Ini</small>
-                  <div class="fs-6 fw-black text-teal mt-1">{{ formatPrice(summary.daily) }}</div>
-                </ion-card-content>
-              </ion-card>
+              <MetricCard title="Hari Ini" :value="formatPrice(summary.daily)" color="teal" />
             </ion-col>
             <ion-col size="6" size-md="6" size-lg="3">
-              <ion-card class="mobile-card m-0 h-100">
-                <ion-card-content>
-                  <small class="text-muted d-block text-xs">Minggu Ini</small>
-                  <div class="fs-6 fw-black text-indigo mt-1">{{ formatPrice(summary.weekly) }}</div>
-                </ion-card-content>
-              </ion-card>
+              <MetricCard title="Minggu Ini" :value="formatPrice(summary.weekly)" color="indigo" />
             </ion-col>
             <ion-col size="12" size-md="6" size-lg="3">
-              <ion-card class="mobile-card m-0 h-100">
-                <ion-card-content>
-                  <small class="text-muted d-block text-xs">Bulan Ini</small>
-                  <div class="fs-6 fw-black text-success mt-1">{{ formatPrice(summary.monthly) }}</div>
-                </ion-card-content>
-              </ion-card>
+              <MetricCard title="Bulan Ini" :value="formatPrice(summary.monthly)" color="success" />
             </ion-col>
           </ion-row>
         </ion-grid>
@@ -108,10 +88,10 @@
               />
             </div>
             <div class="col-12 col-md-6">
-              <select v-model="filterCategory" class="form-control form-control-sm app-control">
+              <AppSelect v-model="filterCategory" size="sm" no-margin>
                 <option value="">Semua Kategori</option>
                 <option v-for="cat in allCategories" :key="cat" :value="cat">{{ cat }}</option>
-              </select>
+              </AppSelect>
             </div>
           </div>
         </div>
@@ -127,13 +107,9 @@
                 <span class="text-success fw-bold medium">{{ formatPrice(income.amount) }}</span>
               </div>
 
-              <div class="d-flex align-items-center gap-1" style="flex: 0;">
-                <button class="btn btn-light btn-sm text-primary me-1" @click="openModal(income.id)" title="Edit">
-                  <ion-icon :icon="createOutline" />
-                </button>
-                <button class="btn btn-light btn-sm text-danger" @click="onDelete(income.id)" title="Hapus">
-                  <ion-icon :icon="trashOutline" />
-                </button>
+              <div class="d-flex align-items-center gap-1 flex-shrink-0">
+                <AppButton variant="ghost-primary" size="sm" icon-only :icon="createOutline" title="Edit" @click="openModal(income.id)" />
+                <AppButton variant="ghost-danger" size="sm" icon-only :icon="trashOutline" title="Hapus" @click="onDelete(income.id)" />
               </div>
             </div>
           </div>
@@ -159,39 +135,18 @@
       <!-- LABA RUGI TAB -->
       <div v-show="activeTab === 'labarugi'" class="ion-padding">
         <!-- Periode selector -->
-        <div class="d-flex gap-2 mx-2 mb-3 overflow-x-auto pb-1">
-          <button
-            type="button"
-            class="btn btn-sm fw-bold px-3 py-1 rounded-pill"
-            :class="plPeriod === 'this_month' ? 'btn-primary' : 'btn-outline-secondary bg-white'"
-            @click="plPeriod = 'this_month'"
-          >
-            Bulan Ini
-          </button>
-          <button
-            type="button"
-            class="btn btn-sm fw-bold px-3 py-1 rounded-pill"
-            :class="plPeriod === 'last_month' ? 'btn-primary' : 'btn-outline-secondary bg-white'"
-            @click="plPeriod = 'last_month'"
-          >
-            Bulan Lalu
-          </button>
-          <button
-            type="button"
-            class="btn btn-sm fw-bold px-3 py-1 rounded-pill"
-            :class="plPeriod === 'this_year' ? 'btn-primary' : 'btn-outline-secondary bg-white'"
-            @click="plPeriod = 'this_year'"
-          >
-            Tahun Ini
-          </button>
-          <button
-            type="button"
-            class="btn btn-sm fw-bold px-3 py-1 rounded-pill"
-            :class="plPeriod === 'all' ? 'btn-primary' : 'btn-outline-secondary bg-white'"
-            @click="plPeriod = 'all'"
-          >
-            Semua Waktu
-          </button>
+        <div class="mx-2 mb-3">
+          <AppFilterChips
+            v-model="plPeriod"
+            size="sm"
+            no-margin
+            :options="[
+              { label: 'Bulan Ini', value: 'this_month' },
+              { label: 'Bulan Lalu', value: 'last_month' },
+              { label: 'Tahun Ini', value: 'this_year' },
+              { label: 'Semua Waktu', value: 'all' }
+            ]"
+          />
         </div>
 
         <!-- Net Profit Hero Card -->

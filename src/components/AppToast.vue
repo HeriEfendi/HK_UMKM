@@ -14,43 +14,59 @@
     duration="3500"
     @didDismiss="$emit('dismiss')"
   >
-    <div style="display: flex; align-items: center; gap: 10px; padding: 10px;">
-      <ion-icon :icon="toastIcon" style="font-size: 24px;" />
+    <div class="d-flex align-items-center gap-2 p-2">
+      <ion-icon :icon="toastIcon" class="fs-4 flex-shrink-0" />
       <span>{{ message }}</span>
     </div>
   </ion-toast>
 </template>
 
-<script setup lang="ts">
-import { computed } from 'vue';
-import { IonToast, IonIcon } from '@ionic/vue';
-import { checkmarkCircleOutline, closeCircleOutline, warningOutline, informationCircleOutline } from 'ionicons/icons';
+<script>
+import { IonToast, IonIcon } from '@ionic/vue'
+import {
+  checkmarkCircleOutline,
+  closeCircleOutline,
+  warningOutline,
+  informationCircleOutline
+} from 'ionicons/icons'
 
-const props = defineProps<{
-  isOpen: boolean;
-  message: string;
-  color?: 'success' | 'error' | 'danger' | 'warning' | 'info' | string;
-}>();
-
-defineEmits(['dismiss']);
-
-const bgColor = computed(() => {
-  if (props.color === 'success') return '#10b981';
-  if (props.color === 'warning') return '#f59e0b';
-  if (props.color === 'info') return '#3b82f6';
-  return '#ef4444';
-});
-
-const toastClass = computed(() => {
-  if (props.color === 'success') return 'toast-success';
-  if (props.color === 'warning') return 'toast-warning';
-  return 'toast-error';
-});
-
-const toastIcon = computed(() => {
-  if (props.color === 'success') return checkmarkCircleOutline;
-  if (props.color === 'warning') return warningOutline;
-  if (props.color === 'info') return informationCircleOutline;
-  return closeCircleOutline;
-});
+export default {
+  name: 'AppToast',
+  components: { IonToast, IonIcon },
+  props: {
+    isOpen: {
+      type: Boolean,
+      required: true
+    },
+    message: {
+      type: String,
+      default: ''
+    },
+    color: {
+      type: String,
+      default: 'success'
+    }
+  },
+  emits: ['dismiss'],
+  computed: {
+    bgColor() {
+      if (this.color === 'success') return '#10b981'
+      if (this.color === 'warning') return '#f59e0b'
+      if (this.color === 'info') return '#3b82f6'
+      return '#ef4444'
+    },
+    toastClass() {
+      if (this.color === 'success') return 'toast-success'
+      if (this.color === 'warning') return 'toast-warning'
+      if (this.color === 'info') return 'toast-info'
+      return 'toast-error'
+    },
+    toastIcon() {
+      if (this.color === 'success') return checkmarkCircleOutline
+      if (this.color === 'warning') return warningOutline
+      if (this.color === 'info') return informationCircleOutline
+      return closeCircleOutline
+    }
+  }
+}
 </script>

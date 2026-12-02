@@ -243,23 +243,18 @@ onIonViewWillEnter(fetchProjects)
 
 <template>
   <ion-page>
-    <ion-header class="app-header">
-      <ion-toolbar class="app-toolbar">
-        <div class="app-hero d-flex flex-column gap-2">
-          <div class="d-flex align-items-center justify-content-between">
-            <ion-title class="app-hero-title p-0">Buku Kas</ion-title>
-            <ion-buttons class="m-0">
-              <AppButton variant="primary" size="md" :icon="addOutline" @click="dialogCreate = true">
-                Tambah
-              </AppButton>
-            </ion-buttons>
-          </div>
-          <p class="app-hero-subtitle m-0">Kelola modal, pengeluaran, dan sisa dana untuk bisnis, hobi, atau renovasi.</p>
-        </div>
-      </ion-toolbar>
+    <AppPageHeader
+      title="Buku Kas"
+      subtitle="Kelola modal, pengeluaran, dan sisa dana untuk bisnis, hobi, atau renovasi."
+    >
+      <template #actions>
+        <AppButton variant="primary" size="md" :icon="addOutline" @click="dialogCreate = true">
+          Tambah
+        </AppButton>
+      </template>
 
       <!-- Search & Filters Segment -->
-      <div class="px-3 py-1">
+      <div class="px-3 py-1 pb-2">
         <SearchInput 
           v-model="searchQuery" 
           placeholder="Cari buku kas..." 
@@ -282,7 +277,7 @@ onIonViewWillEnter(fetchProjects)
           </ion-segment-button>
         </ion-segment>
       </div>
-    </ion-header>
+    </AppPageHeader>
 
     <ion-content fullscreen class="app-content-wrap">
         <ion-grid class="mx-2">
@@ -336,13 +331,9 @@ onIonViewWillEnter(fetchProjects)
                 <ion-card-header>
                   <div class="mobile-card-top">
                     <span v-if="project" class="pill-badge" :class="getStatusColor(project.status)">{{ project.status }}</span>
-                    <div class="d-flex gap-2">
-                      <button class="btn btn-light btn-md text-primary" @click.stop="openEditProject(project)" title="Edit">
-                        <ion-icon :icon="pencilOutline" />
-                      </button>
-                      <button class="btn btn-light btn-md text-danger" @click.stop="dialogDeleteId = project.id" title="Hapus">
-                        <ion-icon :icon="trashOutline" />
-                      </button>
+                    <div class="d-flex gap-1">
+                      <AppButton variant="ghost-primary" size="sm" icon-only :icon="pencilOutline" title="Edit" @click.stop="openEditProject(project)" />
+                      <AppButton variant="ghost-danger" size="sm" icon-only :icon="trashOutline" title="Hapus" @click.stop="dialogDeleteId = project.id" />
                     </div>
                   </div>
                   <ion-card-title class="mobile-card-title mt-2">{{ project.name }}</ion-card-title>
@@ -371,9 +362,7 @@ onIonViewWillEnter(fetchProjects)
 
                   <div class="mobile-card-footer d-flex justify-content-between align-items-center mt-3">
                     <span :class="`balance-pill text-${getBalanceColor(project)} fw-black fs-6`">{{ formatCurrency(project.balance || 0) }}</span>
-                    <button class="btn btn-light btn-md text-primary" @click.stop="goToDetail(project.id)" title="Buka Detail">
-                      <ion-icon :icon="arrowForwardOutline" />
-                    </button>
+                    <AppButton variant="ghost-primary" size="sm" icon-only :icon="arrowForwardOutline" title="Buka Detail" @click.stop="goToDetail(project.id)" />
                   </div>
                 </ion-card-content>
               </ion-card>
@@ -418,36 +407,36 @@ onIonViewWillEnter(fetchProjects)
             label="Nama Buku Kas" 
             placeholder="Contoh: Operasional Toko, Renovasi..." 
             required 
+            no-margin
           />
 
-          <div class="form-section mb-3">
-            <label class="form-label mb-1 fw-semibold small">Status</label>
-            <select v-model="activeProject.status" class="form-control app-control">
-              <option value="Active">Aktif</option>
-              <option value="Completed">Selesai</option>
-              <option value="Pending">Tunda</option>
-            </select>
-          </div>
+          <AppSelect
+            v-model="activeProject.status"
+            label="Status"
+            no-margin
+            :options="[
+              { label: 'Aktif', value: 'Active' },
+              { label: 'Selesai', value: 'Completed' },
+              { label: 'Tunda', value: 'Pending' }
+            ]"
+          />
 
-          <AppInput 
-            v-model="activeProject.description" 
-            label="Deskripsi" 
-            type="textarea" 
-            :rows="3" 
-            placeholder="Catatan tambahan tentang buku kas ini..." 
+          <AppTextarea
+            v-model="activeProject.description"
+            label="Deskripsi"
+            :rows="3"
+            placeholder="Catatan tambahan tentang buku kas ini..."
+            no-margin
           />
         </div>
       </ion-content>
-      <ion-footer>
-        <div class="form-actions p-3 d-flex flex-column gap-2">
-          <AppButton variant="primary" block :loading="submitting" @click="dialogEdit ? updateProject() : createProject()">
-            Simpan Perubahan
-          </AppButton>
-          <AppButton variant="light" block @click="closeModal">
-            Batal
-          </AppButton>
-        </div>
-      </ion-footer>
+      <AppModalFooter
+        submit-text="Simpan Perubahan"
+        cancel-text="Batal"
+        :loading="submitting"
+        @cancel="closeModal"
+        @submit="dialogEdit ? updateProject() : createProject()"
+      />
     </ion-modal>
 
   </ion-page>

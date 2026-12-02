@@ -1,25 +1,20 @@
 <template>
   <ion-page class="app-page">
-    <ion-header class="app-header">
-      <ion-toolbar class="app-toolbar">
-        <div class="app-hero" style="display:flex;flex-direction:column;gap:8px;">
-          <div style="display:flex;align-items:center;justify-content:space-between;">
-            <ion-title class="app-hero-title" style="padding:0;">Pengingat</ion-title>
-            <ion-buttons style="margin:0;" class="d-flex gap-2">
-              <button class="btn btn-action secondary btn-md" @click="templateModalOpen = true" title="Gunakan template pengingat usaha siap pakai">
-                <ion-icon :icon="sparklesOutline" class="me-1" /> Template UMKM
-              </button>
-              <button class="btn btn-action light btn-md" @click="testNotification" title="Kirim notifikasi uji coba ke perangkat">
-                <ion-icon :icon="notificationsOutline" class="me-1" /> Tes Notif
-              </button>
-              <button class="btn btn-action primary btn-md" @click="openDialog()">
-                <ion-icon :icon="addOutline" class="me-1" /> Tambah
-              </button>
-            </ion-buttons>
-          </div>
-          <p class="app-hero-subtitle" style="margin:0;">Catat hari-hari penting, atur pengulangan, dan dapatkan notifikasi otomatis.</p>
-        </div>
-      </ion-toolbar>
+    <AppPageHeader
+      title="Pengingat"
+      subtitle="Catat hari-hari penting, atur pengulangan, dan dapatkan notifikasi otomatis."
+    >
+      <template #actions>
+        <AppButton variant="secondary" size="md" :icon="sparklesOutline" title="Gunakan template pengingat usaha siap pakai" @click="templateModalOpen = true">
+          Template UMKM
+        </AppButton>
+        <AppButton variant="light" size="md" :icon="notificationsOutline" title="Kirim notifikasi uji coba ke perangkat" @click="testNotification">
+          Tes Notif
+        </AppButton>
+        <AppButton variant="primary" size="md" :icon="addOutline" @click="openDialog()">
+          Tambah
+        </AppButton>
+      </template>
 
       <!-- Search + filter -->
       <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-lg-between mt-1">
@@ -30,16 +25,16 @@
             size="sm" 
           />
         </div>
-        <div class="mx-3 my-2 d-flex gap-2 overflow-x-auto" style="scrollbar-width:none;">
-          <button v-for="opt in filterOptions" :key="opt.value"
-            class="btn btn-action primary chip-btn btn-md"
-            :class="activeFilter === opt.value ? 'pill-badge primary' : 'pill-badge secondary'"
-            @click="activeFilter = opt.value" style="margin:0;white-space:nowrap;">
-            {{ opt.label }}
-          </button>
+        <div class="mx-2 my-2">
+          <AppFilterChips
+            v-model="activeFilter"
+            size="sm"
+            no-margin
+            :options="filterOptions"
+          />
         </div>
       </div>
-    </ion-header>
+    </AppPageHeader>
 
     <ion-content class="app-content-wrap">
       <!-- Metric cards -->
@@ -85,9 +80,9 @@
                       🔁 {{ recurringLabel(r) }}
                     </span>
                   </div>
-                  <div class="d-flex gap-2">
-                    <button class="btn btn-light btn-md text-primary" @click.stop="startEdit(r)"><ion-icon :icon="pencilOutline" /></button>
-                    <button class="btn btn-light btn-md text-danger" @click.stop="confirmDelete(r.id)"><ion-icon :icon="trashOutline" /></button>
+                  <div class="d-flex gap-1">
+                    <AppButton variant="ghost-primary" size="sm" icon-only :icon="pencilOutline" title="Edit" @click.stop="startEdit(r)" />
+                    <AppButton variant="ghost-danger" size="sm" icon-only :icon="trashOutline" title="Hapus" @click.stop="confirmDelete(r.id)" />
                   </div>
                 </div>
                 <ion-card-title class="mobile-card-title mt-2">{{ r.title }}</ion-card-title>
@@ -137,66 +132,67 @@
       />
 
       <ion-content class="ion-padding modal-content">
-        <div class="form-container mb-4">
+        <div class="form-container px-1 mb-4">
 
           <!-- Judul + Emoji -->
-          <div class="form-section">
-            <div class="row g-2">
-              <div class="col-8">
-                <label class="form-label">Judul <span class="text-danger">*</span></label>
-                <input v-model="form.title" class="form-control app-control" placeholder="Cth: Ulang tahun Mama" />
-              </div>
-              <div class="col-4">
-                <label class="form-label">Emoji</label>
-                <input v-model="form.emoji" class="form-control app-control text-center" placeholder="🎂" maxlength="4" style="font-size:1.4rem;" />
-              </div>
+          <div class="row g-2">
+            <div class="col-8">
+              <AppInput
+                v-model="form.title"
+                label="Judul"
+                placeholder="Cth: Ulang tahun Mama"
+                required
+                no-margin
+              />
+            </div>
+            <div class="col-4">
+              <AppInput
+                v-model="form.emoji"
+                label="Emoji"
+                placeholder="🎂"
+                :maxlength="4"
+                input-class="text-center fs-5"
+                no-margin
+              />
             </div>
           </div>
 
           <!-- Kategori + Tanggal -->
-          <div class="form-section">
-            <div class="row g-2">
-              <div class="col-6">
-                <label class="form-label">Kategori</label>
-                <select v-model="form.category" class="form-select app-control">
-                  <option>Bisnis</option>
-                  <option>Keuangan</option>
-                  <option>Stok</option>
-                  <option>Operasional</option>
-                  <option>Ulang Tahun</option>
-                  <option>Pertemuan</option>
-                  <option>Deadline</option>
-                  <option>Liburan</option>
-                  <option>Kesehatan</option>
-                  <option>Umum</option>
-                </select>
-              </div>
-              <div class="col-6">
-                <label class="form-label">Tanggal <span class="text-danger">*</span></label>
-                <input type="date" v-model="form.date" class="form-control app-control" />
-              </div>
+          <div class="row g-2">
+            <div class="col-6">
+              <AppSelect
+                v-model="form.category"
+                label="Kategori"
+                no-margin
+                :options="['Bisnis', 'Keuangan', 'Stok', 'Operasional', 'Ulang Tahun', 'Pertemuan', 'Deadline', 'Liburan', 'Kesehatan', 'Umum']"
+              />
+            </div>
+            <div class="col-6">
+              <AppInput
+                v-model="form.date"
+                label="Tanggal"
+                type="date"
+                required
+                no-margin
+              />
             </div>
           </div>
 
           <!-- Tipe Pengulangan -->
-          <div class="form-section">
-            <label class="form-label">Pengulangan</label>
-            <div class="recurring-grid">
-              <button
-                v-for="opt in recurringOptions" :key="opt.value"
-                type="button"
-                class="recurring-btn"
-                :class="{ active: form.recurringType === opt.value }"
-                @click="form.recurringType = opt.value"
-              >
-                <span class="recurring-icon">{{ opt.icon }}</span>
-                <span class="recurring-label">{{ opt.label }}</span>
-              </button>
-            </div>
+          <div>
+            <AppOptionGroup
+              v-model="form.recurringType"
+              label="Pengulangan"
+              layout="grid"
+              :columns="5"
+              size="sm"
+              :options="recurringOptions"
+              no-margin
+            />
 
             <!-- Sub-opsi daily: pilih hari -->
             <div v-if="form.recurringType === 'daily'" class="mt-3">
-              <label class="form-label text-xs">Pilih hari (kosong = setiap hari)</label>
+              <label class="app-field-label text-xs d-block mb-2">Pilih hari (kosong = setiap hari)</label>
               <div class="day-picker">
                 <button
                   v-for="d in DAYS_OF_WEEK" :key="d.value"
@@ -210,59 +206,56 @@
 
             <!-- Sub-opsi monthly: pilih tanggal -->
             <div v-if="form.recurringType === 'monthly'" class="mt-3">
-              <label class="form-label text-xs">Tanggal setiap bulan</label>
-              <input type="number" v-model="form.recurringDayOfMonth" class="form-control app-control" min="1" max="31" placeholder="1–31" />
+              <AppInput
+                v-model.number="form.recurringDayOfMonth"
+                label="Tanggal setiap bulan"
+                type="number"
+                :min="1"
+                :max="31"
+                placeholder="1–31"
+                no-margin
+              />
             </div>
           </div>
 
           <!-- Pengaturan Notifikasi -->
-          <div class="form-section">
-            <label class="form-label">Mulai Mengingatkan</label>
-            <div class="notify-mode-group">
-              <label
-                v-for="opt in notifyModeOptions" :key="opt.value"
-                class="notify-mode-item"
-                :class="{ active: form.notifyMode === opt.value }"
-              >
-                <input type="radio" :value="opt.value" v-model="form.notifyMode" class="d-none" />
-                <span class="notify-icon">{{ opt.icon }}</span>
-                <span>{{ opt.label }}</span>
-              </label>
-            </div>
-            <div class="mt-2">
-              <label class="form-label text-xs">Jam Notifikasi</label>
-              <input type="time" v-model="form.notifyTime" class="form-control app-control" />
-            </div>
+          <div>
+            <AppOptionGroup
+              v-model="form.notifyMode"
+              label="Mulai Mengingatkan"
+              layout="stack"
+              :options="notifyModeOptions"
+              class="mb-2"
+            />
+            <AppInput
+              v-model="form.notifyTime"
+              label="Jam Notifikasi"
+              type="time"
+              no-margin
+            />
           </div>
 
-          <!-- Catatan -->
-          <div class="form-section">
-            <label class="form-label">Catatan</label>
-            <textarea v-model="form.notes" class="form-control app-control form-control-textarea" rows="2" placeholder="Keterangan tambahan..." />
-          </div>
+          <AppTextarea
+            v-model="form.notes"
+            label="Catatan"
+            :rows="2"
+            placeholder="Keterangan tambahan..."
+            no-margin
+          />
         </div>
       </ion-content>
 
-      <ion-footer>
-        <div style="padding:12px;background-color:#ecf3fd;">
-          <div class="form-actions gap-2">
-            <button type="button" class="btn btn-action light w-100 m-0" @click="closeDialog">Batal</button>
-            <button type="button" class="btn btn-action primary w-100 m-0" @click="saveReminder">Simpan</button>
-          </div>
-        </div>
-      </ion-footer>
+      <AppModalFooter
+        submit-text="Simpan"
+        cancel-text="Batal"
+        @cancel="closeDialog"
+        @submit="saveReminder"
+      />
     </ion-modal>
 
     <!-- Template Pengingat Siap Pakai Modal (M-09) -->
     <ion-modal :is-open="templateModalOpen" @didDismiss="templateModalOpen = false">
-      <ion-header>
-        <ion-toolbar>
-          <ion-title>Template Pengingat UMKM</ion-title>
-          <ion-buttons slot="end">
-            <ion-button @click="templateModalOpen = false"><ion-icon :icon="closeOutline" /></ion-button>
-          </ion-buttons>
-        </ion-toolbar>
-      </ion-header>
+      <AppModalHeader title="Template Pengingat UMKM" @close="templateModalOpen = false" />
 
       <ion-content class="app-content-wrap ion-padding bg-light">
         <p class="text-muted small mb-3">Pilih salah satu template agenda bisnis di bawah ini untuk langsung mengisi dan mengaktifkan pengingat otomatis:</p>
@@ -341,17 +334,17 @@ const DAYS_OF_WEEK = [
 ]
 
 const recurringOptions = [
-  { label: 'Sekali',   value: 'none',    icon: '1️⃣' },
-  { label: 'Harian',   value: 'daily',   icon: '📆' },
-  { label: 'Mingguan', value: 'weekly',  icon: '🗓️' },
-  { label: 'Bulanan',  value: 'monthly', icon: '📅' },
-  { label: 'Tahunan',  value: 'yearly',  icon: '🎊' },
+  { label: 'Sekali',   value: 'none',    emoji: '1️⃣' },
+  { label: 'Harian',   value: 'daily',   emoji: '📆' },
+  { label: 'Mingguan', value: 'weekly',  emoji: '🗓️' },
+  { label: 'Bulanan',  value: 'monthly', emoji: '📅' },
+  { label: 'Tahunan',  value: 'yearly',  emoji: '🎊' },
 ]
 
 const notifyModeOptions = [
-  { label: 'Hanya hari H',       value: 'on_day',  icon: '📍' },
-  { label: 'Mulai 3 hari sebelum', value: '3_days', icon: '⏰' },
-  { label: 'Mulai 7 hari sebelum', value: '7_days', icon: '📣' },
+  { label: 'Hanya hari H',       value: 'on_day',  emoji: '📍' },
+  { label: 'Mulai 3 hari sebelum', value: '3_days', emoji: '⏰' },
+  { label: 'Mulai 7 hari sebelum', value: '7_days', emoji: '📣' },
 ]
 
 const filterOptions = [

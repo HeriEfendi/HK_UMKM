@@ -1,64 +1,64 @@
 <template>
   <ion-modal :is-open="isOpen" @didDismiss="$emit('update:isOpen', false)">
-    <ion-header>
-      <ion-toolbar>
-        <ion-title>{{ incomeId ? 'Edit Pendapatan' : 'Tambah Pendapatan' }}</ion-title>
-        <ion-buttons slot="end">
-          <ion-button @click="$emit('update:isOpen', false)">Batal</ion-button>
-        </ion-buttons>
-      </ion-toolbar>
-    </ion-header>
+    <AppModalHeader
+      :title="incomeId ? 'Edit Pendapatan' : 'Tambah Pendapatan'"
+      @close="$emit('update:isOpen', false)"
+    />
 
     <ion-content class="app-content-wrap bg-light ion-padding">
       <div class="mobile-card p-4">
         <div class="form-stack">
-          <div class="field-group mb-3">
-            <label class="field-label">Deskripsi</label>
-            <input type="text" v-model="form.description" class="form-control app-control" placeholder="Contoh: Gaji, Penjualan" />
-          </div>
-          
-          <div class="field-group mb-3">
-            <label class="field-label">Jumlah (Rp)</label>
-            <NumberInput v-model="form.amount" placeholder="0" />
-          </div>
+          <AppInput
+            v-model="form.description"
+            label="Deskripsi"
+            placeholder="Contoh: Gaji, Penjualan"
+            required
+          />
 
-          <div class="field-group mb-3">
-            <label class="field-label">Tanggal</label>
-            <input type="date" v-model="form.date" class="form-control app-control" />
-          </div>
+          <NumberInput
+            v-model="form.amount"
+            label="Jumlah (Rp)"
+            placeholder="0"
+            required
+          />
 
-          <div class="field-group mb-3">
-            <label class="field-label">Kategori Pemasukan (M-05)</label>
-            <select v-model="selectedCategoryChoice" class="form-control app-control" @change="onCategoryChange">
-              <option v-for="cat in categories" :key="cat" :value="cat">{{ cat }}</option>
-              <option value="__custom__">+ Kategori Kustom Baru...</option>
-            </select>
-          </div>
+          <AppInput
+            v-model="form.date"
+            label="Tanggal"
+            type="date"
+            required
+          />
 
-          <div v-if="selectedCategoryChoice === '__custom__'" class="field-group mb-3">
-            <label class="field-label text-primary">Tulis Nama Kategori Kustom</label>
-            <input type="text" v-model="customCategoryText" class="form-control app-control" placeholder="Contoh: Sponsor Event, Royalti" />
-          </div>
+          <AppSelect
+            v-model="form.category"
+            label="Kategori Pemasukan (M-05)"
+            :options="categories"
+            allow-custom
+            custom-label="Tulis Nama Kategori Kustom"
+            custom-placeholder="Contoh: Sponsor Event, Royalti"
+            no-margin
+          />
         </div>
       </div>
-
-      <div class="p-3">
-        <button class="btn btn-action primary w-100 py-3 fw-bold fs-6" @click="save" :disabled="!form.description || form.amount <= 0">
-          Simpan {{ incomeId ? 'Perubahan' : 'Pendapatan' }}
-        </button>
-      </div>
     </ion-content>
+
+    <AppModalFooter
+      layout="single"
+      :submit-text="`Simpan ${incomeId ? 'Perubahan' : 'Pendapatan'}`"
+      :disabled="!form.description || form.amount <= 0"
+      @submit="save"
+    />
   </ion-modal>
 </template>
 
 <script>
-import { ref, watch, reactive } from 'vue'
-import { IonModal, IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonContent } from '@ionic/vue';
+import { watch, reactive } from 'vue'
+import { IonModal, IonContent } from '@ionic/vue'
 import { incomesRepo } from '../../../db/repositories'
 
 export default {
   name: 'IncomeModal',
-  components: { IonModal, IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonContent },
+  components: { IonModal, IonContent },
   props: {
     isOpen: Boolean,
     incomeId: Number
@@ -76,21 +76,12 @@ export default {
       'Lain-lain'
     ]
 
-    const selectedCategoryChoice = ref('Penjualan Toko / POS')
-    const customCategoryText = ref('')
-
     const form = reactive({
       description: '',
       amount: null,
       date: new Date().toISOString().slice(0, 10),
       category: 'Penjualan Toko / POS'
     })
-
-    const onCategoryChange = () => {
-      if (selectedCategoryChoice.value !== '__custom__') {
-        form.category = selectedCategoryChoice.value
-      }
-    }
 
     const load = async () => {
       if (props.incomeId) {
@@ -99,35 +90,26 @@ export default {
           form.description = data.description || ''
           form.amount = data.amount || 0
           form.date = (data.date || new Date().toISOString()).slice(0, 10)
-          
-          const cat = data.category || 'Penjualan Toko / POS'
-          if (categories.includes(cat)) {
-            selectedCategoryChoice.value = cat
-            customCategoryText.value = ''
-          } else {
-            selectedCategoryChoice.value = '__custom__'
-            customCategoryText.value = cat
-          }
-          form.category = cat
+          form.category = data.category || 'Penjualan Toko / POS'
         }
       } else {
         form.description = ''
         form.amount = null
         form.date = new Date().toISOString().slice(0, 10)
-        selectedCategoryChoice.value = 'Penjualan Toko / POS'
-        customCategoryText.value = ''
         form.category = 'Penjualan Toko / POS'
       }
     }
 
-    watch(() => props.isOpen, (val) => { if (val) load() })
+    watch(() => props.isOpen, (val) => {
+      if (val) load()
+    })
 
     const save = async () => {
-      const finalCat = selectedCategoryChoice.value === '__custom__'
-        ? (customCategoryText.value.trim() || 'Lain-lain')
-        : selectedCategoryChoice.value
-
-      const payload = { ...form, category: finalCat, amount: Number(form.amount) }
+      const payload = {
+        ...form,
+        category: String(form.category || '').trim() || 'Lain-lain',
+        amount: Number(form.amount)
+      }
       if (props.incomeId) {
         await incomesRepo.update(props.incomeId, payload)
       } else {
@@ -137,7 +119,7 @@ export default {
       emit('update:isOpen', false)
     }
 
-    return { form, categories, save, selectedCategoryChoice, customCategoryText, onCategoryChange }
+    return { form, categories, save }
   }
 }
 </script>

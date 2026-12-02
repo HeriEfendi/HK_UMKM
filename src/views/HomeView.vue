@@ -80,16 +80,7 @@
 
     <!-- Settings Modal -->
     <ion-modal :is-open="settingsOpen" @didDismiss="settingsOpen = false" class="settings-modal">
-      <ion-header>
-        <ion-toolbar>
-          <ion-title>Atur Tampilan Menu</ion-title>
-          <ion-buttons slot="end">
-            <ion-button @click="settingsOpen = false">
-              <ion-icon :icon="closeOutline" />
-            </ion-button>
-          </ion-buttons>
-        </ion-toolbar>
-      </ion-header>
+      <AppModalHeader title="Atur Tampilan Menu" @close="settingsOpen = false" />
 
       <ion-content class="">
         <p class="settings-hint ms-4">Aktifkan/nonaktifkan menu dan seret untuk mengatur urutan.</p>
@@ -120,22 +111,17 @@
               <div class="item-desc">{{ item.description }}</div>
             </div>
 
-            <!-- Toggle -->
-            <ion-toggle
-              :checked="item.visible"
-              @ionChange="item.visible = $event.detail.checked"
-              class="ms-auto"
-            />
+            <AppToggle v-model="item.visible" no-margin class="ms-auto" />
           </div>
         </div>
       </ion-content>
 
-      <ion-footer>
-        <div class="settings-footer">
-          <button class="btn btn-action light btn-md" @click="resetSettings">Reset</button>
-          <button class="btn btn-action primary btn-md" @click="saveSettings">Simpan</button>
-        </div>
-      </ion-footer>
+      <AppModalFooter
+        submit-text="Simpan"
+        cancel-text="Reset"
+        @cancel="resetSettings"
+        @submit="saveSettings"
+      />
     </ion-modal>
 
     <!-- Popup Pengingat Hari Penting -->
@@ -222,20 +208,22 @@
 
         <!-- Footer -->
         <div class="reminder-modal-footer">
-          <router-link
+          <AppButton
+            variant="primary"
             to="/reminders"
+            :icon="calendarOutline"
+            class="flex-grow-1 py-2"
             @click="reminderPopupOpen = false"
-            class="btn btn-action primary btn-md d-flex align-items-center justify-content-center gap-2 flex-grow-1 text-decoration-none py-2"
           >
-            <ion-icon :icon="calendarOutline" />
-            <span>Kelola Semua Pengingat</span>
-          </router-link>
-          <button
-            class="btn btn-action light btn-md px-3 py-2"
+            Kelola Semua Pengingat
+          </AppButton>
+          <AppButton
+            variant="light"
+            class="px-3 py-2"
             @click="reminderPopupOpen = false"
           >
             Tutup
-          </button>
+          </AppButton>
         </div>
       </div>
     </ion-modal>

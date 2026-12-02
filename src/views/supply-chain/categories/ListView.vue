@@ -1,20 +1,15 @@
 <template>
   <ion-page class="app-page">
-    <ion-header class="app-header">
-      <ion-toolbar class="app-toolbar">
-        <div class="app-hero">
-          <div class="d-flex align-items-center justify-content-between">
-            <ion-title class="app-hero-title">Kategori Produk</ion-title>
-            <ion-buttons slot="end">
-              <ion-button class="btn-action primary" @click="createCategory">
-                <ion-icon slot="start" :icon="addOutline" /> Tambah
-              </ion-button>
-            </ion-buttons>
-          </div>
-          <p class="app-hero-subtitle">Kelola klasifikasi produk Anda, pantau jumlah item dan total nilai aset per kategori.</p>
-        </div>
-      </ion-toolbar>
-    </ion-header>
+    <AppPageHeader
+      title="Kategori Produk"
+      subtitle="Kelola klasifikasi produk Anda, pantau jumlah item dan total nilai aset per kategori."
+    >
+      <template #actions>
+        <AppButton variant="primary" size="md" :icon="addOutline" @click="createCategory">
+          Tambah
+        </AppButton>
+      </template>
+    </AppPageHeader>
 
     <ion-content class="app-content-wrap bg-light">
       <!-- Summary Cards -->
@@ -76,13 +71,9 @@
                 </div>
               </div>
 
-              <div class="d-flex gap-2 align-items-center">
-                <button class="btn btn-light btn-sm text-primary py-1 px-2 border" @click="editCategory(cat.id)" title="Edit">
-                  <ion-icon :icon="createOutline" />
-                </button>
-                <button class="btn btn-light btn-sm text-danger py-1 px-2 border" @click="confirmDelete(cat.id)" title="Hapus">
-                  <ion-icon :icon="trashOutline" />
-                </button>
+              <div class="d-flex gap-1 align-items-center">
+                <AppButton variant="ghost-primary" size="sm" icon-only :icon="createOutline" title="Edit" @click="editCategory(cat.id)" />
+                <AppButton variant="ghost-danger" size="sm" icon-only :icon="trashOutline" title="Hapus" @click="confirmDelete(cat.id)" />
               </div>
             </div>
           </div>

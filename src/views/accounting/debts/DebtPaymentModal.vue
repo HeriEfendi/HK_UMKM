@@ -1,13 +1,6 @@
 <template>
   <ion-modal :is-open="isOpen" @didDismiss="closeModal" class="payment-modal">
-    <ion-header>
-      <ion-toolbar>
-        <ion-title>Bayar / Cicil Utang</ion-title>
-        <ion-buttons slot="end">
-          <ion-button @click="closeModal">Tutup</ion-button>
-        </ion-buttons>
-      </ion-toolbar>
-    </ion-header>
+    <AppModalHeader title="Bayar / Cicil Utang" @close="closeModal" />
 
     <ion-content class="app-content-wrap bg-light ion-padding">
       <div v-if="debt" class="d-flex flex-column gap-3">
@@ -75,76 +68,68 @@
                 <strong class="text-primary d-block text-sm">Lunasi Sekaligus?</strong>
                 <small class="text-muted text-xs">Bayar seluruh sisa tagihan ({{ formatPrice(remainingAmount) }})</small>
               </div>
-              <button
-                type="button"
-                class="btn btn-primary btn-sm fw-bold px-3 text-nowrap"
-                @click="payFullDirectly"
-              >
-                <ion-icon :icon="checkmarkDoneOutline" class="me-1" />
+              <AppButton variant="primary" size="sm" :icon="checkmarkDoneOutline" class="fw-bold px-3 text-nowrap" @click="payFullDirectly">
                 Lunasi Penuh
-              </button>
+              </AppButton>
             </div>
           </div>
 
           <!-- Installment Payment Form -->
           <div class="form-stack">
-            <div class="field-group mb-2">
-              <label class="field-label">Nominal Pembayaran / Cicilan (Rp)</label>
-              <NumberInput v-model="form.amount" placeholder="Contoh: 500.000" />
-            </div>
+            <NumberInput
+              v-model="form.amount"
+              label="Nominal Pembayaran / Cicilan (Rp)"
+              placeholder="Contoh: 500.000"
+              no-margin
+            />
 
             <!-- Quick Amount Chips -->
-            <div class="d-flex flex-wrap gap-1 mb-3">
-              <button
-                type="button"
-                class="btn btn-outline-secondary btn-xs py-1 px-2"
-                @click="form.amount = remainingAmount"
-              >
+            <div class="d-flex flex-wrap gap-1 mb-1">
+              <AppButton variant="outline-secondary" size="xs" @click="form.amount = remainingAmount">
                 Sisa Lunas ({{ formatPrice(remainingAmount) }})
-              </button>
-              <button
+              </AppButton>
+              <AppButton
                 v-if="debt.installmentAmount && debt.installmentAmount <= remainingAmount"
-                type="button"
-                class="btn btn-outline-primary btn-xs py-1 px-2"
+                variant="outline-primary"
+                size="xs"
                 @click="form.amount = debt.installmentAmount"
               >
                 Cicilan Terjadwal ({{ formatPrice(debt.installmentAmount) }})
-              </button>
-              <button
-                type="button"
-                class="btn btn-outline-secondary btn-xs py-1 px-2"
+              </AppButton>
+              <AppButton
                 v-for="chip in quickChips"
                 :key="chip"
+                variant="outline-secondary"
+                size="xs"
                 @click="form.amount = chip"
               >
                 {{ formatPrice(chip) }}
-              </button>
+              </AppButton>
             </div>
 
-            <div class="field-group mb-2">
-              <label class="field-label">Tanggal Pembayaran</label>
-              <input type="date" v-model="form.date" class="form-control app-control" />
-            </div>
+            <AppInput
+              v-model="form.date"
+              label="Tanggal Pembayaran"
+              type="date"
+              no-margin
+            />
 
-            <div class="field-group mb-3">
-              <label class="field-label">Catatan Pembayaran</label>
-              <input
-                type="text"
-                v-model="form.notes"
-                class="form-control app-control"
-                placeholder="Contoh: Cicilan ke-1, Transfer BCA, dll"
-              />
-            </div>
+            <AppInput
+              v-model="form.notes"
+              label="Catatan Pembayaran"
+              placeholder="Contoh: Cicilan ke-1, Transfer BCA, dll"
+              no-margin
+            />
 
-            <button
-              type="button"
-              class="btn btn-action primary w-100 py-2 fw-bold text-sm"
+            <AppButton
+              variant="primary"
+              block
+              :icon="checkmarkCircleOutline"
               :disabled="!form.amount || form.amount <= 0 || form.amount > remainingAmount"
               @click="submitPayment"
             >
-              <ion-icon :icon="checkmarkCircleOutline" class="me-1" />
               Simpan Pembayaran Cicilan
-            </button>
+            </AppButton>
           </div>
         </div>
 
@@ -182,14 +167,14 @@
                 </small>
               </div>
 
-              <button
-                type="button"
-                class="btn btn-sm text-danger p-1"
+              <AppButton
+                variant="ghost-danger"
+                size="sm"
+                icon-only
+                :icon="trashOutline"
                 title="Hapus Pembayaran Ini"
                 @click="deleteInstallment(inst.id || index)"
-              >
-                <ion-icon :icon="trashOutline" class="fs-5" />
-              </button>
+              />
             </div>
           </div>
 

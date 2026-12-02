@@ -1,14 +1,19 @@
 <template>
-  <div class="mobile-card h-100 p-3 d-flex flex-column justify-content-between" :class="cardClass">
+  <div
+    class="mobile-card h-100 p-3 d-flex flex-column justify-content-between"
+    :class="[borderAccentClass, cardClass]"
+  >
     <div>
-      <div class="d-flex justify-content-between align-items-center mb-1">
-        <small class="text-muted d-block text-xs text-truncate">{{ title }}</small>
-        <ion-icon v-if="icon" :icon="icon" :class="textColorClass" style="font-size: 1.1rem; opacity: 0.8;" />
+      <div class="d-flex justify-content-between align-items-center mb-1 gap-2">
+        <small class="text-muted d-block text-xs text-truncate fw-semibold">{{ title }}</small>
+        <ion-icon v-if="icon" :icon="icon" :class="textColorClass" class="fs-6 opacity-75 flex-shrink-0" />
       </div>
-      
-      <div class="fs-6 fw-black mt-1 text-truncate" :class="textColorClass">
-        {{ value }}
-      </div>
+
+      <slot>
+        <div class="fs-6 fw-black mt-1 text-truncate" :class="textColorClass">
+          {{ value }}
+        </div>
+      </slot>
     </div>
 
     <div v-if="subtitle || $slots.footer" class="mt-2 pt-1 border-top border-light-subtle">
@@ -19,29 +24,53 @@
   </div>
 </template>
 
-<script setup lang="ts">
-import { computed } from 'vue'
+<script>
 import { IonIcon } from '@ionic/vue'
 
-const props = withDefaults(defineProps<{
-  title: string
-  value: string | number
-  subtitle?: string
-  icon?: string
-  color?: 'primary' | 'success' | 'danger' | 'warning' | 'info' | 'indigo' | 'teal' | 'amber' | 'secondary' | 'dark'
-  cardClass?: string
-}>(), {
-  subtitle: '',
-  icon: '',
-  color: 'primary',
-  cardClass: ''
-})
-
-const textColorClass = computed(() => {
-  if (props.color === 'indigo') return 'text-indigo'
-  if (props.color === 'teal') return 'text-teal'
-  if (props.color === 'amber') return 'text-amber'
-  return `text-${props.color}`
-})
+export default {
+  name: 'MetricCard',
+  components: { IonIcon },
+  props: {
+    title: {
+      type: String,
+      required: true
+    },
+    value: {
+      type: [String, Number],
+      default: ''
+    },
+    subtitle: {
+      type: String,
+      default: ''
+    },
+    icon: {
+      type: String,
+      default: ''
+    },
+    color: {
+      type: String,
+      default: 'primary'
+    },
+    borderColor: {
+      type: String,
+      default: ''
+    },
+    cardClass: {
+      type: String,
+      default: ''
+    }
+  },
+  computed: {
+    textColorClass() {
+      if (['indigo', 'teal', 'amber', 'emerald', 'rose'].includes(this.color)) {
+        return `text-${this.color}`
+      }
+      return `text-${this.color}`
+    },
+    borderAccentClass() {
+      if (!this.borderColor) return ''
+      return `border-start border-4 border-${this.borderColor}`
+    }
+  }
+}
 </script>
-

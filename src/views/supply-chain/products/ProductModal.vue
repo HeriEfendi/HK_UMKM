@@ -1,47 +1,51 @@
 <template>
   <ion-modal :is-open="isOpen" @didDismiss="emit('close')">
-    <ion-header>
-      <ion-toolbar>
-        <ion-title>{{ isEdit ? 'Edit Produk' : 'Tambah Produk' }}</ion-title>
-        <ion-buttons slot="end">
-          <ion-button @click="emit('close')"><ion-icon :icon="closeOutline" /></ion-button>
-        </ion-buttons>
-      </ion-toolbar>
-    </ion-header>
+    <AppModalHeader
+      :title="isEdit ? 'Edit Produk' : 'Tambah Produk'"
+      @close="emit('close')"
+    />
 
     <ion-content class="app-content-wrap bg-light">
       <div class="mobile-card p-4">
         <div class="form-stack">
-          <div class="field-group mb-3">
-            <label class="field-label">Nama Produk</label>
-            <input type="text" v-model="product.name" class="form-control app-control" placeholder="Contoh: Es Teh Manis" />
-          </div>
+          <AppInput
+            v-model="product.name"
+            label="Nama Produk"
+            placeholder="Contoh: Es Teh Manis"
+            required
+            no-margin
+          />
 
-          <div class="field-group mb-3">
-            <label class="field-label">Kategori</label>
-            <select v-model="product.categoryId" class="form-select app-control">
-              <option :value="null" disabled>Pilih Kategori</option>
-              <option v-for="cat in categories" :key="cat.id" :value="cat.id">{{ cat.name }}</option>
-            </select>
-          </div>
+          <AppSelect
+            v-model="product.categoryId"
+            label="Kategori"
+            placeholder="Pilih Kategori"
+            :placeholder-value="null"
+            :options="categories.map(cat => ({ label: cat.name, value: cat.id }))"
+            no-margin
+          />
 
-          <div class="row mb-3">
+          <div class="row g-2">
             <div class="col-6">
-              <div class="field-group">
-                <label class="field-label fw-bold text-dark">Harga Jual (IDR)</label>
-                <NumberInput v-model="product.price" placeholder="0" />
-              </div>
+              <NumberInput
+                v-model="product.price"
+                label="Harga Jual (IDR)"
+                placeholder="0"
+                no-margin
+              />
             </div>
             <div class="col-6">
-              <div class="field-group">
-                <label class="field-label fw-bold text-dark">Harga Modal / HPP</label>
-                <NumberInput v-model="product.costPrice" placeholder="0" />
-              </div>
+              <NumberInput
+                v-model="product.costPrice"
+                label="Harga Modal / HPP"
+                placeholder="0"
+                no-margin
+              />
             </div>
           </div>
 
           <!-- Profit Margin Preview Badge -->
-          <div v-if="product.price > 0" class="p-2 mb-3 bg-light rounded-3 border d-flex justify-content-between align-items-center">
+          <div v-if="product.price > 0" class="p-2 bg-light rounded-3 border d-flex justify-content-between align-items-center">
             <div class="text-xs">
               <span class="text-muted d-block">Estimasi Laba Kotor:</span>
               <strong class="text-success fs-6">
@@ -53,70 +57,68 @@
             </span>
           </div>
 
-          <div class="row mb-3">
+          <div class="row g-2">
             <div class="col-6">
-              <div class="field-group">
-                <label class="field-label">Stok</label>
-                <NumberInput v-model="product.stock" placeholder="0" />
-              </div>
+              <NumberInput
+                v-model="product.stock"
+                label="Stok"
+                placeholder="0"
+                no-margin
+              />
             </div>
             <div class="col-6">
-              <div class="field-group">
-                <label class="field-label">Kode SKU / Barcode</label>
-                <input type="text" v-model="product.sku" class="form-control app-control" placeholder="PRD-001" />
-              </div>
+              <AppInput
+                v-model="product.sku"
+                label="Kode SKU / Barcode"
+                placeholder="PRD-001"
+                no-margin
+              />
             </div>
           </div>
 
-          <div class="field-group mb-3">
-            <label class="field-label d-flex justify-content-between">
-              <span>Tanggal Kedaluwarsa (Expired Date)</span>
-              <small class="text-muted">M-04 (Opsional)</small>
-            </label>
-            <input type="date" v-model="product.expiryDate" class="form-control app-control" />
-          </div>
+          <AppInput
+            v-model="product.expiryDate"
+            label="Tanggal Kedaluwarsa (Expired Date)"
+            hint-right="M-04 (Opsional)"
+            type="date"
+            no-margin
+          />
 
-          <div class="field-group mb-3">
-            <label class="field-label">Deskripsi</label>
-            <textarea v-model="product.description" class="form-control app-control form-control-textarea" rows="3" placeholder="Tulis deskripsi produk di sini..."></textarea>
-          </div>
+          <AppTextarea
+            v-model="product.description"
+            label="Deskripsi"
+            :rows="3"
+            placeholder="Tulis deskripsi produk di sini..."
+            no-margin
+          />
 
-          <div class="field-group mb-4">
-            <label class="field-label">Foto Produk</label>
-            <div class="img-upload-preview mb-3">
-              <img v-if="previewUrl" :src="previewUrl" class="img-preview" />
-              <div v-else class="img-placeholder">
-                <ion-icon :icon="imageOutline" style="font-size: 2.8rem;" />
-                <span>Belum ada foto</span>
-              </div>
-              <div v-if="isProcessing" class="img-processing-overlay">
-                <ion-spinner name="crescent" />
-              </div>
-            </div>
-            <div class="img-source-buttons">
-              <button type="button" class="btn-img-source" @click="openCamera" :disabled="isProcessing"><ion-icon :icon="cameraOutline" /><span>Kamera</span></button>
-              <button type="button" class="btn-img-source" @click="openGallery" :disabled="isProcessing"><ion-icon :icon="imagesOutline" /><span>Galeri</span></button>
-            </div>
-            <small class="text-muted d-block mt-2">Gambar akan di-crop otomatis menjadi 500×500 px dan disimpan sebagai WebP.</small>
-          </div>
+          <AppAttachmentField
+            mode="square"
+            label="Foto Produk"
+            hint="Gambar akan di-crop otomatis menjadi 500×500 px dan disimpan sebagai WebP."
+            :preview-url="previewUrl || ''"
+            :loading="isProcessing"
+            no-margin
+            @camera="openCamera"
+            @gallery="openGallery"
+          />
 
-          <div class="form-check mb-3">
-            <input class="form-check-input" type="checkbox" v-model="product.isFeatured" id="featuredCheck">
-            <label class="form-check-label text-dark fw-semibold" for="featuredCheck">
-              Produk Unggulan (Tampilkan di halaman depan)
-            </label>
-          </div>
+          <AppCheckbox
+            v-model="product.isFeatured"
+            id="featuredCheck"
+            label="Produk Unggulan (Tampilkan di halaman depan)"
+            no-margin
+          />
         </div>
       </div>
     </ion-content>
 
-    <ion-footer>
-      <div class="p-3">
-        <button class="btn btn-action primary w-100 py-3 fw-bold fs-6" @click="save" :disabled="isProcessing">
-          Simpan Perubahan
-        </button>
-      </div>
-    </ion-footer>
+    <AppModalFooter
+      layout="single"
+      submit-text="Simpan Perubahan"
+      :disabled="isProcessing"
+      @submit="save"
+    />
   </ion-modal>
 </template>
 
@@ -239,13 +241,3 @@ watch(() => props.isOpen, async (val) => {
 });
 </script>
 
-
-<style scoped>
-.img-upload-preview { position: relative; width: 160px; height: 160px; border-radius: 14px; border: 2px dashed #b39ddb; background: #f5f3ff; overflow: hidden; display: flex; align-items: center; justify-content: center; }
-.img-preview { width: 100%; height: 100%; object-fit: cover; }
-.img-placeholder { display: flex; flex-direction: column; align-items: center; gap: 6px; color: #b39ddb; font-size: 0.75rem; }
-.img-processing-overlay { position: absolute; inset: 0; background: rgba(255,255,255,0.82); display: flex; align-items: center; justify-content: center; }
-.img-source-buttons { display: flex; gap: 10px; }
-.btn-img-source { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; padding: 10px 6px; border: 1.5px solid #d1c4e9; border-radius: 12px; background: #fff; color: #5e35b1; font-size: 0.72rem; font-weight: 600; cursor: pointer; transition: background 0.18s, border-color 0.18s, transform 0.12s; }
-.btn-img-source ion-icon { font-size: 1.4rem; }
-</style>

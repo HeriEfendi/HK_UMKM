@@ -1,20 +1,15 @@
 <template>
   <ion-page class="app-page">
-    <ion-header class="app-header">
-      <ion-toolbar class="app-toolbar">
-        <div class="app-hero">
-          <div class="d-flex align-items-center justify-content-between">
-            <ion-title class="app-hero-title">Profil & Pengaturan Toko</ion-title>
-            <ion-buttons slot="end">
-              <button class="btn btn-action primary btn-md" @click="saveProfile">
-                <ion-icon :icon="saveOutline" class="me-1" /> Simpan
-              </button>
-            </ion-buttons>
-          </div>
-          <p class="app-hero-subtitle">Atur identitas bisnis, informasi kontak, nota struk kasir, dan preferensi pajak.</p>
-        </div>
-      </ion-toolbar>
-    </ion-header>
+    <AppPageHeader
+      title="Profil & Pengaturan Toko"
+      subtitle="Atur identitas bisnis, informasi kontak, nota struk kasir, dan preferensi pajak."
+    >
+      <template #actions>
+        <AppButton variant="primary" size="md" :icon="saveOutline" @click="saveProfile">
+          Simpan
+        </AppButton>
+      </template>
+    </AppPageHeader>
 
     <ion-content class="app-content-wrap bg-light ion-padding">
       <!-- Identitas Toko -->
@@ -30,31 +25,48 @@
         </div>
 
         <div class="form-stack">
-          <div class="field-group mb-3">
-            <label class="field-label fw-bold text-dark">Nama Usaha / Toko <span class="text-danger">*</span></label>
-            <input type="text" v-model="form.storeName" class="form-control app-control" placeholder="Contoh: Toko Berkah Mandiri" />
-          </div>
+          <AppInput
+            v-model="form.storeName"
+            label="Nama Usaha / Toko"
+            placeholder="Contoh: Toko Berkah Mandiri"
+            required
+            no-margin
+          />
 
-          <div class="field-group mb-3">
-            <label class="field-label">Slogan / Keterangan Singkat</label>
-            <input type="text" v-model="form.tagline" class="form-control app-control" placeholder="Contoh: Pusat Grosir & Eceran Terpercaya" />
-          </div>
+          <AppInput
+            v-model="form.tagline"
+            label="Slogan / Keterangan Singkat"
+            placeholder="Contoh: Pusat Grosir & Eceran Terpercaya"
+            no-margin
+          />
 
-          <div class="row mb-3">
-            <div class="col-12 col-md-6 mb-3 mb-md-0">
-              <label class="field-label">Nama Pemilik / Pengelola</label>
-              <input type="text" v-model="form.ownerName" class="form-control app-control" placeholder="Nama pemilik usaha" />
+          <div class="row g-2">
+            <div class="col-12 col-md-6">
+              <AppInput
+                v-model="form.ownerName"
+                label="Nama Pemilik / Pengelola"
+                placeholder="Nama pemilik usaha"
+                no-margin
+              />
             </div>
             <div class="col-12 col-md-6">
-              <label class="field-label fw-bold text-dark">No. WhatsApp / Telepon Usaha</label>
-              <input type="tel" v-model="form.phone" class="form-control app-control" placeholder="Contoh: 081234567890" />
+              <AppInput
+                v-model="form.phone"
+                label="No. WhatsApp / Telepon Usaha"
+                type="tel"
+                placeholder="Contoh: 081234567890"
+                no-margin
+              />
             </div>
           </div>
 
-          <div class="field-group mb-2">
-            <label class="field-label">Alamat Lengkap Usaha</label>
-            <textarea v-model="form.address" class="form-control app-control" rows="2" placeholder="Jl. Raya Utama No. 12, Kota ..."></textarea>
-          </div>
+          <AppTextarea
+            v-model="form.address"
+            label="Alamat Lengkap Usaha"
+            :rows="2"
+            placeholder="Jl. Raya Utama No. 12, Kota ..."
+            no-margin
+          />
         </div>
       </div>
 
@@ -71,38 +83,31 @@
         </div>
 
         <div class="form-stack">
-          <div class="field-group mb-3">
-            <label class="field-label">Pesan Pembuka (Header Struk)</label>
-            <input type="text" v-model="form.receiptHeader" class="form-control app-control" placeholder="Contoh: Selamat Datang & Selamat Berbelanja" />
-          </div>
+          <AppInput
+            v-model="form.receiptHeader"
+            label="Pesan Pembuka (Header Struk)"
+            placeholder="Contoh: Selamat Datang & Selamat Berbelanja"
+            no-margin
+          />
 
-          <div class="field-group mb-3">
-            <label class="field-label">Pesan Penutup (Footer Struk)</label>
-            <textarea v-model="form.receiptFooter" class="form-control app-control" rows="2" placeholder="Contoh: Terima kasih atas kunjungan Anda! Barang yang sudah dibeli tidak dapat ditukar."></textarea>
-          </div>
+          <AppTextarea
+            v-model="form.receiptFooter"
+            label="Pesan Penutup (Footer Struk)"
+            :rows="2"
+            placeholder="Contoh: Terima kasih atas kunjungan Anda! Barang yang sudah dibeli tidak dapat ditukar."
+            no-margin
+          />
 
-          <div class="field-group mb-2">
-            <label class="field-label">Ukuran Lebar Kertas Struk Thermal</label>
-            <div class="d-flex gap-2">
-              <button
-                type="button"
-                class="btn flex-fill py-2 d-flex align-items-center justify-content-center gap-2"
-                :class="form.receiptPaperWidth === '58mm' ? 'btn-primary' : 'btn-outline-secondary'"
-                @click="form.receiptPaperWidth = '58mm'"
-              >
-                <span>58mm (Standar Portabel)</span>
-              </button>
-              <button
-                type="button"
-                class="btn flex-fill py-2 d-flex align-items-center justify-content-center gap-2"
-                :class="form.receiptPaperWidth === '80mm' ? 'btn-primary' : 'btn-outline-secondary'"
-                @click="form.receiptPaperWidth = '80mm'"
-              >
-                <span>80mm (Lebar Desktop)</span>
-              </button>
-            </div>
-            <small class="text-muted mt-1 d-block">Menentukan format perataan teks saat mencetak ke printer thermal.</small>
-          </div>
+          <AppOptionGroup
+            v-model="form.receiptPaperWidth"
+            label="Ukuran Lebar Kertas Struk Thermal"
+            hint="Menentukan format perataan teks saat mencetak ke printer thermal."
+            no-margin
+            :options="[
+              { label: '58mm (Standar Portabel)', value: '58mm' },
+              { label: '80mm (Lebar Desktop)', value: '80mm' }
+            ]"
+          />
         </div>
       </div>
 
@@ -147,55 +152,33 @@
               <small class="text-muted">Terapkan tarif PPN otomatis ke seluruh transaksi kasir</small>
             </div>
           </div>
-          <ion-toggle :checked="form.enableTax" @ionChange="form.enableTax = $event.detail.checked" />
+          <AppToggle v-model="form.enableTax" no-margin />
         </div>
 
         <div v-if="form.enableTax" class="pt-3 border-top">
-          <div class="field-group">
-            <label class="field-label fw-bold text-dark mb-1">Tarif Pajak Tetap (%)</label>
-            <div class="input-group mb-2">
-              <input 
-                type="number" 
-                v-model.number="form.taxRate" 
-                min="0" 
-                max="100" 
-                step="0.5" 
-                class="form-control app-control fw-bold" 
-                placeholder="11" 
-              />
-              <span class="input-group-text bg-white fw-bold">%</span>
-            </div>
-            <!-- Preset Quick Selection -->
-            <div class="d-flex gap-2 mb-2">
-              <button 
-                type="button" 
-                class="btn btn-sm py-1 px-2 border rounded-3 text-xs fw-semibold"
-                :class="form.taxRate === 10 ? 'btn-primary text-white' : 'btn-light text-dark'"
-                @click="form.taxRate = 10"
-              >
-                10%
-              </button>
-              <button 
-                type="button" 
-                class="btn btn-sm py-1 px-2 border rounded-3 text-xs fw-semibold"
-                :class="form.taxRate === 11 ? 'btn-primary text-white' : 'btn-light text-dark'"
-                @click="form.taxRate = 11"
-              >
-                11% (Standar RI)
-              </button>
-              <button 
-                type="button" 
-                class="btn btn-sm py-1 px-2 border rounded-3 text-xs fw-semibold"
-                :class="form.taxRate === 12 ? 'btn-primary text-white' : 'btn-light text-dark'"
-                @click="form.taxRate = 12"
-              >
-                12%
-              </button>
-            </div>
-            <div class="p-2 rounded-3 bg-light border text-xs text-muted d-flex align-items-center gap-2">
-              <ion-icon :icon="informationCircleOutline" class="text-primary fs-6 flex-shrink-0" />
-              <span>Tarif <strong>{{ form.taxRate || 0 }}%</strong> otomatis dikunci di kasir untuk mencegah human error (kasir tidak perlu ketik manual tiap transaksi).</span>
-            </div>
+          <AppInput
+            v-model.number="form.taxRate"
+            label="Tarif Pajak Tetap (%)"
+            type="number"
+            :min="0"
+            :max="100"
+            :step="0.5"
+            suffix="%"
+            placeholder="11"
+            input-class="fw-bold"
+            class="mb-2"
+            no-margin
+          />
+
+          <!-- Preset Quick Selection -->
+          <div class="d-flex gap-2 mb-2">
+            <AppButton :variant="form.taxRate === 10 ? 'primary' : 'outline'" size="xs" @click="form.taxRate = 10">10%</AppButton>
+            <AppButton :variant="form.taxRate === 11 ? 'primary' : 'outline'" size="xs" @click="form.taxRate = 11">11% (Standar RI)</AppButton>
+            <AppButton :variant="form.taxRate === 12 ? 'primary' : 'outline'" size="xs" @click="form.taxRate = 12">12%</AppButton>
+          </div>
+          <div class="p-2 rounded-3 bg-light border text-xs text-muted d-flex align-items-center gap-2">
+            <ion-icon :icon="informationCircleOutline" class="text-primary fs-6 flex-shrink-0" />
+            <span>Tarif <strong>{{ form.taxRate || 0 }}%</strong> otomatis dikunci di kasir untuk mencegah human error (kasir tidak perlu ketik manual tiap transaksi).</span>
           </div>
         </div>
         <div v-else class="text-muted text-xs pt-2 border-top">
@@ -213,16 +196,16 @@
             <small class="text-muted text-xs">Informasi versi, lisensi, dan profil developer</small>
           </div>
         </div>
-        <router-link to="/about" class="btn btn-action light btn-sm text-decoration-none">
+        <AppButton variant="light" size="sm" to="/about">
           Lihat Info
-        </router-link>
+        </AppButton>
       </div>
 
       <!-- Tombol Simpan Bawah -->
       <div class="p-2 mb-4">
-        <button class="btn btn-action primary w-100 py-3 fw-bold fs-6" @click="saveProfile">
-          <ion-icon :icon="saveOutline" class="me-2" /> Simpan Pengaturan Profil Toko
-        </button>
+        <AppButton variant="primary" size="lg" block :icon="saveOutline" @click="saveProfile">
+          Simpan Pengaturan Profil Toko
+        </AppButton>
       </div>
     </ion-content>
   </ion-page>

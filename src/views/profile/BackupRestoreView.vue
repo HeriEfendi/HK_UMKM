@@ -1,15 +1,9 @@
 <template>
   <ion-page class="app-page">
-    <ion-header class="app-header">
-      <ion-toolbar class="app-toolbar">
-        <div class="app-hero" style="display: flex; flex-direction: column; gap: 8px;">
-          <div style="display: flex; align-items: center; justify-content: space-between;">
-            <ion-title class="app-hero-title" style="padding: 0;">Backup &amp; Restore</ion-title>
-          </div>
-          <p class="app-hero-subtitle" style="margin: 0;">Ekspor seluruh data database ke Excel atau Impor kembali kapan saja.</p>
-        </div>
-      </ion-toolbar>
-    </ion-header> 
+    <AppPageHeader
+      title="Backup &amp; Restore"
+      subtitle="Ekspor seluruh data database ke Excel atau Impor kembali kapan saja."
+    />
 
     <ion-content class="app-content-wrap ion-padding">
       <!-- Loading Overlay -->
@@ -74,15 +68,15 @@
               </div>
             </div>
 
-            <ion-button
-              class="btn-action success w-100"
-              expand="block"
-              style="margin: 0;"
+            <AppButton
+              variant="success"
+              block
+              :icon="cloudDownloadOutline"
               :disabled="backupSelectedTables.length === 0"
               @click="handleBackup"
             >
-              <ion-icon :icon="cloudDownloadOutline" slot="start" /> Ekspor ke Excel
-            </ion-button>
+              Ekspor ke Excel
+            </AppButton>
           </ion-card-content>
         </ion-card>
 
@@ -146,15 +140,15 @@
                 class="hidden-file-input"
                 @change="handleFileChange"
               />
-              <ion-button
-                class="btn-action warning w-100"
-                expand="block"
-                style="margin: 0;"
+              <AppButton
+                variant="warning"
+                block
+                :icon="cloudUploadOutline"
                 :disabled="restoreSelectedTables.length === 0"
                 @click="triggerFileSelect"
               >
-                <ion-icon :icon="cloudUploadOutline" slot="start" /> Pilih File Excel &amp; Restore
-              </ion-button>
+                Pilih File Excel &amp; Restore
+              </AppButton>
             </div>
           </ion-card-content>
         </ion-card>

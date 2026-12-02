@@ -1,21 +1,15 @@
 <template>
   <ion-page class="app-page">
-    <ion-header class="app-header">
-      <ion-toolbar class="app-toolbar">
-        <div class="app-hero">
-          <div class="d-flex align-items-center justify-content-between">
-            <ion-title class="app-hero-title">Pengeluaran</ion-title>
-            <ion-buttons slot="end">
-              <ion-button class="btn-action primary" @click="createExpense">
-                <ion-icon slot="start" :icon="addOutline" /> Tambah
-              </ion-button>
-            </ion-buttons>
-          </div>
-          <p class="app-hero-subtitle">Pantau dan kelola anggaran belanja serta biaya operasional bisnis Anda.</p>
-        </div>
-      </ion-toolbar>
+    <AppPageHeader
+      title="Pengeluaran"
+      subtitle="Pantau dan kelola anggaran belanja serta biaya operasional bisnis Anda."
+    >
+      <template #actions>
+        <AppButton variant="primary" size="md" :icon="addOutline" @click="createExpense">
+          Tambah
+        </AppButton>
+      </template>
 
-      <!-- Tabs Segment -->
       <div class="px-3 pb-3">
         <ion-segment v-model="activeTab" class="custom-segment">
           <ion-segment-button value="dashboard">
@@ -26,7 +20,7 @@
           </ion-segment-button>
         </ion-segment>
       </div>
-    </ion-header>
+    </AppPageHeader>
 
     <ion-content class="app-content-wrap">
       <!-- DASHBOARD TAB -->
@@ -42,24 +36,31 @@
                 <ion-card-content>
                   <div class="d-flex justify-content-between align-items-center mb-2">
                     <small class="text-muted text-uppercase fw-bold text-xs">Anggaran Bulanan</small>
-                    <button v-if="!editingBudget" class="btn btn-link btn-sm p-0 text-primary fw-bold text-xs" @click="startEditBudget">
-                      <ion-icon :icon="pencilOutline" class="me-1" /> Atur Limit
-                    </button>
+                    <AppButton v-if="!editingBudget" variant="link" size="sm" :icon="pencilOutline" class="p-0 fw-bold text-xs" @click="startEditBudget">
+                      Atur Limit
+                    </AppButton>
                   </div>
 
                   <!-- Inline Budget Edit Form -->
                   <div v-if="editingBudget" class="mb-2">
                     <div class="d-flex align-items-center gap-2 mb-2">
                       <NumberInput v-model="budgetDraft" placeholder="Contoh: 3.000.000" input-class="form-control app-control form-control-sm flex-grow-1" />
-                      <button class="btn btn-success btn-sm fw-bold px-3" @click="saveBudget">Simpan</button>
-                      <button class="btn btn-light btn-sm" @click="editingBudget = false">Batal</button>
+                      <AppButton variant="success" size="sm" @click="saveBudget">Simpan</AppButton>
+                      <AppButton variant="light" size="sm" @click="editingBudget = false">Batal</AppButton>
                     </div>
                     <label for="budgetCategories" class="form-label text-muted text-xs mb-1">Kategori yang dihitung</label>
                     <div id="budgetCategories" class="d-flex flex-wrap gap-2 mb-1">
-                      <label v-for="cat in allCategories" :key="cat" class="form-check form-check-inline text-xs mb-0">
-                        <input v-model="budgetCategoriesDraft" class="form-check-input" type="checkbox" :value="cat" :id="`budget-category-${cat}`" />
-                        <span class="form-check-label">{{ cat }}</span>
-                      </label>
+                      <AppCheckbox
+                        v-for="cat in allCategories"
+                        :key="cat"
+                        v-model="budgetCategoriesDraft"
+                        :value="cat"
+                        :label="cat"
+                        :id="`budget-category-${cat}`"
+                        label-class="text-xs fw-normal"
+                        inline
+                        no-margin
+                      />
                     </div>
                     <small class="text-muted text-xs">Kosongkan untuk menghitung semua kategori.</small>
                   </div>
@@ -90,21 +91,11 @@
 
             <!-- Metric Grid -->
             <ion-col size="6" size-md="6" size-lg="3">
-              <ion-card class="mobile-card m-0 h-100">
-                <ion-card-content>
-                  <small class="text-muted d-block text-xs">Hari Ini</small>
-                  <div class="fs-6 fw-black text-teal mt-1">{{ formatPrice(summary.daily) }}</div>
-                </ion-card-content>
-              </ion-card>
+              <MetricCard title="Hari Ini" :value="formatPrice(summary.daily)" color="teal" />
             </ion-col>
 
             <ion-col size="6" size-md="6" size-lg="3">
-              <ion-card class="mobile-card m-0 h-100">
-                <ion-card-content>
-                  <small class="text-muted d-block text-xs">Minggu Ini</small>
-                  <div class="fs-6 fw-black text-indigo mt-1">{{ formatPrice(summary.weekly) }}</div>
-                </ion-card-content>
-              </ion-card>
+              <MetricCard title="Minggu Ini" :value="formatPrice(summary.weekly)" color="indigo" />
             </ion-col>
           </ion-row>
         </ion-grid>
@@ -151,14 +142,20 @@
             <ion-col size="12" size-sm="6" size-lg="4">
               <ion-card class="mobile-card m-0 h-100">
                 <ion-card-content class="container-padded">
-                  <div class="d-flex justify-content-between align-items-center mb-2">
+                  <div class="d-flex justify-content-between align-items-center mb-2 gap-2">
                     <h6 class="fw-bold text-dark mb-0">Porsi Kategori</h6>
-                    <select v-model="categoryPeriodMonths" @change.prevent style="outline: none !important; box-shadow: none !important;" class="form-select app-control app-control-sm w-auto">
-                      <option :value="1">1 Bulan</option>
-                      <option :value="3">3 Bulan</option>
-                      <option :value="6">6 Bulan</option>
-                      <option :value="12">1 Tahun</option>
-                    </select>
+                    <AppSelect
+                      v-model.number="categoryPeriodMonths"
+                      size="sm"
+                      select-class="w-auto"
+                      no-margin
+                      :options="[
+                        { label: '1 Bulan', value: 1 },
+                        { label: '3 Bulan', value: 3 },
+                        { label: '6 Bulan', value: 6 },
+                        { label: '1 Tahun', value: 12 }
+                      ]"
+                    />
                   </div>
                   <div style="min-height: 240px;" class="d-flex flex-column justify-content-center">
                     <v-chart v-if="hasDonutData" :option="donutChartOption" autoresize style="height: 240px; width: 100%;" />
@@ -185,17 +182,17 @@
               />
             </div>
             <div class="col-6 col-md-4">
-              <select v-model="filterCategory" class="form-control form-control-sm app-control">
+              <AppSelect v-model="filterCategory" size="sm" no-margin>
                 <option value="">Semua Kategori</option>
                 <option v-for="cat in allCategories" :key="cat" :value="cat">{{ cat }}</option>
-              </select>
+              </AppSelect>
             </div>
             <div class="col-6 col-md-4">
-              <select v-model="filterAccount" class="form-control form-control-sm app-control">
+              <AppSelect v-model="filterAccount" size="sm" no-margin>
                 <option value="">Semua Sumber Dana</option>
                 <option :value="-1">Tanpa Potong Saldo</option>
                 <option v-for="acc in accounts" :key="acc.id" :value="acc.id">{{ acc.name }}</option>
-              </select>
+              </AppSelect>
             </div>
           </div>
         </div>
@@ -225,13 +222,9 @@
                 <span class="text-primary fw-bold medium">{{ formatPrice(expense.amount) }}</span>
               </div>
 
-              <div class="d-flex align-items-center gap-1" style="flex: 0;">
-                <button class="btn btn-light btn-sm text-primary me-1" @click="$router.push(`/expenses/${expense.id}/edit`)" title="Edit">
-                  <ion-icon :icon="createOutline" />
-                </button>
-                <button class="btn btn-light btn-sm text-danger" @click="onDelete(expense.id)" title="Hapus">
-                  <ion-icon :icon="trashOutline" />
-                </button>
+              <div class="d-flex align-items-center gap-1 flex-shrink-0">
+                <AppButton variant="ghost-primary" size="sm" icon-only :icon="createOutline" title="Edit" @click="$router.push(`/expenses/${expense.id}/edit`)" />
+                <AppButton variant="ghost-danger" size="sm" icon-only :icon="trashOutline" title="Hapus" @click="onDelete(expense.id)" />
               </div>
             </div>
           </div>
@@ -254,26 +247,17 @@
         />
       </div>
 
-      <!-- Quick Receipt Preview Modal -->
-      <ion-modal :is-open="showReceiptModal" @didDismiss="closeReceiptModal">
-        <AppModalHeader title="Lampiran Nota" @close="closeReceiptModal" />
-        <ion-content class="ion-padding text-center">
-          <div v-if="selectedReceipt" class="d-flex flex-column align-items-center justify-content-center h-100">
-            <div class="mb-3 text-start w-100 p-2 bg-light rounded border">
-              <div class="fw-bold text-dark fs-6">{{ selectedReceipt.expenseDescription }}</div>
-              <div class="text-primary fw-bold">{{ formatPrice(selectedReceipt.expenseAmount) }}</div>
-            </div>
-            <img
-              :src="selectedReceipt.url"
-              alt="Foto Nota"
-              style="max-width: 100%; max-height: 70vh; object-fit: contain; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);"
-            />
-            <div class="mt-2 text-muted" style="font-size: 11px;">
-              {{ selectedReceipt.fileName || 'Nota' }} • {{ formatFileSize(selectedReceipt.size) }}
-            </div>
-          </div>
-        </ion-content>
-      </ion-modal>
+      <AppImagePreviewModal
+        :is-open="showReceiptModal"
+        title="Lampiran Nota"
+        alt="Foto Nota"
+        :image-url="selectedReceipt?.url || ''"
+        :header-title="selectedReceipt?.expenseDescription || ''"
+        :amount-text="selectedReceipt ? formatPrice(selectedReceipt.expenseAmount) : ''"
+        amount-class="text-primary"
+        :meta-text="selectedReceipt ? `${selectedReceipt.fileName || 'Nota'} • ${formatFileSize(selectedReceipt.size)}` : ''"
+        @close="closeReceiptModal"
+      />
     </ion-content>
   </ion-page>
 </template>

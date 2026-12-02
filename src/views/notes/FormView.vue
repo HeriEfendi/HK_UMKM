@@ -1,39 +1,37 @@
 <template>
   <ion-modal :is-open="isOpen" @didDismiss="handleDismiss" :breakpoints="[0, 1]" :initial-breakpoint="1">
-    <ion-header>
-      <ion-toolbar :style="noteColorStyle">
-        <ion-buttons slot="start">
-          <button class="btn-icon-head" title="Tutup" @click="handleDismiss">
-            <ion-icon :icon="closeOutline" />
+    <AppModalHeader
+      :title="noteId ? 'Edit Catatan' : 'Catatan Baru'"
+      :toolbar-style="noteColorStyle"
+      :show-close="false"
+    >
+      <template #start>
+        <button class="btn-icon-head" title="Tutup" @click="handleDismiss">
+          <ion-icon :icon="closeOutline" />
+        </button>
+      </template>
+
+      <template #end>
+        <div class="d-flex align-items-center gap-1 me-1">
+          <button
+            class="btn-icon-head"
+            :class="{ active: form.isPinned }"
+            :title="form.isPinned ? 'Lepas Sematan' : 'Sematkan'"
+            @click="form.isPinned = !form.isPinned"
+          >
+            <ion-icon :icon="form.isPinned ? pin : pinOutline" />
           </button>
-        </ion-buttons>
 
-        <ion-title style="font-size:1.1rem;font-weight:700;">
-          {{ noteId ? 'Edit Catatan' : 'Catatan Baru' }}
-        </ion-title>
-
-        <ion-buttons slot="end">
-          <div class="d-flex align-items-center gap-1 me-2">
-            <button
-              class="btn-icon-head"
-              :class="{ active: form.isPinned }"
-              :title="form.isPinned ? 'Lepas Sematan' : 'Sematkan'"
-              @click="form.isPinned = !form.isPinned"
-            >
-              <ion-icon :icon="form.isPinned ? pin : pinOutline" />
-            </button>
-
-            <button
-              class="btn-icon-head"
-              :title="form.type === 'text' ? 'Ubah ke Checklist' : 'Ubah ke Teks'"
-              @click="toggleType"
-            >
-              <ion-icon :icon="form.type === 'text' ? checkboxOutline : documentTextOutline" />
-            </button>
-          </div>
-        </ion-buttons>
-      </ion-toolbar>
-    </ion-header>
+          <button
+            class="btn-icon-head"
+            :title="form.type === 'text' ? 'Ubah ke Checklist' : 'Ubah ke Teks'"
+            @click="toggleType"
+          >
+            <ion-icon :icon="form.type === 'text' ? checkboxOutline : documentTextOutline" />
+          </button>
+        </div>
+      </template>
+    </AppModalHeader>
 
     <ion-content class="modal-content" :style="noteColorStyle">
       <div
@@ -103,34 +101,33 @@
 
         <!-- Label Section -->
         <div class="editor-labels-section mt-4">
-          <label class="form-label text-xs fw-bold text-muted mb-1">LABEL CATATAN</label>
+          <label class="form-label text-xs fw-bold text-muted mb-1 d-block">LABEL CATATAN</label>
           <div class="d-flex flex-wrap gap-1 align-items-center">
             <span v-for="lbl in form.labels" :key="lbl" class="note-label-chip editable">
               {{ lbl }}
               <ion-icon :icon="closeCircleOutline" class="ms-1 cursor-pointer" @click="removeLabel(lbl)" />
             </span>
 
-            <button type="button" class="btn-add-label-tag" @click="showLabelDropdown = !showLabelDropdown">
-              <ion-icon :icon="pricetagOutline" class="me-1" /> + Label
-            </button>
-          </div>
-
-          <div v-if="showLabelDropdown" class="label-popover-menu mt-2">
-            <div class="p-2 border-bottom">
-              <input
-                type="text"
-                v-model="newLabelInput"
-                class="form-control form-control-sm"
-                placeholder="Buat label baru..."
-                @keydown.enter.prevent="createNewLabel"
-              />
-            </div>
-            <div class="label-popover-list p-2">
-              <label v-for="l in availableLabels" :key="l.id" class="label-checkbox-item">
-                <input type="checkbox" :value="l.name" v-model="form.labels" />
-                <span>{{ l.name }}</span>
-              </label>
-            </div>
+            <AppDropdown
+              v-model="form.labels"
+              multiple
+              :options="availableLabels.map(l => ({ label: l.name, value: l.name }))"
+              button-text="+ Label"
+              :icon="pricetagOutline"
+              size="xs"
+              variant="outline"
+              menu-width="250px"
+            >
+              <template #header>
+                <AppInput
+                  v-model="newLabelInput"
+                  size="sm"
+                  placeholder="Buat label baru (Enter)..."
+                  no-margin
+                  @keydown.enter.prevent="createNewLabel"
+                />
+              </template>
+            </AppDropdown>
           </div>
         </div>
 
@@ -141,16 +138,18 @@
             <div class="col-12">
               <div class="row g-2 align-items-end">
                 <div class="col-7 col-sm-8">
-                  <label class="form-label text-xs fw-bold text-muted mb-1">GAYA FONT</label>
-                  <select 
-                    v-model="form.fontFamily" 
-                    class="form-select form-select-sm dynamic-control font-style-select"
+                  <AppSelect
+                    v-model="form.fontFamily"
+                    label="GAYA FONT"
+                    size="sm"
+                    select-class="dynamic-control font-style-select"
+                    no-margin
                     :style="{ fontFamily: getCssFont(form.fontFamily) }"
                   >
                     <option v-for="f in FONT_FAMILIES" :key="f.id" :value="f.id" :style="{ fontFamily: f.cssFont }">
                       {{ f.label }}
                     </option>
-                  </select>
+                  </AppSelect>
                 </div>
 
                 <div class="col-5 col-sm-4">
@@ -191,15 +190,15 @@
       </div>
     </ion-content>
 
-    <ion-footer :style="noteColorStyle">
-      <div class="p-3 d-flex align-items-center justify-content-between max-w-700 mx-auto">
-        <div class="d-flex gap-2">
-          <button type="button" class="btn btn-action light btn-md" @click="handleDismiss">Batal</button>
-          <button v-if="noteId" type="button" class="btn btn-action light text-danger btn-md" @click="handleDelete">Hapus</button>
-        </div>
-        <button type="button" class="btn btn-action primary btn-md px-4" @click="handleSave">Simpan</button>
-      </div>
-    </ion-footer>
+    <AppModalFooter
+      :footer-style="noteColorStyle"
+      submit-text="Simpan"
+      cancel-text="Batal"
+      :show-delete="Boolean(noteId)"
+      @cancel="handleDismiss"
+      @delete="handleDelete"
+      @submit="handleSave"
+    />
 
     <AppToast :is-open="toast.show" :message="toast.text" :color="toast.color" @dismiss="toast.show = false" />
   </ion-modal>
@@ -250,7 +249,6 @@ const emit = defineEmits<{
 }>()
 
 // ── State ───────────────────────────────────────────────────────────────────
-const showLabelDropdown = ref(false)
 const newLabelInput = ref('')
 const editorTextarea = ref<HTMLTextAreaElement | null>(null)
 const toast = ref({ show: false, text: '', color: 'success' })
@@ -274,7 +272,6 @@ const form = ref(defaultForm())
 // ── Watch: load note data when modal opens ──────────────────────────────────
 watch(() => props.isOpen, async (opened) => {
   if (!opened) return
-  showLabelDropdown.value = false
   newLabelInput.value = ''
 
   if (props.noteId) {
@@ -529,33 +526,6 @@ async function handleDelete() {
   cursor: pointer;
   display: inline-flex;
   align-items: center;
-}
-
-.btn-add-label-tag {
-  border: 1px dashed rgba(0,0,0,0.2);
-  background: transparent;
-  border-radius: 12px;
-  padding: 4px 10px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.label-popover-menu {
-  border-radius: 14px;
-  background: #ffffff;
-  border: 1px solid rgba(0,0,0,0.12);
-  box-shadow: 0 8px 24px rgba(0,0,0,0.15);
-  max-width: 280px;
-}
-
-.label-checkbox-item {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 0.85rem;
-  padding: 4px 0;
-  cursor: pointer;
 }
 
 .btn-size-cycle {

@@ -1,16 +1,10 @@
 <template>
   <ion-page>
-    <ion-header class="app-header">
-      <ion-toolbar class="app-toolbar">
-        <div class="app-hero" style="display: flex; flex-direction: column; gap: 8px;">
-          <div style="display: flex; align-items: center; justify-content: space-between;">
-            <ion-title class="app-hero-title" style="padding: 0;">Manajemen Stok</ion-title>
-          </div>
-          <p class="app-hero-subtitle" style="margin: 0;">Pantau stok barang dan riwayat mutasi presisi.</p>
-        </div>
-      </ion-toolbar>
-
-      <div class="p-3">
+    <AppPageHeader
+      title="Manajemen Stok"
+      subtitle="Pantau stok barang dan riwayat mutasi presisi."
+    >
+      <div class="p-3 pt-1">
         <ion-segment v-model="activeTab" class="custom-segment">
           <ion-segment-button value="monitoring">
             <ion-label>Monitoring</ion-label>
@@ -20,42 +14,42 @@
           </ion-segment-button>
         </ion-segment>
       </div>
-    </ion-header>
+    </AppPageHeader>
 
     <ion-content class="app-content-wrap bg-light">
 
       <!-- TAB 1: MONITORING STOK -->
       <div v-if="activeTab === 'monitoring'" class="ion-padding">
         <!-- Stock Metrics Dashboard -->
-        <div class="project-actions d-grid gap-2 m-2">
-          <div class="mb-2 clickable-card">
-            <div class="mobile-card p-3 h-100">
-              <small class="text-muted d-block">Total Produk</small>
-              <div class="fs-3 fw-black text-indigo mt-1">{{ products.length }} <span class="fs-6 fw-normal">Item</span></div>
-              <small class="text-muted mt-1 d-block small">Variasi produk terdaftar</small>
-            </div>
-          </div>
-          <div class="mb-2 clickable-card">
-            <div class="mobile-card p-3 h-100">
-              <small class="text-muted d-block">Total Stok Item</small>
-              <div class="fs-3 fw-black text-teal mt-1">{{ totalStockCount }} <span class="fs-6 fw-normal">Unit</span></div>
-              <small class="text-muted mt-1 d-block small">Seluruh inventaris</small>
-            </div>
-          </div>
-          <div class="mb-2 clickable-card">
-            <div class="mobile-card p-3 h-100">
-              <small class="text-muted d-block">Stok Tipis</small>
-              <div class="fs-3 fw-black text-danger mt-1">{{ lowStockCount }} <span class="fs-6 fw-normal">Item</span></div>
-              <small class="text-muted mt-1 d-block small">Segera butuh restock</small>
-            </div>
-          </div>
-          <div class="mb-2 clickable-card">
-            <div class="mobile-card p-3 h-100">
-              <small class="text-muted d-block">Total Nilai Stok</small>
-              <div class="fs-6 fw-black text-amber mt-1 text-truncate">{{ formatPrice(totalStockValue) }}</div>
-              <small class="text-muted mt-1 d-block small">Nilai aset total</small>
-            </div>
-          </div>
+        <div class="project-actions d-grid gap-2 m-2 mb-3">
+          <MetricCard
+            title="Total Produk"
+            :value="`${products.length} Item`"
+            subtitle="Variasi produk terdaftar"
+            color="indigo"
+            card-class="clickable-card"
+          />
+          <MetricCard
+            title="Total Stok Item"
+            :value="`${totalStockCount} Unit`"
+            subtitle="Seluruh inventaris"
+            color="teal"
+            card-class="clickable-card"
+          />
+          <MetricCard
+            title="Stok Tipis"
+            :value="`${lowStockCount} Item`"
+            subtitle="Segera butuh restock"
+            color="danger"
+            card-class="clickable-card"
+          />
+          <MetricCard
+            title="Total Nilai Stok"
+            :value="formatPrice(totalStockValue)"
+            subtitle="Nilai aset total"
+            color="amber"
+            card-class="clickable-card"
+          />
         </div>
 
         <!-- Filters & Search -->
@@ -70,28 +64,16 @@
           </div>
 
           <!-- Filter chips -->
-          <div class="mx-3 my-2 d-flex gap-2 overflow-x-auto" style="scrollbar-width: none;">
-            <button
-              class="btn btn-action btn-md" 
-              :class="statusFilter === 'all' ? 'pill-badge primary' : 'pill-badge secondary'" 
-              @click="statusFilter = 'all'"
-            >
-              Semua <ion-badge slot="end" class="ms-2 small-badge">{{ products.length }}</ion-badge>
-            </button>
-            <button
-              class="btn btn-action btn-md" 
-              :class="statusFilter === 'low' ? 'pill-badge warning' : 'pill-badge secondary'" 
-              @click="statusFilter = 'low'"
-            >
-              Stok Tipis <ion-badge slot="end" class="ms-2 small-badge">{{ lowStockCount }}</ion-badge>
-            </button>
-            <button
-              class="btn btn-action btn-md" 
-              :class="statusFilter === 'out' ? 'pill-badge danger' : 'pill-badge secondary'" 
-              @click="statusFilter = 'out'"
-            >
-              Habis <ion-badge slot="end" class="ms-2 small-badge">{{ outOfStockCount }}</ion-badge>
-            </button>
+          <div class="mx-2 my-2">
+            <AppFilterChips
+              v-model="statusFilter"
+              no-margin
+              :options="[
+                { label: 'Semua', value: 'all', count: products.length },
+                { label: 'Stok Tipis', value: 'low', count: lowStockCount, variant: 'warning' },
+                { label: 'Habis', value: 'out', count: outOfStockCount, variant: 'danger' }
+              ]"
+            />
           </div>
         </div>
 
@@ -151,9 +133,9 @@
         <!-- Actions & Export -->
         <div class="d-flex justify-content-between align-items-center mx-3 mb-3">
           <div></div>
-          <button class="btn btn-action success btn-sm" @click="exportExcel">
-            <ion-icon :icon="downloadOutline" class="me-1" /> Export Excel
-          </button>
+          <AppButton variant="success" size="sm" :icon="downloadOutline" @click="exportExcel">
+            Export Excel
+          </AppButton>
         </div>
 
         <!-- Filters & Search -->
@@ -239,48 +221,53 @@
           <h6 class="fw-bold text-dark mb-3">Form Penyesuaian</h6>
           
           <div class="form-stack">
-            <div class="field-group mb-3">
-              <label class="field-label">Tipe Penyesuaian</label>
-              <select v-model="adjustmentType" class="form-select app-control">
-                <option value="add">Tambah Stok (Barang Masuk)</option>
-                <option value="reduce">Kurangi Stok (Barang Keluar/Rusak)</option>
-              </select>
-            </div>
+            <AppSelect
+              v-model="adjustmentType"
+              label="Tipe Penyesuaian"
+              no-margin
+              :options="[
+                { label: 'Tambah Stok (Barang Masuk)', value: 'add' },
+                { label: 'Kurangi Stok (Barang Keluar/Rusak)', value: 'reduce' }
+              ]"
+            />
 
-            <div class="field-group mb-3">
-              <label class="field-label">Jumlah Unit</label>
-              <input type="number" class="form-control app-control fw-bold text-dark" v-model.number="adjustmentQty" min="1" />
-            </div>
+            <AppInput
+              v-model.number="adjustmentQty"
+              label="Jumlah Unit"
+              type="number"
+              :min="1"
+              input-class="fw-bold text-dark"
+              no-margin
+            />
 
-            <div class="field-group mb-3">
-              <label class="field-label">Alasan</label>
-              <select v-model="adjustmentReason" class="form-select app-control">
-                <option v-if="adjustmentType === 'add'" value="Barang Masuk">Barang Masuk / Pembelian</option>
-                <option v-if="adjustmentType === 'add'" value="Opname Stok">Kelebihan Stok (Opname)</option>
-                <option v-if="adjustmentType === 'reduce'" value="Barang Rusak">Barang Rusak / Cacat</option>
-                <option v-if="adjustmentType === 'reduce'" value="Kadaluarsa">Kadaluarsa</option>
-                <option v-if="adjustmentType === 'reduce'" value="Penyusutan">Penyusutan / Selisih Opname</option>
-                <option value="Lainnya">Lainnya</option>
-              </select>
-            </div>
+            <AppSelect
+              v-model="adjustmentReason"
+              label="Alasan"
+              no-margin
+            >
+              <option v-if="adjustmentType === 'add'" value="Barang Masuk">Barang Masuk / Pembelian</option>
+              <option v-if="adjustmentType === 'add'" value="Opname Stok">Kelebihan Stok (Opname)</option>
+              <option v-if="adjustmentType === 'reduce'" value="Barang Rusak">Barang Rusak / Cacat</option>
+              <option v-if="adjustmentType === 'reduce'" value="Kadaluarsa">Kadaluarsa</option>
+              <option v-if="adjustmentType === 'reduce'" value="Penyusutan">Penyusutan / Selisih Opname</option>
+              <option value="Lainnya">Lainnya</option>
+            </AppSelect>
 
-            <div class="field-group mb-3">
-              <label class="field-label">Catatan Tambahan (Opsional)</label>
-              <input type="text" class="form-control app-control" v-model="adjustmentNotes" placeholder="Contoh: Audit stok bulanan" />
-            </div>
+            <AppInput
+              v-model="adjustmentNotes"
+              label="Catatan Tambahan (Opsional)"
+              placeholder="Contoh: Audit stok bulanan"
+              no-margin
+            />
           </div>
         </div>
-
-        <div class="">
-          <button 
-            class="btn btn-action primary w-100 py-3 fw-bold fs-6" 
-            :disabled="adjustmentQty <= 0" 
-            @click="saveAdjustment"
-          >
-            Simpan Penyesuaian
-          </button>
-        </div>
       </ion-content>
+      <AppModalFooter
+        layout="single"
+        submit-text="Simpan Penyesuaian"
+        :disabled="adjustmentQty <= 0"
+        @submit="saveAdjustment"
+      />
     </ion-modal>
   </ion-page>
 </template>

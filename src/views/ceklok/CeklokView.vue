@@ -1,22 +1,15 @@
 <template>
   <ion-page>
-    <ion-header class="app-header">
-      <ion-toolbar class="app-toolbar">
-        <div class="app-hero" style="display: flex; flex-direction: column; gap: 8px;">
-          <div style="display: flex; align-items: center; justify-content: space-between;">
-            <ion-title class="app-hero-title" style="padding: 0;">Ceklok</ion-title>
-            <ion-buttons slot="end">
-              <ion-button @click="openSettingsModal">
-                <ion-icon :icon="settingsOutline" />
-              </ion-button>
-            </ion-buttons>
-          </div>
-          <p class="app-hero-subtitle" style="margin: 0;">Catat waktu hadir dan pulang, serta pantau status presensi harian.</p>
-        </div>
-      </ion-toolbar>
+    <AppPageHeader
+      title="Ceklok"
+      subtitle="Catat waktu hadir dan pulang, serta pantau status presensi harian."
+    >
+      <template #actions>
+        <AppButton variant="light" size="md" icon-only :icon="settingsOutline" title="Pengaturan Presensi" @click="openSettingsModal" />
+      </template>
 
       <!-- Tabs Segment -->
-      <div class="p-3">
+      <div class="p-3 pt-1">
         <ion-segment v-model="activeTab" class="custom-segment">
           <ion-segment-button value="presensi">
             <ion-label>Presensi</ion-label>
@@ -29,7 +22,7 @@
           </ion-segment-button>
         </ion-segment>
       </div>
-    </ion-header> 
+    </AppPageHeader>
 
     <ion-content class="app-content-wrap">
       <!-- TAB 1: PRESENSI (Clock In/Out) -->
@@ -79,28 +72,39 @@
             <div class="mobile-card container-padded h-100">
               <h5 class="fw-bold mb-3 text-dark">Detail Pekerjaan</h5>
               
-              <div class="form-section mb-3">
-                <label class="form-label">Tipe Presensi</label>
-                <div class="d-flex gap-2">
-                  <button type="button" class="btn flex-fill btn-outline-teal" :class="{ 'active': localType === 'WFO' }" @click="localType = 'WFO'" :disabled="!!activeLog">WFO</button>
-                  <button type="button" class="btn flex-fill btn-outline-teal" :class="{ 'active': localType === 'WFH' }" @click="localType = 'WFH'" :disabled="!!activeLog">WFH</button>
-                  <button type="button" class="btn flex-fill btn-outline-teal" :class="{ 'active': localType === 'Dinas' }" @click="localType = 'Dinas'" :disabled="!!activeLog">Dinas</button>
-                </div>
-              </div>
+              <AppOptionGroup
+                v-model="localType"
+                label="Tipe Presensi"
+                :disabled="!!activeLog"
+                :options="[
+                  { label: 'WFO', value: 'WFO', activeVariant: 'teal' },
+                  { label: 'WFH', value: 'WFH', activeVariant: 'teal' },
+                  { label: 'Dinas', value: 'Dinas', activeVariant: 'teal' }
+                ]"
+              />
 
-              <div class="form-section mb-3">
-                <label class="form-label">Catatan</label>
-                <textarea v-model="localNotes" class="form-control app-control" rows="2" placeholder="Tulis aktivitas..." @change="saveActiveNotes"></textarea>
-              </div>
+              <AppTextarea
+                v-model="localNotes"
+                label="Catatan"
+                :rows="2"
+                placeholder="Tulis aktivitas..."
+                no-margin
+                @change="saveActiveNotes"
+              />
 
-              <div v-if="activeLog" class="form-section mt-4 pt-3 border-top">
-                <label class="form-label d-flex justify-content-between align-items-center">
+              <div v-if="activeLog" class="mt-4 pt-3 border-top">
+                <label class="app-field-label d-flex justify-content-between align-items-center">
                   <span>Waktu Istirahat</span>
                   <ion-badge color="warning" v-if="activeBreak">{{ activeBreak.name }}</ion-badge>
                 </label>
-                <button type="button" class="btn btn-action w-100" :class="activeBreak ? 'danger' : 'warning'" @click="activeBreak ? endBreak() : startBreak()">
-                  <ion-icon :icon="activeBreak ? stopOutline : cafeOutline" class="me-2" /> {{ activeBreak ? 'Selesai Istirahat' : 'Mulai Istirahat' }}
-                </button>
+                <AppButton
+                  :variant="activeBreak ? 'danger' : 'warning'"
+                  block
+                  :icon="activeBreak ? stopOutline : cafeOutline"
+                  @click="activeBreak ? endBreak() : startBreak()"
+                >
+                  {{ activeBreak ? 'Selesai Istirahat' : 'Mulai Istirahat' }}
+                </AppButton>
               </div>
             </div>
           </div>
@@ -111,48 +115,63 @@
       <div v-show="activeTab === 'dashboard'" class="ion-padding">
         <!-- KPI Row -->
         <ion-grid class="mx-2">
-          <ion-row>
+          <ion-row class="g-2">
             <ion-col size="6" size-sm="6" size-md="3">
-              <ion-card class="mobile-card m-0 h-100">
-                <ion-card-content class="py-3">
-                  <small class="text-muted d-block text-xs">Jam Kerja (Minggu Ini)</small>
-                  <div class="fs-4 fw-black text-indigo mt-1">{{ Math.floor(totalWeekHours) }}.{{ String(Math.round((totalWeekHours % 1) * 60)).padStart(2, '0') }} <span class="fs-6 fw-normal">Jam</span></div>
-                  <div class="progress mt-2" style="height: 6px;">
-                    <div class="progress-bar bg-indigo" role="progressbar" :style="{ width: Math.min(100, (totalWeekHours / 40) * 100) + '%' }"></div>
-                  </div>
-                  <small class="text-muted mt-1 d-block small">Target: 40 Jam / Minggu</small>
-                </ion-card-content>
-              </ion-card>
+              <MetricCard
+                title="Jam Kerja (Minggu Ini)"
+                color="indigo"
+                border-color="indigo"
+                subtitle="Target: 40 Jam / Minggu"
+              >
+                <div class="fs-4 fw-black text-indigo mt-1">
+                  {{ Math.floor(totalWeekHours) }}.{{ String(Math.round((totalWeekHours % 1) * 60)).padStart(2, '0') }}
+                  <span class="fs-6 fw-normal">Jam</span>
+                </div>
+                <div class="progress mt-2" style="height: 6px;">
+                  <div class="progress-bar bg-indigo" role="progressbar" :style="{ width: Math.min(100, (totalWeekHours / 40) * 100) + '%' }"></div>
+                </div>
+              </MetricCard>
             </ion-col>
             <ion-col size="6" size-sm="6" size-md="3">
-              <ion-card class="mobile-card m-0 h-100">
-                <ion-card-content class="py-3">
-                  <small class="text-muted d-block text-xs">Jam Kerja (Periode)</small>
-                  <div class="fs-4 fw-black text-teal mt-1">{{ Math.floor(totalMonthHours) }}.{{ String(Math.round((totalMonthHours % 1) * 60)).padStart(2, '0') }} <span class="fs-6 fw-normal">Jam</span></div>
-                  <div class="progress mt-2" style="height: 6px;">
-                    <div class="progress-bar bg-teal" role="progressbar" :style="{ width: Math.min(100, (totalMonthHours / 160) * 100) + '%' }"></div>
-                  </div>
-                  <small class="text-muted mt-1 d-block small">Target: 160 Jam / Periode</small>
-                </ion-card-content>
-              </ion-card>
+              <MetricCard
+                title="Jam Kerja (Periode)"
+                color="teal"
+                border-color="teal"
+                subtitle="Target: 160 Jam / Periode"
+              >
+                <div class="fs-4 fw-black text-teal mt-1">
+                  {{ Math.floor(totalMonthHours) }}.{{ String(Math.round((totalMonthHours % 1) * 60)).padStart(2, '0') }}
+                  <span class="fs-6 fw-normal">Jam</span>
+                </div>
+                <div class="progress mt-2" style="height: 6px;">
+                  <div class="progress-bar bg-teal" role="progressbar" :style="{ width: Math.min(100, (totalMonthHours / 160) * 100) + '%' }"></div>
+                </div>
+              </MetricCard>
             </ion-col>
             <ion-col size="6" size-sm="6" size-md="3">
-              <ion-card class="mobile-card m-0 h-100">
-                <ion-card-content class="py-3">
-                  <small class="text-muted d-block text-xs">Hari Kerja</small>
-                  <div class="fs-4 fw-black text-amber mt-1">{{ daysWorkedThisMonth }} <span class="fs-6 fw-normal">Hari</span></div>
-                  <small class="text-muted mt-1 d-block small">Periode aktif</small>
-                </ion-card-content>
-              </ion-card>
+              <MetricCard
+                title="Hari Kerja"
+                color="amber"
+                border-color="amber"
+                subtitle="Periode aktif"
+              >
+                <div class="fs-4 fw-black text-amber mt-1">
+                  {{ daysWorkedThisMonth }} <span class="fs-6 fw-normal">Hari</span>
+                </div>
+              </MetricCard>
             </ion-col>
             <ion-col size="6" size-sm="6" size-md="3">
-              <ion-card class="mobile-card m-0 h-100">
-                <ion-card-content class="py-3">
-                  <small class="text-muted d-block text-xs">Rata-rata Harian</small>
-                  <div class="fs-4 fw-black text-primary mt-1">{{ Math.floor(avgDailyHours) }}.{{ String(Math.round((avgDailyHours % 1) * 60)).padStart(2, '0') }} <span class="fs-6 fw-normal">Jam</span></div>
-                  <small class="text-muted mt-1 d-block small">Hari aktif</small>
-                </ion-card-content>
-              </ion-card>
+              <MetricCard
+                title="Rata-rata Harian"
+                color="primary"
+                border-color="primary"
+                subtitle="Hari aktif"
+              >
+                <div class="fs-4 fw-black text-primary mt-1">
+                  {{ Math.floor(avgDailyHours) }}.{{ String(Math.round((avgDailyHours % 1) * 60)).padStart(2, '0') }}
+                  <span class="fs-6 fw-normal">Jam</span>
+                </div>
+              </MetricCard>
             </ion-col>
           </ion-row>
         </ion-grid>
@@ -192,12 +211,12 @@
       <div v-show="activeTab === 'riwayat'" class="ion-padding">
         <!-- Filter and Export Actions -->
         <div class="d-flex justify-content-between align-items-center mx-3 mb-3">
-          <button class="btn btn-action primary btn-md" @click="openCorrectionModal">
-            <ion-icon :icon="addOutline" class="me-1" /> Koreksi Absen
-          </button>
-          <button class="btn btn-action success btn-md" @click="exportExcel">
-            <ion-icon :icon="downloadOutline" class="me-1" /> Export Excel
-          </button>
+          <AppButton variant="primary" size="md" :icon="addOutline" @click="openCorrectionModal">
+            Koreksi Absen
+          </AppButton>
+          <AppButton variant="success" size="md" :icon="downloadOutline" @click="exportExcel">
+            Export Excel
+          </AppButton>
         </div>
 
         <!-- History List -->
@@ -224,12 +243,8 @@
                 <h6 class="fw-bold text-dark mb-1">{{ formatDateStr(log.date) }}</h6>
               </div>
               <div class="d-flex gap-1">
-                <button class="btn btn-light btn-md text-primary" @click="editLog(log)" title="Edit">
-                  <ion-icon :icon="createOutline" />
-                </button>
-                <button class="btn btn-light btn-md text-danger" @click="confirmDelete(log.id)" title="Hapus">
-                  <ion-icon :icon="trashOutline" />
-                </button>
+                <AppButton variant="ghost-primary" size="sm" icon-only :icon="createOutline" title="Edit" @click="editLog(log)" />
+                <AppButton variant="ghost-danger" size="sm" icon-only :icon="trashOutline" title="Hapus" @click="confirmDelete(log.id)" />
               </div>
             </div>
 
@@ -284,53 +299,60 @@
         <div class="mobile-card p-3 mb-4">
           <h6 class="fw-bold text-dark mb-3">Siklus & Periode Cut Off</h6>
           
-          <div class="form-section mb-3">
-            <label class="form-label">Tipe Periode</label>
-            <select v-model="settings.cutoffType" class="form-select app-control">
-              <option value="weekly">Mingguan</option>
-              <option value="monthly">Bulanan</option>
-            </select>
-          </div>
+          <AppSelect
+            v-model="settings.cutoffType"
+            label="Tipe Periode"
+            :options="[
+              { label: 'Mingguan', value: 'weekly' },
+              { label: 'Bulanan', value: 'monthly' }
+            ]"
+          />
 
-          <div class="form-section mb-3" v-if="settings.cutoffType === 'weekly'">
-            <label class="form-label">Awal Hari Mingguan</label>
-            <select v-model.number="settings.cutoffDay" class="form-select app-control">
-              <option :value="1">Senin</option>
-              <option :value="2">Selasa</option>
-              <option :value="3">Rabu</option>
-              <option :value="4">Kamis</option>
-              <option :value="5">Jumat</option>
-              <option :value="6">Sabtu</option>
-              <option :value="0">Minggu</option>
-            </select>
-            <small class="text-muted">Hari ini menjadi patokan awal grafik mingguan.</small>
-          </div>
+          <AppSelect
+            v-if="settings.cutoffType === 'weekly'"
+            v-model.number="settings.cutoffDay"
+            label="Awal Hari Mingguan"
+            hint="Hari ini menjadi patokan awal grafik mingguan."
+            no-margin
+            :options="[
+              { label: 'Senin', value: 1 },
+              { label: 'Selasa', value: 2 },
+              { label: 'Rabu', value: 3 },
+              { label: 'Kamis', value: 4 },
+              { label: 'Jumat', value: 5 },
+              { label: 'Sabtu', value: 6 },
+              { label: 'Minggu', value: 0 }
+            ]"
+          />
 
-          <div class="form-section mb-3" v-else>
-            <label class="form-label">Tanggal Cut Off Bulanan</label>
-            <input type="number" v-model.number="settings.cutoffDate" class="form-control app-control" min="1" max="28" />
-            <small class="text-muted">Tanggal penutupan absen tiap bulan (Misal: 25).</small>
-          </div>
+          <AppInput
+            v-else
+            v-model.number="settings.cutoffDate"
+            label="Tanggal Cut Off Bulanan"
+            type="number"
+            :min="1"
+            :max="28"
+            hint="Tanggal penutupan absen tiap bulan (Misal: 25)."
+            no-margin
+          />
         </div>
 
         <!-- Work Schedule Card -->
         <div class="mobile-card p-3 mb-4">
           <h6 class="fw-bold text-dark mb-1">Jam Kerja & Toleransi</h6>
-          <p class="text-muted mb-3" style="font-size: 0.78rem;">Patokan jam masuk/pulang dan batas toleransi. Absen yang dimulai melebihi batas awal/akhir akan di-snap/stop otomatis.</p>
+          <p class="text-muted mb-3 text-xs">Patokan jam masuk/pulang dan batas toleransi. Absen yang dimulai melebihi batas awal/akhir akan di-snap/stop otomatis.</p>
 
           <div class="row g-2 mb-3">
             <div class="col-6">
-              <label class="form-label">Jam Masuk</label>
-              <input type="time" v-model="settings.workStart" class="form-control app-control" />
+              <AppInput v-model="settings.workStart" label="Jam Masuk" type="time" no-margin />
             </div>
             <div class="col-6">
-              <label class="form-label">Jam Pulang</label>
-              <input type="time" v-model="settings.workEnd" class="form-control app-control" />
+              <AppInput v-model="settings.workEnd" label="Jam Pulang" type="time" no-margin />
             </div>
           </div>
 
-          <div class="form-section mb-2">
-            <label class="form-label d-flex justify-content-between">
+          <div class="mb-2">
+            <label class="app-field-label d-flex justify-content-between">
               <span>Toleransi (menit)</span>
               <strong class="text-teal">{{ settings.toleranceMinutes }} menit</strong>
             </label>
@@ -340,7 +362,7 @@
               class="form-range"
               min="0" max="60" step="5"
             />
-            <div class="d-flex justify-content-between" style="font-size: 0.7rem; color: #94a3b8;">
+            <div class="d-flex justify-content-between text-xs text-muted">
               <span>0m</span><span>15m</span><span>30m</span><span>45m</span><span>60m</span>
             </div>
           </div>
@@ -348,7 +370,7 @@
           <div class="alert-info-box mt-2">
             <div class="d-flex gap-2">
               <span>⏰</span>
-              <div style="font-size: 0.75rem; color: #1e40af; line-height: 1.45;">
+              <div class="text-xs text-primary">
                 <strong>Masuk lebih awal:</strong> Jika mulai kerja sebelum {{ effectiveStartStr }}, jam masuk tercatat sebagai {{ effectiveStartStr }}.<br>
                 <strong>Pulang terlambat:</strong> Jika melewati {{ effectiveEndStr }}, shift otomatis berhenti.
               </div>
@@ -359,9 +381,9 @@
         <div class="mobile-card p-3 mb-4">
           <div class="d-flex justify-content-between align-items-center mb-3">
             <h6 class="fw-bold text-dark mb-0">Preset Jam Istirahat</h6>
-            <button class="btn btn-action primary btn-md" @click="addNewBreakPreset">
-              <ion-icon :icon="addOutline" /> Tambah
-            </button>
+            <AppButton variant="primary" size="sm" :icon="addOutline" @click="addNewBreakPreset">
+              Tambah
+            </AppButton>
           </div>
 
           <div v-if="settings.breaks.length === 0" class="text-center py-3 text-muted">
@@ -374,121 +396,110 @@
               :key="bc.id" 
               class="border rounded p-3 mb-2 bg-white"
             >
-              <div class="d-flex justify-content-between align-items-center mb-2">
-                <input type="text" v-model="bc.name" class="form-control form-control-sm w-70 fw-bold border-0 p-0" placeholder="Nama Istirahat" />
-                <button class="btn btn-link text-danger btn-md p-0" @click="removeBreakPreset(index)">
-                  <ion-icon :icon="trashOutline" />
-                </button>
+              <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+                <AppInput v-model="bc.name" size="sm" placeholder="Nama Istirahat" input-class="fw-bold" class="flex-grow-1" no-margin />
+                <AppButton variant="ghost-danger" size="sm" icon-only :icon="trashOutline" title="Hapus Preset" @click="removeBreakPreset(index)" />
               </div>
               
-              <div class="row g-2">
+              <div class="row g-2 align-items-end">
                 <div class="col-4">
-                  <small class="text-muted d-block">Mulai</small>
-                  <input type="time" v-model="bc.start" class="form-control form-control-sm" @change="calculatePresetDuration(bc)" />
+                  <AppInput v-model="bc.start" label="Mulai" type="time" size="sm" no-margin @change="calculatePresetDuration(bc)" />
                 </div>
                 <div class="col-4">
-                  <small class="text-muted d-block">Selesai</small>
-                  <input type="time" v-model="bc.end" class="form-control form-control-sm" @change="calculatePresetDuration(bc)" />
+                  <AppInput v-model="bc.end" label="Selesai" type="time" size="sm" no-margin @change="calculatePresetDuration(bc)" />
                 </div>
-                <div class="col-4 text-center">
-                  <small class="text-muted d-block">Durasi (m)</small>
+                <div class="col-4 text-center pb-2">
+                  <small class="text-muted d-block text-xs">Durasi (m)</small>
                   <span class="fw-semibold">{{ bc.duration }}m</span>
                 </div>
               </div>
 
-              <div class="form-check mt-2">
-                <input class="form-check-input" type="checkbox" v-model="bc.autoDeduct" :id="'autoDeduct-' + bc.id">
-                <label class="form-check-label small" :for="'autoDeduct-' + bc.id">
-                  Kurangi otomatis jika shift melewati jam ini
-                </label>
-              </div>
+              <AppCheckbox
+                v-model="bc.autoDeduct"
+                :id="'autoDeduct-' + bc.id"
+                label="Kurangi otomatis jika shift melewati jam ini"
+                label-class="text-xs fw-normal"
+                class="mt-2"
+                no-margin
+              />
             </div>
           </div>
         </div>
-
-        <div class="p-3">
-          <button class="btn btn-action primary w-100" @click="saveSettings">Simpan Pengaturan</button>
-        </div>
       </ion-content>
+
+      <AppModalFooter
+        layout="single"
+        submit-text="Simpan Pengaturan"
+        @submit="saveSettings"
+      />
     </ion-modal>
 
     <!-- MANUAL / EDIT CORRECTION MODAL -->
     <ion-modal ref="correctionModal" :is-open="correctionModalVisible" @didDismiss="correctionModalVisible = false">
-      <ion-header>
-        <ion-toolbar>
-          <ion-title>{{ correctionForm.id ? 'Edit Log Presensi' : 'Koreksi Log Presensi' }}</ion-title>
-          <ion-buttons slot="end">
-            <ion-button @click="correctionModalVisible = false">Batal</ion-button>
-          </ion-buttons>
-        </ion-toolbar>
-      </ion-header>
+      <AppModalHeader
+        :title="correctionForm.id ? 'Edit Log Presensi' : 'Koreksi Log Presensi'"
+        @close="correctionModalVisible = false"
+      />
 
       <ion-content class="ion-padding bg-light">
         <div class="mobile-card container-padded mb-3">
-          <div class="form-section mb-3">
-            <label class="form-label">Tanggal</label>
-            <input type="date" v-model="correctionForm.date" class="form-control app-control" />
-          </div>
+          <AppInput v-model="correctionForm.date" label="Tanggal" type="date" />
 
-          <div class="form-section mb-3">
-            <label class="form-label">Tipe Kerja</label>
-            <select v-model="correctionForm.type" class="form-select app-control">
-              <option value="WFO">WFO</option>
-              <option value="WFH">WFH</option>
-              <option value="Dinas">Dinas</option>
-            </select>
-          </div>
+          <AppSelect
+            v-model="correctionForm.type"
+            label="Tipe Kerja"
+            :options="['WFO', 'WFH', 'Dinas']"
+          />
 
-          <div class="row g-2 mx-1 mb-3">
+          <div class="row g-2 mb-3">
             <div class="col-6">
-              <label class="form-label">Jam Masuk</label>
-              <input type="time" v-model="correctionForm.inTime" class="form-control app-control" />
+              <AppInput v-model="correctionForm.inTime" label="Jam Masuk" type="time" no-margin />
             </div>
             <div class="col-6">
-              <label class="form-label">Jam Keluar</label>
-              <input type="time" v-model="correctionForm.outTime" class="form-control app-control" />
+              <AppInput v-model="correctionForm.outTime" label="Jam Keluar" type="time" no-margin />
             </div>
           </div>
 
-          <div class="form-section mb-3">
-            <label class="form-label">Catatan Kegiatan</label>
-            <textarea v-model="correctionForm.notes" class="form-control app-control" rows="3" placeholder="Tulis apa yang dikerjakan..."></textarea>
-          </div>
+          <AppTextarea
+            v-model="correctionForm.notes"
+            label="Catatan Kegiatan"
+            :rows="3"
+            placeholder="Tulis apa yang dikerjakan..."
+            no-margin
+          />
         </div>
 
         <div class="mobile-card container-padded">
           <h6 class="fw-bold text-dark mb-3">Manual Breaks (Optional)</h6>
           <div v-for="(b, idx) in correctionForm.breaks" :key="idx" class="border rounded p-2 mb-2 bg-light">
-            <div class="d-flex justify-content-between align-items-center mb-1">
+            <div class="d-flex justify-content-between align-items-center mb-2">
               <strong>Break #{{ idx + 1 }}</strong>
-              <button class="btn btn-link text-danger btn-md p-0" @click="removeCorrectionBreak(idx)">Hapus</button>
+              <AppButton variant="ghost-danger" size="xs" @click="removeCorrectionBreak(idx)">Hapus</AppButton>
             </div>
             <div class="row g-2">
               <div class="col-4">
-                <small class="text-muted">Nama</small>
-                <input type="text" v-model="b.name" class="form-control form-control-sm" />
+                <AppInput v-model="b.name" label="Nama" size="sm" no-margin />
               </div>
               <div class="col-4">
-                <small class="text-muted">Start</small>
-                <input type="time" v-model="b.start" class="form-control form-control-sm" />
+                <AppInput v-model="b.start" label="Start" type="time" size="sm" no-margin />
               </div>
               <div class="col-4">
-                <small class="text-muted">End</small>
-                <input type="time" v-model="b.end" class="form-control form-control-sm" />
+                <AppInput v-model="b.end" label="End" type="time" size="sm" no-margin />
               </div>
             </div>
           </div>
-          <button class="btn btn-action light btn-md w-100 mt-2" @click="addCorrectionBreak">
+          <AppButton variant="light" size="md" block class="mt-2" @click="addCorrectionBreak">
             + Tambah Istirahat Manual
-          </button>
+          </AppButton>
         </div>
 
       </ion-content>
-      <ion-footer>
-        <div class="form-actions p-3 d-flex justify-content-center">
-          <button class="btn btn-action primary w-50" @click="saveCorrection">Simpan Koreksi</button>
-        </div>
-      </ion-footer>
+      <AppModalFooter
+        submit-text="Simpan Koreksi"
+        cancel-text="Batal"
+        @cancel="correctionModalVisible = false"
+        @submit="saveCorrection"
+      />
     </ion-modal>
 
     <!-- Delete Confirmation -->

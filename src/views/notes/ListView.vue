@@ -1,31 +1,23 @@
 <template>
   <ion-page class="app-page">
-    <ion-header class="app-header">
-      <ion-toolbar class="app-toolbar">
-        <div class="app-hero" style="display: flex; flex-direction: column; gap: 8px;">
-          <div style="display: flex; align-items: center; justify-content: space-between;">
-            <ion-title class="app-hero-title" style="padding: 0;">Catatan</ion-title>
-            <div class="d-flex align-items-center gap-2">
-              <button 
-                type="button"
-                class="btn btn-action light btn-md d-flex align-items-center gap-1"
-                :class="{ active: !isGridView }"
-                @click.prevent.stop="toggleViewMode"
-                :title="isGridView ? 'Beralih ke Tampilan List' : 'Beralih ke Tampilan Grid'"
-              >
-                <ion-icon :icon="isGridView ? listOutline : gridOutline" />
-                <span class="d-none d-sm-inline">{{ isGridView ? 'Grid' : 'List' }}</span>
-              </button>
-
-              <button class="btn btn-action light btn-md d-flex align-items-center gap-1" @click="openManageLabelsModal">
-                <ion-icon :icon="pricetagOutline" />
-                <span class="d-none d-sm-inline">Kelola Label</span>
-              </button>
-            </div>
-          </div>
-          <p class="app-hero-subtitle" style="margin: 0;">Catat ide, daftar tugas, sesuaikan font & warna catatan</p>
-        </div>
-      </ion-toolbar>
+    <AppPageHeader
+      title="Catatan"
+      subtitle="Catat ide, daftar tugas, sesuaikan font & warna catatan"
+    >
+      <template #actions>
+        <AppButton
+          variant="light"
+          size="md"
+          :icon="isGridView ? listOutline : gridOutline"
+          :title="isGridView ? 'Beralih ke Tampilan List' : 'Beralih ke Tampilan Grid'"
+          @click.prevent.stop="toggleViewMode"
+        >
+          <span class="d-none d-sm-inline">{{ isGridView ? 'Grid' : 'List' }}</span>
+        </AppButton>
+        <AppButton variant="light" size="md" :icon="pricetagOutline" @click="openManageLabelsModal">
+          <span class="d-none d-sm-inline">Kelola Label</span>
+        </AppButton>
+      </template>
 
       <!-- Search & Filters -->
       <div class="px-3 pt-2 pb-1">
@@ -39,61 +31,23 @@
           </div>
 
           <div class="col-12 col-md-6">
-            <div class="filter-chips-container">
-              <button 
-                class="filter-chip" 
-                :class="{ active: activeFilter === 'all' }"
-                @click="activeFilter = 'all'"
-              >
-                📁 Semua ({{ activeNotesCount }})
-              </button>
-              
-              <button 
-                class="filter-chip" 
-                :class="{ active: activeFilter === 'pinned' }"
-                @click="activeFilter = 'pinned'"
-              >
-                📌 Disematkan ({{ pinnedCount }})
-              </button>
-
-              <button 
-                class="filter-chip" 
-                :class="{ active: activeFilter === 'checklist' }"
-                @click="activeFilter = 'checklist'"
-              >
-                ☑️ Checklist
-              </button>
-
-              <button 
-                v-for="l in availableLabels" 
-                :key="l.id"
-                class="filter-chip"
-                :class="{ active: activeFilter === 'label:' + l.name }"
-                @click="activeFilter = 'label:' + l.name"
-              >
-                🏷️ {{ l.name }}
-              </button>
-
-              <button 
-                class="filter-chip" 
-                :class="{ active: activeFilter === 'archived' }"
-                @click="activeFilter = 'archived'"
-              >
-                📦 Arsip ({{ archivedCount }})
-              </button>
-
-              <button 
-                class="filter-chip danger" 
-                :class="{ active: activeFilter === 'trashed' }"
-                @click="activeFilter = 'trashed'"
-              >
-                🗑️ Sampah ({{ trashedCount }})
-              </button>
-            </div>
+            <AppFilterChips
+              v-model="activeFilter"
+              size="sm"
+              no-margin
+              :options="[
+                { label: 'Semua', emoji: '📁', value: 'all', count: activeNotesCount, variant: 'warning' },
+                { label: 'Disematkan', emoji: '📌', value: 'pinned', count: pinnedCount, variant: 'warning' },
+                { label: 'Checklist', emoji: '☑️', value: 'checklist', variant: 'warning' },
+                ...availableLabels.map(l => ({ label: l.name, emoji: '🏷️', value: 'label:' + l.name, variant: 'warning' })),
+                { label: 'Arsip', emoji: '📦', value: 'archived', count: archivedCount, variant: 'warning' },
+                { label: 'Sampah', emoji: '🗑️', value: 'trashed', count: trashedCount, variant: 'danger' }
+              ]"
+            />
           </div>
         </div>
       </div>
-    </ion-header>
+    </AppPageHeader>
 
     <ion-content class="app-content-wrap ">
       <!-- Quick Inline Note Input Trigger -->
@@ -311,16 +265,16 @@
       <ion-content class="ion-padding bg-light">
         <div class="mobile-card p-3 my-2">
           <div class="mb-4">
-            <label class="form-label fw-bold">Tambah Label Baru</label>
-            <div class="d-flex gap-2">
-              <input 
-                type="text" 
-                v-model="newManageLabelName" 
-                class="form-control app-control" 
-                placeholder="Cth: Proyek A" 
+            <label class="app-field-label d-block mb-2">Tambah Label Baru</label>
+            <div class="d-flex gap-2 align-items-start">
+              <AppInput
+                v-model="newManageLabelName"
+                placeholder="Cth: Proyek A"
+                class="flex-grow-1"
+                no-margin
                 @keydown.enter.prevent="addManageLabel"
               />
-              <button class="btn btn-action primary btn-md text-nowrap" @click="addManageLabel">Tambah</button>
+              <AppButton variant="primary" size="md" class="text-nowrap" @click="addManageLabel">Tambah</AppButton>
             </div>
           </div>
 
@@ -335,9 +289,7 @@
                 <ion-icon :icon="pricetagOutline" class="text-muted" />
                 <span class="fw-semibold">{{ lbl.name }}</span>
               </div>
-              <button class="btn btn-light btn-sm text-danger" @click="deleteManageLabel(lbl.id)">
-                <ion-icon :icon="trashOutline" />
-              </button>
+              <AppButton variant="ghost-danger" size="sm" icon-only :icon="trashOutline" title="Hapus" @click="deleteManageLabel(lbl.id)" />
             </div>
             <div v-if="availableLabels.length === 0" class="text-muted text-sm text-center py-3">
               Belum ada label. Tambahkan label baru di atas.
@@ -601,71 +553,6 @@ onMounted(loadData)
   place-items: center;
   font-size: 1.5rem;
   box-shadow: 0 4px 12px rgba(245, 158, 11, 0.35);
-}
-
-.search-input {
-  padding-left: 34px !important;
-  padding-right: 30px !important;
-  border-radius: 20px !important;
-}
-
-.search-icon {
-  position: absolute;
-  left: 12px;
-  top: 50%;
-  transform: translateY(-50%);
-  color: #94a3b8;
-  font-size: 1.1rem;
-}
-
-.btn-clear-search {
-  position: absolute;
-  right: 10px;
-  top: 50%;
-  transform: translateY(-50%);
-  background: none;
-  border: none;
-  color: #94a3b8;
-  font-size: 1.1rem;
-  cursor: pointer;
-}
-
-.filter-chips-container {
-  display: flex;
-  gap: 6px;
-  overflow-x: auto;
-  padding-bottom: 4px;
-  scrollbar-width: none;
-}
-
-.filter-chip {
-  padding: 6px 14px;
-  border-radius: 20px;
-  border: 1px solid rgba(0,0,0,0.08);
-  background: #ffffff;
-  color: #475569;
-  font-size: 0.78rem;
-  font-weight: 600;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: all 0.15s ease-in-out;
-}
-
-.filter-chip:hover {
-  background: #f1f5f9;
-}
-
-.filter-chip.active {
-  background: #eab308;
-  border-color: #ca8a04;
-  color: #ffffff;
-  box-shadow: 0 2px 8px rgba(234, 179, 8, 0.3);
-}
-
-.filter-chip.danger.active {
-  background: #ef4444;
-  border-color: #dc2626;
-  color: #ffffff;
 }
 
 .quick-keep-container {

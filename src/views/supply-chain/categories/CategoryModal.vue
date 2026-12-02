@@ -1,13 +1,9 @@
 <template>
   <ion-modal :is-open="isOpen" @didDismiss="$emit('update:isOpen', false)">
-    <ion-header>
-      <ion-toolbar>
-        <ion-title>{{ categoryId ? 'Edit Kategori' : 'Tambah Kategori' }}</ion-title>
-        <ion-buttons slot="end">
-          <ion-button @click="$emit('update:isOpen', false)">Batal</ion-button>
-        </ion-buttons>
-      </ion-toolbar>
-    </ion-header>
+    <AppModalHeader
+      :title="categoryId ? 'Edit Kategori' : 'Tambah Kategori'"
+      @close="$emit('update:isOpen', false)"
+    />
 
     <ion-content class="app-content-wrap bg-light ion-padding">
       <div class="mobile-card p-4 mb-3">
@@ -23,15 +19,17 @@
         </div>
 
         <div class="form-stack">
-          <!-- Nama Kategori -->
-          <div class="field-group mb-4">
-            <label class="field-label fw-bold text-dark">Nama Kategori <span class="text-danger">*</span></label>
-            <input type="text" v-model="name" class="form-control app-control" placeholder="Contoh: Makanan, Minuman, Pakaian" />
-          </div>
+          <AppInput
+            v-model="name"
+            label="Nama Kategori"
+            placeholder="Contoh: Makanan, Minuman, Pakaian"
+            required
+            no-margin
+          />
 
           <!-- Pilihan Warna Tag -->
-          <div class="field-group mb-4">
-            <label class="field-label fw-bold text-dark">Warna Aksen</label>
+          <div class="field-group">
+            <label class="app-field-label">Warna Aksen</label>
             <div class="d-flex flex-wrap gap-2 pt-1">
               <button
                 type="button"
@@ -48,8 +46,8 @@
           </div>
 
           <!-- Pilihan Ikon -->
-          <div class="field-group mb-2">
-            <label class="field-label fw-bold text-dark">Ikon Kategori</label>
+          <div class="field-group">
+            <label class="app-field-label">Ikon Kategori</label>
             <div class="d-flex flex-wrap gap-2 pt-1">
               <button
                 type="button"
@@ -66,13 +64,13 @@
           </div>
         </div>
       </div>
-
-      <div class="p-2">
-        <button class="btn btn-action primary w-100 py-3 fw-bold fs-6" @click="save">
-          Simpan {{ categoryId ? 'Perubahan' : 'Kategori' }}
-        </button>
-      </div>
     </ion-content>
+
+    <AppModalFooter
+      layout="single"
+      :submit-text="`Simpan ${categoryId ? 'Perubahan' : 'Kategori'}`"
+      @submit="save"
+    />
   </ion-modal>
 </template>
 

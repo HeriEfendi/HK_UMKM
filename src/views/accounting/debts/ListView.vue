@@ -1,21 +1,15 @@
 <template>
   <ion-page class="app-page">
-    <ion-header class="app-header">
-      <ion-toolbar class="app-toolbar">
-        <div class="app-hero">
-          <div class="d-flex align-items-center justify-content-between">
-            <ion-title class="app-hero-title">Utang & Piutang</ion-title>
-            <ion-buttons slot="end">
-              <ion-button class="btn-action primary" @click="openModal()">
-                <ion-icon slot="start" :icon="addOutline" /> Tambah Catatan
-              </ion-button>
-            </ion-buttons>
-          </div>
-          <p class="app-hero-subtitle">Pantau kewajiban utang usaha dan piutang kasbon pelanggan dalam satu tempat terpadu.</p>
-        </div>
-      </ion-toolbar>
+    <AppPageHeader
+      title="Utang & Piutang"
+      subtitle="Pantau kewajiban utang usaha dan piutang kasbon pelanggan dalam satu tempat terpadu."
+    >
+      <template #actions>
+        <AppButton variant="primary" size="md" :icon="addOutline" @click="openModal()">
+          Tambah Catatan
+        </AppButton>
+      </template>
 
-      <!-- Tabs Segment -->
       <div class="px-3 pb-3">
         <ion-segment v-model="activeTab" class="custom-segment">
           <ion-segment-button value="dashboard">
@@ -29,7 +23,7 @@
           </ion-segment-button>
         </ion-segment>
       </div>
-    </ion-header>
+    </AppPageHeader>
 
     <ion-content class="app-content-wrap">
       <!-- Loading State -->
@@ -43,61 +37,48 @@
         <div v-show="activeTab === 'dashboard'" class="ion-padding">
           <!-- Summary Cards Grid -->
           <ion-grid class="mx-2">
-            <ion-row>
-              <!-- Total Pokok Utang -->
+            <ion-row class="g-2">
               <ion-col size="6" size-md="3">
-                <ion-card class="mobile-card m-0 h-100">
-                  <ion-card-content class="p-3">
-                    <div class="d-flex align-items-center gap-2 mb-1">
-                      <ion-icon :icon="walletOutline" class="text-primary fs-5" />
-                      <small class="text-muted text-xs fw-bold text-uppercase">Total Utang</small>
-                    </div>
-                    <div class="fs-6 fw-black text-dark mt-1">{{ formatPrice(summary.total) }}</div>
-                    <small class="text-muted text-xs">{{ debts.length }} catatan utang</small>
-                  </ion-card-content>
-                </ion-card>
+                <MetricCard
+                  title="Total Utang"
+                  :value="formatPrice(summary.total)"
+                  :subtitle="`${debts.length} catatan utang`"
+                  color="dark"
+                  :icon="walletOutline"
+                />
               </ion-col>
 
-              <!-- Sisa Belum Lunas -->
               <ion-col size="6" size-md="3">
-                <ion-card class="mobile-card m-0 h-100 border-start border-4 border-warning">
-                  <ion-card-content class="p-3">
-                    <div class="d-flex align-items-center gap-2 mb-1">
-                      <ion-icon :icon="alertCircleOutline" class="text-warning fs-5" />
-                      <small class="text-muted text-xs fw-bold text-uppercase">Sisa Belum Lunas</small>
-                    </div>
-                    <div class="fs-6 fw-black text-warning mt-1">{{ formatPrice(summary.remaining) }}</div>
-                    <small class="text-muted text-xs">{{ summary.unpaidCount }} utang aktif</small>
-                  </ion-card-content>
-                </ion-card>
+                <MetricCard
+                  title="Sisa Belum Lunas"
+                  :value="formatPrice(summary.remaining)"
+                  :subtitle="`${summary.unpaidCount} utang aktif`"
+                  color="warning"
+                  border-color="warning"
+                  :icon="alertCircleOutline"
+                />
               </ion-col>
 
-              <!-- Sudah Dibayar / Dicicil -->
               <ion-col size="6" size-md="3">
-                <ion-card class="mobile-card m-0 h-100 border-start border-4 border-success">
-                  <ion-card-content class="p-3">
-                    <div class="d-flex align-items-center gap-2 mb-1">
-                      <ion-icon :icon="checkmarkCircleOutline" class="text-success fs-5" />
-                      <small class="text-muted text-xs fw-bold text-uppercase">Telah Terbayar</small>
-                    </div>
-                    <div class="fs-6 fw-black text-success mt-1">{{ formatPrice(summary.paid) }}</div>
-                    <small class="text-muted text-xs">{{ summary.paidCount }} utang lunas penuh</small>
-                  </ion-card-content>
-                </ion-card>
+                <MetricCard
+                  title="Telah Terbayar"
+                  :value="formatPrice(summary.paid)"
+                  :subtitle="`${summary.paidCount} utang lunas penuh`"
+                  color="success"
+                  border-color="success"
+                  :icon="checkmarkCircleOutline"
+                />
               </ion-col>
 
-              <!-- Jatuh Tempo Segera -->
               <ion-col size="6" size-md="3">
-                <ion-card class="mobile-card m-0 h-100 border-start border-4 border-danger">
-                  <ion-card-content class="p-3">
-                    <div class="d-flex align-items-center gap-2 mb-1">
-                      <ion-icon :icon="timeOutline" class="text-danger fs-5" />
-                      <small class="text-muted text-xs fw-bold text-uppercase">Jatuh Tempo (&le;7h)</small>
-                    </div>
-                    <div class="fs-6 fw-black text-danger mt-1">{{ formatPrice(summary.dueSoonAmount) }}</div>
-                    <small class="text-danger fw-semibold text-xs">{{ summary.dueSoonCount }} perlu perhatian</small>
-                  </ion-card-content>
-                </ion-card>
+                <MetricCard
+                  title="Jatuh Tempo (≤7h)"
+                  :value="formatPrice(summary.dueSoonAmount)"
+                  :subtitle="`${summary.dueSoonCount} perlu perhatian`"
+                  color="danger"
+                  border-color="danger"
+                  :icon="timeOutline"
+                />
               </ion-col>
             </ion-row>
           </ion-grid>
@@ -111,9 +92,14 @@
                 <span class="text-xs">Ada {{ overdueDebtsCount }} utang yang telah melewati tanggal jatuh tempo dan belum lunas.</span>
               </div>
             </div>
-            <button class="btn btn-sm btn-light text-danger fw-bold ms-2 text-nowrap" @click="activeTab = 'riwayat'; statusFilter = 'overdue';">
+            <AppButton
+              variant="ghost-danger"
+              size="sm"
+              class="fw-bold ms-2 text-nowrap bg-white"
+              @click="activeTab = 'riwayat'; statusFilter = 'overdue';"
+            >
               Lihat Utang
-            </button>
+            </AppButton>
           </div>
 
           <!-- Progress / Settlement Bar -->
@@ -162,14 +148,14 @@
                     Sisa: <span class="text-danger fw-semibold">{{ formatPrice(getRemainingAmount(item)) }}</span>
                   </div>
                 </div>
-                <button
-                  type="button"
-                  class="btn btn-sm btn-outline-primary fw-bold text-xs px-2 py-1"
+                <AppButton
+                  variant="outline-primary"
+                  size="sm"
+                  :icon="cashOutline"
                   @click="openPaymentModal(item)"
                 >
-                  <ion-icon :icon="cashOutline" class="me-1" />
                   Bayar
-                </button>
+                </AppButton>
               </div>
             </div>
           </div>
@@ -221,31 +207,16 @@
         <!-- ==================== TAB 2: RIWAYAT & DETAIL ==================== -->
         <div v-show="activeTab === 'riwayat'" class="ion-padding">
           <!-- Type Filter Chips (Semua / Piutang / Utang) -->
-          <div class="d-flex gap-2 mx-3 mb-2 overflow-x-auto pb-1">
-            <button 
-              type="button" 
-              class="btn btn-sm fw-bold px-3 py-1 rounded-pill"
-              :class="typeFilter === 'all' ? 'btn-primary' : 'btn-outline-secondary bg-white'"
-              @click="typeFilter = 'all'"
-            >
-              Semua ({{ debts.length }})
-            </button>
-            <button 
-              type="button" 
-              class="btn btn-sm fw-bold px-3 py-1 rounded-pill"
-              :class="typeFilter === 'receivable' ? 'btn-success text-white' : 'btn-outline-secondary bg-white'"
-              @click="typeFilter = 'receivable'"
-            >
-              📥 Piutang Kasbon ({{ debts.filter(d => d.type === 'receivable').length }})
-            </button>
-            <button 
-              type="button" 
-              class="btn btn-sm fw-bold px-3 py-1 rounded-pill"
-              :class="typeFilter === 'payable' ? 'btn-primary text-white' : 'btn-outline-secondary bg-white'"
-              @click="typeFilter = 'payable'"
-            >
-              📤 Utang Saya ({{ debts.filter(d => (d.type || 'payable') === 'payable').length }})
-            </button>
+          <div class="mx-2 mb-2">
+            <AppFilterChips
+              v-model="typeFilter"
+              size="sm"
+              :options="[
+                { label: 'Semua', value: 'all', count: debts.length },
+                { label: 'Piutang Kasbon', emoji: '📥', value: 'receivable', count: debts.filter(d => d.type === 'receivable').length, variant: 'success' },
+                { label: 'Utang Saya', emoji: '📤', value: 'payable', count: debts.filter(d => (d.type || 'payable') === 'payable').length }
+              ]"
+            />
           </div>
 
           <!-- Filter & Search Controls -->
@@ -260,22 +231,27 @@
               </div>
 
               <div class="col-6 col-md-4">
-                <select v-model="statusFilter" class="form-select app-control">
+                <AppSelect v-model="statusFilter" size="sm" no-margin>
                   <option value="all">Semua Status ({{ debts.length }})</option>
                   <option value="unpaid">Belum Lunas ({{ summary.unpaidCount }})</option>
                   <option value="installment">Sedang Dicicil ({{ summary.installmentCount }})</option>
                   <option value="paid">Sudah Lunas ({{ summary.paidCount }})</option>
                   <option value="overdue">Terlewat Jatuh Tempo ({{ overdueDebtsCount }})</option>
                   <option value="scheduled">Memiliki Jadwal Cicilan ({{ scheduledDebts.length }})</option>
-                </select>
+                </AppSelect>
               </div>
 
               <div class="col-6 col-md-3">
-                <select v-model="sortBy" class="form-select app-control">
-                  <option value="dueDateAsc">Jatuh Tempo (Terdekat)</option>
-                  <option value="amountDesc">Sisa Utang (Terbesar)</option>
-                  <option value="newest">Terbaru</option>
-                </select>
+                <AppSelect
+                  v-model="sortBy"
+                  size="sm"
+                  no-margin
+                  :options="[
+                    { label: 'Jatuh Tempo (Terdekat)', value: 'dueDateAsc' },
+                    { label: 'Sisa Utang (Terbesar)', value: 'amountDesc' },
+                    { label: 'Terbaru', value: 'newest' }
+                  ]"
+                />
               </div>
             </div>
           </div>
@@ -362,42 +338,40 @@
                 <div class="pt-2 border-top mt-2">
                   <div class="d-flex align-items-center justify-content-between gap-1">
                     <!-- Primary Payment Button -->
-                    <button 
-                      class="btn btn-sm text-xs fw-bold px-2 py-1 flex-grow-1"
-                      :class="isDebtPaid(debt) ? 'btn-outline-secondary' : (debt.type === 'receivable' ? 'btn-success text-white' : 'btn-primary')"
+                    <AppButton
+                      :variant="isDebtPaid(debt) ? 'outline-secondary' : (debt.type === 'receivable' ? 'success' : 'primary')"
+                      size="sm"
+                      :icon="cashOutline"
+                      class="flex-grow-1 text-xs"
                       @click="openPaymentModal(debt)"
                     >
-                      <ion-icon :icon="cashOutline" class="me-1" />
                       {{ isDebtPaid(debt) ? 'Riwayat' : (debt.type === 'receivable' ? 'Terima Pelunasan' : 'Bayar / Cicil') }}
-                    </button>
+                    </AppButton>
 
                     <!-- WhatsApp Reminder for Receivables -->
-                    <button
+                    <AppButton
                       v-if="debt.type === 'receivable' && !isDebtPaid(debt)"
-                      class="btn btn-sm btn-outline-success text-xs fw-bold px-2 py-1"
-                      @click="remindViaWhatsApp(debt)"
+                      variant="outline-success"
+                      size="sm"
+                      icon-only
+                      :icon="logoWhatsapp"
                       title="Kirim pengingat via WhatsApp"
-                    >
-                      <ion-icon :icon="logoWhatsapp" />
-                    </button>
+                      @click="remindViaWhatsApp(debt)"
+                    />
 
                     <!-- Quick Full Pay Toggle -->
-                    <button 
-                      class="btn btn-sm text-xs fw-bold px-2 py-1"
-                      :class="isDebtPaid(debt) ? 'btn-outline-warning' : 'btn-outline-success'"
-                      @click="togglePaidStatus(debt)"
+                    <AppButton
+                      :variant="isDebtPaid(debt) ? 'outline-warning' : 'outline-success'"
+                      size="sm"
+                      icon-only
+                      :icon="isDebtPaid(debt) ? closeCircleOutline : checkmarkDoneOutline"
                       :title="isDebtPaid(debt) ? 'Batal Lunas' : 'Tandai Langsung Lunas'"
-                    >
-                      <ion-icon :icon="isDebtPaid(debt) ? closeCircleOutline : checkmarkDoneOutline" />
-                    </button>
+                      @click="togglePaidStatus(debt)"
+                    />
 
                     <!-- Edit & Delete -->
-                    <button class="btn btn-light btn-sm text-primary px-2 py-1" @click="openModal(debt.id)" title="Edit Utang">
-                      <ion-icon :icon="pencilOutline" />
-                    </button>
-                    <button class="btn btn-light btn-sm text-danger px-2 py-1" @click="onDelete(debt.id)" title="Hapus Utang">
-                      <ion-icon :icon="trashOutline" />
-                    </button>
+                    <AppButton variant="ghost-primary" size="sm" icon-only :icon="pencilOutline" title="Edit Utang" @click="openModal(debt.id)" />
+                    <AppButton variant="ghost-danger" size="sm" icon-only :icon="trashOutline" title="Hapus Utang" @click="onDelete(debt.id)" />
                   </div>
                 </div>
               </div>

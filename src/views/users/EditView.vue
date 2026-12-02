@@ -1,13 +1,9 @@
 <template>
   <ion-modal :is-open="isOpen" @didDismiss="$emit('update:isOpen', false)">
-    <ion-header class="app-header">
-      <ion-toolbar class="app-toolbar">
-        <ion-buttons slot="end">
-            <ion-button @click="$emit('update:isOpen', false)">Batal</ion-button>
-        </ion-buttons>
-        <ion-title>{{ isEdit ? 'Edit User' : 'Tambah User' }}</ion-title>
-      </ion-toolbar>
-    </ion-header>
+    <AppModalHeader
+      :title="isEdit ? 'Edit Kontak' : 'Tambah Kontak'"
+      @close="$emit('update:isOpen', false)"
+    />
 
     <ion-content class="app-content-wrap">
       <div v-if="loading" class="loading-state text-center py-5">
@@ -15,44 +11,62 @@
       </div>
       <ion-card v-else class="mobile-card mx-2">
         <ion-card-content class="form-stack">
-          <div class="field-group mb-2">
-            <label class="field-label">Nama Kontak</label>
-            <input v-model="user.name" class="form-control app-control" placeholder="Nama pelanggan / supplier" />
-          </div>
-          <div class="field-group mb-2">
-            <label class="field-label">Nomor WhatsApp / Telepon</label>
-            <input type="tel" v-model="user.phone" class="form-control app-control" placeholder="08123456789" />
-          </div>
-          <div class="field-group mb-2">
-            <label class="field-label">Email</label>
-            <input type="email" v-model="user.email" class="form-control app-control" placeholder="kontak@example.com" />
-          </div>
-          <div class="field-group mb-3">
-            <label class="field-label">Tipe Kontak</label>
-            <select v-model="user.role" class="form-select app-control">
-              <option value="Pelanggan">Pelanggan</option>
-              <option value="Supplier">Supplier / Pemasok</option>
-              <option value="Mitra">Mitra Usaha</option>
-              <option value="Lainnya">Lainnya</option>
-            </select>
-          </div>
-          <ion-button expand="block" class="btn-action primary ion-margin-top" :disabled="saving || !user.name" @click="saveUser">Simpan Kontak</ion-button>
+          <AppInput
+            v-model="user.name"
+            label="Nama Kontak"
+            placeholder="Nama pelanggan / supplier"
+            required
+            no-margin
+          />
+          <AppInput
+            v-model="user.phone"
+            label="Nomor WhatsApp / Telepon"
+            type="tel"
+            placeholder="08123456789"
+            no-margin
+          />
+          <AppInput
+            v-model="user.email"
+            label="Email"
+            type="email"
+            placeholder="kontak@example.com"
+            no-margin
+          />
+          <AppSelect
+            v-model="user.role"
+            label="Tipe Kontak"
+            no-margin
+            :options="[
+              { label: 'Pelanggan', value: 'Pelanggan' },
+              { label: 'Supplier / Pemasok', value: 'Supplier' },
+              { label: 'Mitra Usaha', value: 'Mitra' },
+              { label: 'Lainnya', value: 'Lainnya' }
+            ]"
+          />
         </ion-card-content>
       </ion-card>
     </ion-content>
+
+    <AppModalFooter
+      layout="single"
+      submit-text="Simpan Kontak"
+      :loading="saving"
+      :disabled="saving || !user.name"
+      @submit="saveUser"
+    />
   </ion-modal>
 </template>
 
 <script>
 import { ref, watch } from 'vue'
-import { IonModal, IonContent, IonHeader, IonToolbar, IonTitle, IonButton, IonSpinner, IonCard, IonCardContent, IonButtons, IonIcon } from '@ionic/vue';
+import { IonModal, IonContent, IonSpinner, IonCard, IonCardContent } from '@ionic/vue'
 import { UsersRepository } from '@/db/usersRepository'
 
 export default {
   name: 'UsersEditModal',
+  components: { IonModal, IonContent, IonSpinner, IonCard, IonCardContent },
   props: ['isOpen', 'userId'],
   emits: ['update:isOpen', 'saved'],
-  components: { IonModal, IonContent, IonHeader, IonToolbar, IonTitle, IonButton, IonSpinner, IonCard, IonCardContent, IonButtons, IonIcon },
   setup(props, { emit }) {
     const isEdit = ref(!!props.userId)
     const user = ref({ name: '', phone: '', email: '', role: 'Pelanggan' })
@@ -61,8 +75,8 @@ export default {
 
     const fetchUser = async () => {
       if (!props.userId) {
-          user.value = { name: '', phone: '', email: '', role: 'Pelanggan' }
-          return
+        user.value = { name: '', phone: '', email: '', role: 'Pelanggan' }
+        return
       }
       loading.value = true
       try {
@@ -80,10 +94,10 @@ export default {
     }
 
     watch(() => props.isOpen, (val) => {
-        if (val) {
-            isEdit.value = !!props.userId
-            fetchUser()
-        }
+      if (val) {
+        isEdit.value = !!props.userId
+        fetchUser()
+      }
     })
 
     const saveUser = async () => {
@@ -91,9 +105,9 @@ export default {
       saving.value = true
       try {
         if (isEdit.value) {
-            await UsersRepository.update(parseInt(props.userId), user.value)
+          await UsersRepository.update(parseInt(props.userId), user.value)
         } else {
-            await UsersRepository.add(user.value)
+          await UsersRepository.add(user.value)
         }
         emit('saved')
         emit('update:isOpen', false)

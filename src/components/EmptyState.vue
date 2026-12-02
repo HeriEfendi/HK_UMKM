@@ -1,55 +1,73 @@
 <template>
   <div class="empty-state text-center py-5 px-3" :class="[card ? 'mobile-card container-padded mx-2 my-2' : '']">
-    <div v-if="icon" class="empty-icon-wrap mb-3 text-muted">
-      <ion-icon :icon="icon" style="font-size: 3.25rem; opacity: 0.65;" />
+    <div v-if="icon" class="empty-icon-wrap mb-3 text-muted opacity-50">
+      <ion-icon :icon="icon" class="display-4" />
     </div>
 
     <h6 v-if="title" class="fw-bold text-dark mb-1">{{ title }}</h6>
-    <p class="text-muted small mb-0 mx-auto" style="max-width: 420px;">
+    <p class="text-muted text-xs mb-0 mx-auto empty-msg">
       {{ message }}
     </p>
 
-    <!-- Optional Slot or Action Button -->
     <div v-if="$slots.default || actionText" class="mt-3">
       <slot>
-        <button
+        <AppButton
           v-if="actionText"
-          type="button"
-          class="btn btn-action btn-sm"
-          :class="actionVariant"
+          :variant="actionVariant"
+          size="sm"
+          :icon="actionIcon"
           @click="$emit('action')"
         >
-          <ion-icon v-if="actionIcon" :icon="actionIcon" class="me-1" />
           {{ actionText }}
-        </button>
+        </AppButton>
       </slot>
     </div>
   </div>
 </template>
 
-<script setup lang="ts">
+<script>
 import { IonIcon } from '@ionic/vue'
+import AppButton from './AppButton.vue'
 
-withDefaults(defineProps<{
-  icon?: string
-  title?: string
-  message?: string
-  card?: boolean
-  actionText?: string
-  actionIcon?: string
-  actionVariant?: string
-}>(), {
-  icon: '',
-  title: '',
-  message: 'Tidak ada data yang ditemukan.',
-  card: false,
-  actionText: '',
-  actionIcon: '',
-  actionVariant: 'primary'
-})
-
-defineEmits<{
-  (e: 'action'): void
-}>()
+export default {
+  name: 'EmptyState',
+  components: { IonIcon, AppButton },
+  props: {
+    icon: {
+      type: String,
+      default: ''
+    },
+    title: {
+      type: String,
+      default: ''
+    },
+    message: {
+      type: String,
+      default: 'Tidak ada data yang ditemukan.'
+    },
+    card: {
+      type: Boolean,
+      default: false
+    },
+    actionText: {
+      type: String,
+      default: ''
+    },
+    actionIcon: {
+      type: String,
+      default: ''
+    },
+    actionVariant: {
+      type: String,
+      default: 'primary'
+    }
+  },
+  emits: ['action']
+}
 </script>
 
+<style scoped>
+.empty-msg {
+  max-width: 420px;
+}
+</style>

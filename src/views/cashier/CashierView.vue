@@ -1,15 +1,9 @@
 <template>
   <ion-page>
-    <ion-header class="app-header">
-      <ion-toolbar class="app-toolbar">
-        <div class="app-hero" style="display: flex; flex-direction: column; gap: 8px;">
-          <div style="display: flex; align-items: center; justify-content: space-between;">
-            <ion-title class="app-hero-title" style="padding: 0;">Kasir (POS)</ion-title>
-          </div>
-          <p class="app-hero-subtitle" style="margin: 0;">Lakukan transaksi penjualan cepat dan pantau arus kas secara real-time.</p>
-        </div>
-      </ion-toolbar>
-    </ion-header> 
+    <AppPageHeader
+      title="Kasir (POS)"
+      subtitle="Lakukan transaksi penjualan cepat dan pantau arus kas secara real-time."
+    />
 
     <ion-content class="app-content-wrap bg-light">
       <!-- Tabs Segment -->
@@ -36,9 +30,9 @@
             <div class="mobile-card container-padded">
               <div class="d-flex justify-content-between align-items-center mb-3">
                 <h5 class="fw-bold text-dark mb-0">Keranjang Belanja</h5>
-                <button v-if="cart.length > 0" class="btn btn-light btn-sm text-danger" @click="clearCart">
+                <AppButton v-if="cart.length > 0" variant="ghost-danger" size="sm" @click="clearCart">
                   Kosongkan
-                </button>
+                </AppButton>
               </div>
 
               <!-- Cart Item List -->
@@ -54,16 +48,10 @@
                     <small class="text-muted">{{ formatPrice(item.price) }}</small>
                   </div>
                   <div class="cart-item-qty d-flex align-items-center gap-1">
-                    <button class="btn btn-outline-secondary btn-sm p-1 px-2" @click="updateQty(item.id, -1)">
-                      <ion-icon :icon="removeOutline" />
-                    </button>
+                    <AppButton variant="outline-secondary" size="xs" :icon="removeOutline" icon-only title="Kurangi" @click="updateQty(item.id, -1)" />
                     <span class="fw-bold mx-1">{{ item.quantity }}</span>
-                    <button class="btn btn-outline-secondary btn-sm p-1 px-2" @click="updateQty(item.id, 1)">
-                      <ion-icon :icon="addOutline" />
-                    </button>
-                    <button class="btn btn-link text-danger btn-sm p-1 ms-1" @click="removeFromCart(item.id)">
-                      <ion-icon :icon="trashOutline" />
-                    </button>
+                    <AppButton variant="outline-secondary" size="xs" :icon="addOutline" icon-only title="Tambah" @click="updateQty(item.id, 1)" />
+                    <AppButton variant="ghost-danger" size="xs" :icon="trashOutline" icon-only title="Hapus item" class="ms-1" @click="removeFromCart(item.id)" />
                   </div>
                 </div>
               </div>
@@ -79,50 +67,63 @@
                 <div class="mb-2 p-2 bg-white rounded border">
                   <div class="d-flex justify-content-between align-items-center mb-1">
                     <span class="text-muted small fw-semibold">Diskon Nota</span>
-                    <div class="btn-group btn-group-sm" role="group">
-                      <button 
-                        type="button" 
-                        class="btn btn-xs py-0 px-2" 
-                        :class="discountType === 'percent' ? 'btn-primary' : 'btn-outline-secondary'"
+                    <div class="d-inline-flex gap-1" role="group" aria-label="Tipe diskon">
+                      <AppButton
+                        size="xs"
+                        :variant="discountType === 'percent' ? 'primary' : 'outline-secondary'"
                         @click="discountType = 'percent'"
-                      >%</button>
-                      <button 
-                        type="button" 
-                        class="btn btn-xs py-0 px-2" 
-                        :class="discountType === 'fixed' ? 'btn-primary' : 'btn-outline-secondary'"
+                      >%</AppButton>
+                      <AppButton
+                        size="xs"
+                        :variant="discountType === 'fixed' ? 'primary' : 'outline-secondary'"
                         @click="discountType = 'fixed'"
-                      >Rp</button>
+                      >Rp</AppButton>
                     </div>
                   </div>
 
                   <div class="d-flex gap-2 align-items-center mb-1">
-                    <div class="input-group input-group-sm">
-                      <span class="input-group-text bg-light">{{ discountType === 'percent' ? '%' : 'Rp' }}</span>
-                      <input 
-                        type="number" 
-                        min="0" 
-                        :max="discountType === 'percent' ? 100 : subtotal" 
-                        v-model.number="discountValue" 
-                        class="form-control form-control-sm text-end fw-bold" 
-                        placeholder="0" 
-                      />
-                    </div>
-                    <button v-if="discountValue > 0" class="btn btn-sm btn-light border text-danger px-2" @click="discountValue = 0" title="Hapus Diskon">✕</button>
+                    <AppInput
+                      v-model.number="discountValue"
+                      type="number"
+                      size="sm"
+                      :min="0"
+                      :max="discountType === 'percent' ? 100 : subtotal"
+                      :prefix="discountType === 'percent' ? '%' : 'Rp'"
+                      input-class="text-end fw-bold"
+                      placeholder="0"
+                      no-margin
+                      class="flex-grow-1"
+                    />
+                    <AppButton
+                      v-if="discountValue > 0"
+                      variant="ghost-danger"
+                      size="sm"
+                      title="Hapus Diskon"
+                      @click="discountValue = 0"
+                    >✕</AppButton>
                   </div>
 
                   <!-- Quick Discount Presets -->
                   <div class="d-flex flex-wrap gap-1 mt-1">
                     <template v-if="discountType === 'percent'">
-                      <button type="button" class="btn btn-light btn-xs border py-0 px-1 text-xs" @click="discountValue = 5">5%</button>
-                      <button type="button" class="btn btn-light btn-xs border py-0 px-1 text-xs" @click="discountValue = 10">10%</button>
-                      <button type="button" class="btn btn-light btn-xs border py-0 px-1 text-xs" @click="discountValue = 15">15%</button>
-                      <button type="button" class="btn btn-light btn-xs border py-0 px-1 text-xs" @click="discountValue = 20">20%</button>
+                      <AppButton
+                        v-for="pct in [5, 10, 15, 20]"
+                        :key="pct"
+                        size="xs"
+                        variant="ghost"
+                        class="border text-xs"
+                        @click="discountValue = pct"
+                      >{{ pct }}%</AppButton>
                     </template>
                     <template v-else>
-                      <button type="button" class="btn btn-light btn-xs border py-0 px-1 text-xs" @click="discountValue = 5000">5k</button>
-                      <button type="button" class="btn btn-light btn-xs border py-0 px-1 text-xs" @click="discountValue = 10000">10k</button>
-                      <button type="button" class="btn btn-light btn-xs border py-0 px-1 text-xs" @click="discountValue = 20000">20k</button>
-                      <button type="button" class="btn btn-light btn-xs border py-0 px-1 text-xs" @click="discountValue = 50000">50k</button>
+                      <AppButton
+                        v-for="nom in [5000, 10000, 20000, 50000]"
+                        :key="nom"
+                        size="xs"
+                        variant="ghost"
+                        class="border text-xs"
+                        @click="discountValue = nom"
+                      >{{ nom / 1000 }}k</AppButton>
                     </template>
                   </div>
                 </div>
@@ -147,10 +148,17 @@
                 </div>
 
                 <div class="mt-3">
-                  <textarea v-model="notes" class="form-control form-control-sm mb-2" rows="2" placeholder="Catatan transaksi (opsional)..."></textarea>
-                  <button class="btn btn-action primary w-100 py-2 fs-6" @click="openCheckout">
+                  <AppTextarea
+                    v-model="notes"
+                    size="sm"
+                    :rows="2"
+                    placeholder="Catatan transaksi (opsional)..."
+                    class="mb-2"
+                    no-margin
+                  />
+                  <AppButton variant="primary" block size="lg" @click="openCheckout">
                     Bayar Sekarang
-                  </button>
+                  </AppButton>
                 </div>
               </div>
 
@@ -172,25 +180,16 @@
           </div>
 
           <!-- Category filter chips -->
-          <div class="mx-3 my-2 d-flex gap-2 overflow-x-auto" style="scrollbar-width: none;">
-            <button
-              class="btn btn-action btn-md" 
-              :class="selectedCategory === 'all' ? 'pill-badge primary' : 'pill-badge secondary'" 
-              @click="selectedCategory = 'all'"
-              style="white-space: nowrap;"
-            >
-              Semua
-            </button>
-            <button
-              v-for="cat in categories" 
-              :key="cat.id"
-              class="btn btn-action btn-md" 
-              :class="selectedCategory === cat.id ? 'pill-badge primary' : 'pill-badge secondary'" 
-              @click="selectedCategory = cat.id"
-              style="white-space: nowrap;"
-            >
-              {{ cat.name }}
-            </button>
+          <div class="mx-2 my-2">
+            <AppFilterChips
+              v-model="selectedCategory"
+              size="sm"
+              no-margin
+              :options="[
+                { label: 'Semua', value: 'all' },
+                ...categories.map(cat => ({ label: cat.name, value: cat.id }))
+              ]"
+            />
           </div>
         </div>
 
@@ -253,42 +252,38 @@
       <div v-show="activeTab === 'dashboard'" class="ion-padding">
         <!-- Dashboard Metrics KPI Card -->
         <ion-grid class="mx-2">
-          <ion-row>
+          <ion-row class="g-2">
             <ion-col size="6" size-sm="6" size-md="3">
-              <ion-card class="mobile-card m-0 h-100">
-                <ion-card-content class="py-3">
-                  <small class="text-muted d-block text-xs">Penjualan Hari Ini</small>
-                  <div class="fs-6 fw-black text-indigo mt-1">{{ formatPrice(kpiMetrics.salesToday) }}</div>
-                  <small class="text-muted small mt-1 d-block">{{ kpiMetrics.countToday }} Transaksi</small>
-                </ion-card-content>
-              </ion-card>
+              <MetricCard
+                title="Penjualan Hari Ini"
+                :value="formatPrice(kpiMetrics.salesToday)"
+                :subtitle="`${kpiMetrics.countToday} Transaksi`"
+                color="indigo"
+              />
             </ion-col>
             <ion-col size="6" size-sm="6" size-md="3">
-              <ion-card class="mobile-card m-0 h-100">
-                <ion-card-content class="py-3">
-                  <small class="text-muted d-block text-xs">Pendapatan Bulan Ini</small>
-                  <div class="fs-6 fw-black text-teal mt-1">{{ formatPrice(kpiMetrics.salesMonth) }}</div>
-                  <small class="text-muted small mt-1 d-block">{{ kpiMetrics.countMonth }} Transaksi</small>
-                </ion-card-content>
-              </ion-card>
+              <MetricCard
+                title="Pendapatan Bulan Ini"
+                :value="formatPrice(kpiMetrics.salesMonth)"
+                :subtitle="`${kpiMetrics.countMonth} Transaksi`"
+                color="teal"
+              />
             </ion-col>
             <ion-col size="6" size-sm="6" size-md="3">
-              <ion-card class="mobile-card m-0 h-100">
-                <ion-card-content class="py-3">
-                  <small class="text-muted d-block text-xs">Transaksi Total</small>
-                  <div class="fs-6 fw-black text-amber mt-1">{{ salesHistory.length }}</div>
-                  <small class="text-muted small mt-1 d-block">Seluruh transaksi</small>
-                </ion-card-content>
-              </ion-card>
+              <MetricCard
+                title="Transaksi Total"
+                :value="salesHistory.length"
+                subtitle="Seluruh transaksi"
+                color="amber"
+              />
             </ion-col>
             <ion-col size="6" size-sm="6" size-md="3">
-              <ion-card class="mobile-card m-0 h-100">
-                <ion-card-content class="py-3">
-                  <small class="text-muted d-block text-xs">Rata-rata Keranjang</small>
-                  <div class="fs-6 fw-black text-primary mt-1">{{ formatPrice(kpiMetrics.avgBasket) }}</div>
-                  <small class="text-muted small mt-1 d-block">Per transaksi</small>
-                </ion-card-content>
-              </ion-card>
+              <MetricCard
+                title="Rata-rata Keranjang"
+                :value="formatPrice(kpiMetrics.avgBasket)"
+                subtitle="Per transaksi"
+                color="primary"
+              />
             </ion-col>
           </ion-row>
         </ion-grid>
@@ -342,9 +337,9 @@
         <!-- Actions & Export -->
         <div class="d-flex justify-content-between align-items-center mx-4 mb-3">
           <h6 class="fw-bold text-dark mb-0">Daftar Transaksi</h6>
-          <button class="btn btn-action success btn-sm" @click="exportExcel">
-            <ion-icon :icon="downloadOutline" class="me-1" /> Export Excel
-          </button>
+          <AppButton variant="success" size="sm" :icon="downloadOutline" @click="exportExcel">
+            Export Excel
+          </AppButton>
         </div>
 
         <EmptyState
@@ -369,12 +364,10 @@
                   <h6 class="fw-bold text-dark mb-0">{{ formatDateTime(sale.createdAt) }}</h6>
                 </div>
                 <div class="d-flex gap-1">
-                  <button class="btn btn-light btn-sm text-primary" @click="openReceipt(sale)" title="Lihat Struk">
-                    <ion-icon :icon="documentTextOutline" /> Detail
-                  </button>
-                  <button class="btn btn-light btn-sm text-danger" @click="confirmDeleteSale(sale.id)" title="Hapus">
-                    <ion-icon :icon="trashOutline" />
-                  </button>
+                  <AppButton variant="ghost-primary" size="sm" :icon="documentTextOutline" title="Lihat Struk" @click="openReceipt(sale)">
+                    Detail
+                  </AppButton>
+                  <AppButton variant="ghost-danger" size="sm" icon-only :icon="trashOutline" title="Hapus" @click="confirmDeleteSale(sale.id)" />
                 </div>
               </div>
 
@@ -411,14 +404,7 @@
 
     <!-- CHECKOUT PAYMENT MODAL -->
     <ion-modal ref="checkoutModal" :is-open="checkoutModalVisible" @didDismiss="checkoutModalVisible = false">
-      <ion-header>
-        <ion-toolbar>
-          <ion-title>Pembayaran POS</ion-title>
-          <ion-buttons slot="end">
-            <ion-button @click="checkoutModalVisible = false">Batal</ion-button>
-          </ion-buttons>
-        </ion-toolbar>
-      </ion-header>
+      <AppModalHeader title="Pembayaran POS" @close="checkoutModalVisible = false" />
 
       <ion-content class="ion-padding bg-light">
         <div class="mobile-card p-3 mb-4">
@@ -429,59 +415,38 @@
         </div>
 
         <div class="mobile-card p-3 mb-4">
-          <h6 class="fw-bold text-dark mb-3">Metode Pembayaran (M-01)</h6>
-          <div class="row g-2 mb-4">
-            <div class="col-6 col-md-3">
-              <button 
-                type="button" 
-                class="btn w-100 btn-outline-teal py-2"
-                :class="{ 'active': paymentMethod === 'cash' }"
-                @click="paymentMethod = 'cash'; amountPaid = grandTotal"
-              >💵 Tunai</button>
-            </div>
-            <div class="col-6 col-md-3">
-              <button 
-                type="button" 
-                class="btn w-100 btn-outline-teal py-2"
-                :class="{ 'active': paymentMethod === 'qris' }"
-                @click="paymentMethod = 'qris'; amountPaid = grandTotal"
-              >📱 QRIS</button>
-            </div>
-            <div class="col-6 col-md-3">
-              <button 
-                type="button" 
-                class="btn w-100 btn-outline-teal py-2"
-                :class="{ 'active': paymentMethod === 'transfer' }"
-                @click="paymentMethod = 'transfer'; amountPaid = grandTotal"
-              >🏦 Transfer</button>
-            </div>
-            <div class="col-6 col-md-3">
-              <button 
-                type="button" 
-                class="btn w-100 btn-outline-teal py-2"
-                :class="{ 'active': paymentMethod === 'card' }"
-                @click="paymentMethod = 'card'; amountPaid = grandTotal"
-              >💳 Debit/Kartu</button>
-            </div>
-          </div>
+          <AppOptionGroup
+            v-model="paymentMethod"
+            label="Metode Pembayaran (M-01)"
+            layout="grid"
+            :columns="2"
+            :options="[
+              { label: 'Tunai', emoji: '💵', value: 'cash', activeVariant: 'teal' },
+              { label: 'QRIS', emoji: '📱', value: 'qris', activeVariant: 'teal' },
+              { label: 'Transfer', emoji: '🏦', value: 'transfer', activeVariant: 'teal' },
+              { label: 'Debit/Kartu', emoji: '💳', value: 'card', activeVariant: 'teal' }
+            ]"
+            @change="amountPaid = grandTotal"
+          />
 
           <div v-if="paymentMethod === 'cash'">
-            <div class="form-section px-0 mb-3">
-              <label class="form-label">Uang Diterima (Tunai)</label>
-              <NumberInput v-model="amountPaid" input-class="form-control app-control fs-6 fw-bold text-dark" />
-            </div>
+            <NumberInput
+              v-model="amountPaid"
+              label="Uang Diterima (Tunai)"
+              input-class="form-control app-control fs-6 fw-bold text-dark"
+            />
 
             <!-- Enhanced Quick Cash Buttons (B-02) -->
             <div class="mb-3">
               <div class="d-flex flex-wrap gap-2">
-                <button type="button" class="btn btn-primary btn-sm fw-bold px-3" @click="amountPaid = grandTotal">Uang Pas</button>
-                <button type="button" class="btn btn-warning btn-sm fw-bold" @click="roundUpCash">Bulatkan</button>
-                <button type="button" class="btn btn-light btn-sm border" @click="addQuickCash(10000)">+10k</button>
-                <button type="button" class="btn btn-light btn-sm border" @click="addQuickCash(20000)">+20k</button>
-                <button type="button" class="btn btn-light btn-sm border" @click="addQuickCash(50000)">+50k</button>
-                <button type="button" class="btn btn-light btn-sm border" @click="amountPaid = 50000">50k</button>
-                <button type="button" class="btn btn-light btn-sm border" @click="amountPaid = 100000">100k</button>
-                <button type="button" class="btn btn-light btn-sm border" @click="amountPaid = 200000">200k</button>
+                <AppButton variant="primary" size="sm" @click="amountPaid = grandTotal">Uang Pas</AppButton>
+                <AppButton variant="warning" size="sm" @click="roundUpCash">Bulatkan</AppButton>
+                <AppButton variant="outline" size="sm" @click="addQuickCash(10000)">+10k</AppButton>
+                <AppButton variant="outline" size="sm" @click="addQuickCash(20000)">+20k</AppButton>
+                <AppButton variant="outline" size="sm" @click="addQuickCash(50000)">+50k</AppButton>
+                <AppButton variant="outline" size="sm" @click="amountPaid = 50000">50k</AppButton>
+                <AppButton variant="outline" size="sm" @click="amountPaid = 100000">100k</AppButton>
+                <AppButton variant="outline" size="sm" @click="amountPaid = 200000">200k</AppButton>
               </div>
             </div>
 
@@ -497,54 +462,39 @@
           <div v-else class="alert-info-box mt-2">
             <div class="d-flex gap-2">
               <span>💳</span>
-              <div style="font-size: 0.78rem; color: #1e40af; line-height: 1.45;">
+              <div class="text-xs text-primary">
                 <strong>QRIS atau Kartu:</strong> Nominal pembayaran akan disamakan secara otomatis sesuai tagihan ({{ formatPrice(grandTotal) }}). Pastikan pembayaran eksternal telah berhasil sebelum menekan tombol Selesai.
               </div>
             </div>
           </div>
         </div>
-
-        <div class="p-3">
-          <button 
-            class="btn btn-action primary w-100 py-3 fw-bold fs-6" 
-            :disabled="amountPaid < grandTotal" 
-            @click="completeCheckout"
-          >
-            Selesaikan Transaksi
-          </button>
-        </div>
       </ion-content>
+
+      <AppModalFooter
+        layout="single"
+        submit-text="Selesaikan Transaksi"
+        :disabled="amountPaid < grandTotal"
+        @submit="completeCheckout"
+      />
     </ion-modal>
 
     <!-- DETAILED RECEIPT / STRUK MODAL -->
     <ion-modal ref="receiptModal" :is-open="receiptModalVisible" @didDismiss="receiptModalVisible = false">
-      <ion-header>
-        <ion-toolbar>
-          <ion-title>Struk Penjualan</ion-title>
-          <ion-buttons slot="end">
-            <ion-button @click="receiptModalVisible = false">Tutup</ion-button>
-          </ion-buttons>
-        </ion-toolbar>
-      </ion-header>
+      <AppModalHeader title="Struk Penjualan" @close="receiptModalVisible = false" />
 
       <ion-content class="ion-padding bg-light">
         <!-- Paper Size Selector (B-01) -->
-        <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom mx-2">
-          <span class="small text-muted fw-semibold">Format Lebar Kertas Struk:</span>
-          <div class="btn-group btn-group-sm">
-            <button 
-              type="button" 
-              class="btn btn-xs py-1 px-3"
-              :class="selectedPaperWidth === '58mm' ? 'btn-primary' : 'btn-outline-secondary'"
-              @click="selectedPaperWidth = '58mm'"
-            >58mm (Kecil)</button>
-            <button 
-              type="button" 
-              class="btn btn-xs py-1 px-3"
-              :class="selectedPaperWidth === '80mm' ? 'btn-primary' : 'btn-outline-secondary'"
-              @click="selectedPaperWidth = '80mm'"
-            >80mm (Lebar)</button>
-          </div>
+        <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom mx-2 gap-2">
+          <span class="text-xs text-muted fw-semibold">Format Lebar Kertas Struk:</span>
+          <AppOptionGroup
+            v-model="selectedPaperWidth"
+            size="sm"
+            no-margin
+            :options="[
+              { label: '58mm (Kecil)', value: '58mm' },
+              { label: '80mm (Lebar)', value: '80mm' }
+            ]"
+          />
         </div>
 
         <div v-if="activeSale" class="receipt-box-card mobile-card p-4 mx-2">
@@ -620,16 +570,19 @@
         </div>
 
         <div class="px-2 pb-4 d-flex flex-column gap-2">
-          <div class="input-group">
-            <span class="input-group-text bg-white text-muted text-xs">No. WA (Opsional)</span>
-            <input type="tel" v-model="customerWaNumber" class="form-control app-control" placeholder="08123456789" />
-          </div>
-          <button class="btn btn-action success w-100 py-3 fw-bold d-flex align-items-center justify-content-center gap-2" @click="shareReceiptWhatsApp">
-            <ion-icon :icon="logoWhatsapp" /> Kirim Struk ke WhatsApp
-          </button>
-          <button class="btn btn-action primary w-100 py-3 fw-bold d-flex align-items-center justify-content-center gap-2" @click="printReceipt">
-            <ion-icon :icon="printOutline" /> Cetak Struk
-          </button>
+          <AppInput
+            v-model="customerWaNumber"
+            type="tel"
+            prefix="No. WA (Opsional)"
+            placeholder="08123456789"
+            no-margin
+          />
+          <AppButton variant="success" size="lg" block :icon="logoWhatsapp" @click="shareReceiptWhatsApp">
+            Kirim Struk ke WhatsApp
+          </AppButton>
+          <AppButton variant="primary" size="lg" block :icon="printOutline" @click="printReceipt">
+            Cetak Struk
+          </AppButton>
         </div>
       </ion-content>
     </ion-modal>
