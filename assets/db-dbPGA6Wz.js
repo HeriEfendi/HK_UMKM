@@ -1,1 +1,0 @@
-import{d as a}from"./index-mprv2N9o.js";import"./vendor-DwP7Ehng.js";import"./echarts-BD5hROrG.js";const l=async()=>(a.isOpen()||await a.open(),{async get(t,e){return await a.table(t).get(e)},async getAll(t){return await a.table(t).toArray()},async put(t,e){return await a.table(t).put(e)},async delete(t,e){return await a.table(t).delete(e)}});export{l as initDB};
