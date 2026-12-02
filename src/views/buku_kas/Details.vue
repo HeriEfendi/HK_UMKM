@@ -981,112 +981,108 @@ onMounted(async () => {
       <div v-else-if="project">
         
         <!-- ==================== TAB 1: DASHBOARD ==================== -->
-        <div v-show="activeTab === 'dashboard'" class="ion-padding">
+        <div v-show="activeTab === 'dashboard'">
           
           <!-- Summary Grid -->
-          <ion-grid class="mx-2">
-            <ion-row>
-              <ion-col size="6" size-sm="6" size-md="3">
-                <ion-card class="mobile-card m-0 h-100">
-                  <ion-card-content class="py-3">
-                    <small class="text-muted d-block text-xs">Modal</small>
-                    <div class="fs-6 fw-black text-success mt-1">{{ formatCurrency((project as any).modal_total || 0) }}</div>
-                  </ion-card-content>
-                </ion-card>
-              </ion-col>
-              <ion-col size="6" size-sm="6" size-md="3">
-                <ion-card class="mobile-card m-0 h-100">
-                  <ion-card-content class="py-3">
-                    <small class="text-muted d-block text-xs">Pengeluaran</small>
-                    <div class="fs-6 fw-black text-danger mt-1">{{ formatCurrency(project.total_expenses) }}</div>
-                  </ion-card-content>
-                </ion-card>
-              </ion-col>
-              <ion-col size="6" size-sm="6" size-md="3" v-if="(project as any).panen_total > 0">
-                <ion-card class="mobile-card m-0 h-100">
-                  <ion-card-content class="py-3">
-                    <small class="text-muted d-block text-xs">Pendapatan</small>
-                    <div class="fs-6 fw-black text-success mt-1">{{ formatCurrency((project as any).panen_total || 0) }}</div>
-                    <div class="d-flex justify-content-between align-items-center border-top mt-2 pt-2">
-                      <div class="d-flex flex-column align-items-start">
-                        <small class="text-muted text-xs">Margin</small>
-                        <span class="fw-bold mt-1 text-xs" :class="profitPercent >= 0 ? 'text-success' : 'text-danger'">{{ profitPercent }}%</span>
-                      </div>
-                      <div class="d-flex flex-column align-items-end">
-                        <small class="text-muted text-xs">ROI</small>
-                        <span class="fw-bold mt-1 text-xs" :class="roi >= 0 ? 'text-success' : 'text-danger'">{{ roi }}%</span>
-                      </div>
+          <div class="row g-2 mb-3">
+            <div class="col-6 col-md-3">
+              <ion-card class="mobile-card m-0 h-100">
+                <ion-card-content class="py-3">
+                  <small class="text-muted d-block text-xs">Modal</small>
+                  <div class="fs-6 fw-black text-success mt-1">{{ formatCurrency((project as any).modal_total || 0) }}</div>
+                </ion-card-content>
+              </ion-card>
+            </div>
+            <div class="col-6 col-md-3">
+              <ion-card class="mobile-card m-0 h-100">
+                <ion-card-content class="py-3">
+                  <small class="text-muted d-block text-xs">Pengeluaran</small>
+                  <div class="fs-6 fw-black text-danger mt-1">{{ formatCurrency(project.total_expenses) }}</div>
+                </ion-card-content>
+              </ion-card>
+            </div>
+            <div class="col-6 col-md-3" v-if="(project as any).panen_total > 0">
+              <ion-card class="mobile-card m-0 h-100">
+                <ion-card-content class="py-3">
+                  <small class="text-muted d-block text-xs">Pendapatan</small>
+                  <div class="fs-6 fw-black text-success mt-1">{{ formatCurrency((project as any).panen_total || 0) }}</div>
+                  <div class="d-flex justify-content-between align-items-center border-top mt-2 pt-2">
+                    <div class="d-flex flex-column align-items-start">
+                      <small class="text-muted text-xs">Margin</small>
+                      <span class="fw-bold mt-1 text-xs" :class="profitPercent >= 0 ? 'text-success' : 'text-danger'">{{ profitPercent }}%</span>
                     </div>
-                  </ion-card-content>
-                </ion-card>
-              </ion-col>
-              <ion-col size="6" size-sm="6" size-md="3">
-                <ion-card class="mobile-card m-0 h-100">
-                  <ion-card-content class="py-3">
-                    <div v-if="(project as any).panen_total > 0" class="mb-2">
-                      <small class="text-muted d-block text-xs">Keuntungan</small>
-                      <div class="fs-6 fw-black mt-1" :style="{ color: getFinancialColor(netProfit) }">{{ formatCurrency(netProfit) }}</div>
-                      <div class="border-bottom my-2"></div>
+                    <div class="d-flex flex-column align-items-end">
+                      <small class="text-muted text-xs">ROI</small>
+                      <span class="fw-bold mt-1 text-xs" :class="roi >= 0 ? 'text-success' : 'text-danger'">{{ roi }}%</span>
                     </div>
-                    <small class="text-muted d-block text-xs">Sisa Saldo</small>
-                    <div class="fs-6 fw-black text-primary mt-1">{{ formatCurrency(project.balance) }}</div>
-                  </ion-card-content>
-                </ion-card>
-              </ion-col>
-              <ion-col size="6" size-sm="6" size-md="3" v-if="(project as any).panen_total <= 0">
-                <ion-card class="mobile-card m-0 h-100">
-                  <ion-card-content class="py-3">
-                    <small class="text-muted d-block text-xs">Total Transaksi</small>
-                    <div class="fs-6 fw-black text-primary mt-1">{{ (project.transactions || []).length }}</div>
-                  </ion-card-content>
-                </ion-card>
-              </ion-col>
-            </ion-row>
-          </ion-grid>
+                  </div>
+                </ion-card-content>
+              </ion-card>
+            </div>
+            <div class="col-6 col-md-3">
+              <ion-card class="mobile-card m-0 h-100">
+                <ion-card-content class="py-3">
+                  <div v-if="(project as any).panen_total > 0" class="mb-2">
+                    <small class="text-muted d-block text-xs">Keuntungan</small>
+                    <div class="fs-6 fw-black mt-1" :style="{ color: getFinancialColor(netProfit) }">{{ formatCurrency(netProfit) }}</div>
+                    <div class="border-bottom my-2"></div>
+                  </div>
+                  <small class="text-muted d-block text-xs">Sisa Saldo</small>
+                  <div class="fs-6 fw-black text-primary mt-1">{{ formatCurrency(project.balance) }}</div>
+                </ion-card-content>
+              </ion-card>
+            </div>
+            <div class="col-6 col-md-3" v-if="(project as any).panen_total <= 0">
+              <ion-card class="mobile-card m-0 h-100">
+                <ion-card-content class="py-3">
+                  <small class="text-muted d-block text-xs">Total Transaksi</small>
+                  <div class="fs-6 fw-black text-primary mt-1">{{ (project.transactions || []).length }}</div>
+                </ion-card-content>
+              </ion-card>
+            </div>
+          </div>
 
           <!-- Charts -->
-          <ion-grid class="mx-2">
-            <ion-row>
-              <ion-col size="12" size-sm="6" size-lg="6" v-if="chartBarReady">
-                <ion-card class="mobile-card m-0 h-100">
-                  <ion-card-content class="container-padded" style="min-height: 280px;">
-                    <h6 class="fw-bold text-dark mb-2">Arus Kas Bulanan</h6>
-                    <v-chart
-                      v-if="isChartMounted"
-                      :key="`bar-${chartKey}`"
-                      :option="barChartOption"
-                      autoresize
-                      style="height: 240px; width: 100%;"
-                    />
-                  </ion-card-content>
-                </ion-card>
-              </ion-col>
+          <div class="row g-2 mb-3">
+            <div class="col-12 col-sm-6" v-if="chartBarReady">
+              <ion-card class="mobile-card m-0 h-100">
+                <ion-card-content class="container-padded" style="min-height: 280px;">
+                  <h6 class="fw-bold text-dark mb-2">Arus Kas Bulanan</h6>
+                  <v-chart
+                    v-if="isChartMounted"
+                    :key="`bar-${chartKey}`"
+                    :option="barChartOption"
+                    autoresize
+                    style="height: 240px; width: 100%;"
+                  />
+                </ion-card-content>
+              </ion-card>
+            </div>
 
-              <ion-col size="12" size-sm="6" size-lg="6" v-if="chartDonutReady">
-                <ion-card class="mobile-card m-0 h-100">
-                  <ion-card-content class="container-padded" style="min-height: 280px;">
-                    <h6 class="fw-bold text-dark mb-2">Pengeluaran per Kategori</h6>
-                    <v-chart
-                      v-if="isChartMounted"
-                      :key="`donut-${chartKey}`"
-                      :option="donutChartOption"
-                      autoresize
-                      style="height: 240px; width: 100%;"
-                    />
-                  </ion-card-content>
-                </ion-card>
-              </ion-col>
-            </ion-row>
-          </ion-grid>
+            <div class="col-12 col-sm-6" v-if="chartDonutReady">
+              <ion-card class="mobile-card m-0 h-100">
+                <ion-card-content class="container-padded" style="min-height: 280px;">
+                  <h6 class="fw-bold text-dark mb-2">Pengeluaran per Kategori</h6>
+                  <v-chart
+                    v-if="isChartMounted"
+                    :key="`donut-${chartKey}`"
+                    :option="donutChartOption"
+                    autoresize
+                    style="height: 240px; width: 100%;"
+                  />
+                </ion-card-content>
+              </ion-card>
+            </div>
+          </div>
 
         </div>
 
         <!-- ==================== TAB 2: TRANSAKSI ==================== -->
-        <div v-show="activeTab === 'transaksi'" class="ion-padding px-1">
+        <div v-show="activeTab === 'transaksi'">
           
-          <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-lg-between">
+          <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-lg-between gap-2 mb-3">
             <!-- Search input -->
-            <div class="w-100 px-3 py-1 search-container">
+            <div class="w-100 search-container">
               <SearchInput 
                 v-model="txSearchQuery" 
                 placeholder="Cari transaksi..." 
@@ -1095,21 +1091,19 @@ onMounted(async () => {
             </div>
 
             <!-- Filter chips -->
-            <div class="mx-2 my-2">
-              <AppFilterChips
-                v-model="filterType"
-                no-margin
-                :options="filterOptions.map(opt => ({
-                  label: opt.label,
-                  value: opt.value,
-                  count: filterCount(opt.value)
-                }))"
-              />
-            </div>
+            <AppFilterChips
+              v-model="filterType"
+              no-margin
+              :options="filterOptions.map(opt => ({
+                label: opt.label,
+                value: opt.value,
+                count: filterCount(opt.value)
+              }))"
+            />
           </div>
 
           <!-- Transactions list -->
-          <div class="px-3 py-2">
+          <div>
             <EmptyState
               v-if="filteredTransactions.length === 0"
               :icon="listOutline"
@@ -1172,8 +1166,8 @@ onMounted(async () => {
         </div>
 
         <!-- ==================== TAB 3: TOOLS / AKSI ==================== -->
-        <div v-if="activeTab === 'tools'" class="ion-padding">
-          <div class="mobile-card p-4 text-center mb-3 mx-3">
+        <div v-if="activeTab === 'tools'">
+          <div class="mobile-card p-4 text-center mb-3">
             <h6 class="fw-bold mb-2">Import / Export Excel</h6>
             <p class="text-muted small mb-4">Unggah data transaksi menggunakan file Excel atau unduh semua riwayat transaksi buku kas ini ke file Excel.</p>
             

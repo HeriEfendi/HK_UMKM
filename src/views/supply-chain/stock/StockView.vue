@@ -4,7 +4,7 @@
       title="Manajemen Stok"
       subtitle="Pantau stok barang dan riwayat mutasi presisi."
     >
-      <div class="p-3 pt-1">
+      <div class="px-3 pb-3 pt-1">
         <ion-segment v-model="activeTab" class="custom-segment">
           <ion-segment-button value="monitoring">
             <ion-label>Monitoring</ion-label>
@@ -19,43 +19,51 @@
     <ion-content class="app-content-wrap bg-light">
 
       <!-- TAB 1: MONITORING STOK -->
-      <div v-if="activeTab === 'monitoring'" class="ion-padding">
+      <div v-if="activeTab === 'monitoring'">
         <!-- Stock Metrics Dashboard -->
-        <div class="project-actions d-grid gap-2 m-2 mb-3">
-          <MetricCard
-            title="Total Produk"
-            :value="`${products.length} Item`"
-            subtitle="Variasi produk terdaftar"
-            color="indigo"
-            card-class="clickable-card"
-          />
-          <MetricCard
-            title="Total Stok Item"
-            :value="`${totalStockCount} Unit`"
-            subtitle="Seluruh inventaris"
-            color="teal"
-            card-class="clickable-card"
-          />
-          <MetricCard
-            title="Stok Tipis"
-            :value="`${lowStockCount} Item`"
-            subtitle="Segera butuh restock"
-            color="danger"
-            card-class="clickable-card"
-          />
-          <MetricCard
-            title="Total Nilai Stok"
-            :value="formatPrice(totalStockValue)"
-            subtitle="Nilai aset total"
-            color="amber"
-            card-class="clickable-card"
-          />
+        <div class="row g-2 mb-3">
+          <div class="col-6 col-md-3">
+            <MetricCard
+              title="Total Produk"
+              :value="`${products.length} Item`"
+              subtitle="Variasi produk terdaftar"
+              color="indigo"
+              card-class="clickable-card"
+            />
+          </div>
+          <div class="col-6 col-md-3">
+            <MetricCard
+              title="Total Stok Item"
+              :value="`${totalStockCount} Unit`"
+              subtitle="Seluruh inventaris"
+              color="teal"
+              card-class="clickable-card"
+            />
+          </div>
+          <div class="col-6 col-md-3">
+            <MetricCard
+              title="Stok Tipis"
+              :value="`${lowStockCount} Item`"
+              subtitle="Segera butuh restock"
+              color="danger"
+              card-class="clickable-card"
+            />
+          </div>
+          <div class="col-6 col-md-3">
+            <MetricCard
+              title="Total Nilai Stok"
+              :value="formatPrice(totalStockValue)"
+              subtitle="Nilai aset total"
+              color="amber"
+              card-class="clickable-card"
+            />
+          </div>
         </div>
 
         <!-- Filters & Search -->
-        <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-lg-between mb-3">
+        <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-lg-between gap-2 mb-3">
           <!-- Search input -->
-          <div class="w-100 px-3 py-1 search-container">
+          <div class="w-100 search-container">
             <SearchInput 
               v-model="searchQuery" 
               placeholder="Cari produk..." 
@@ -64,17 +72,15 @@
           </div>
 
           <!-- Filter chips -->
-          <div class="mx-2 my-2">
-            <AppFilterChips
-              v-model="statusFilter"
-              no-margin
-              :options="[
-                { label: 'Semua', value: 'all', count: products.length },
-                { label: 'Stok Tipis', value: 'low', count: lowStockCount, variant: 'warning' },
-                { label: 'Habis', value: 'out', count: outOfStockCount, variant: 'danger' }
-              ]"
-            />
-          </div>
+          <AppFilterChips
+            v-model="statusFilter"
+            no-margin
+            :options="[
+              { label: 'Semua', value: 'all', count: products.length },
+              { label: 'Stok Tipis', value: 'low', count: lowStockCount, variant: 'warning' },
+              { label: 'Habis', value: 'out', count: outOfStockCount, variant: 'danger' }
+            ]"
+          />
         </div>
 
         <!-- Products List for stock adjustment -->
@@ -85,14 +91,14 @@
           message="Tidak ada produk yang sesuai dengan filter atau kata kunci."
         />
 
-        <div v-else class="row mx-2">
+        <div v-else class="row g-2">
           <div 
             v-for="prod in displayedProducts" 
             :key="prod.id" 
-            class="col-12 col-md-6 g-2"
+            class="col-12 col-md-6"
           >
             <div 
-              class="mobile-card-sm p-2 mb-2 cursor-pointer clickable-card h-100"
+              class="mobile-card-sm p-2 cursor-pointer clickable-card h-100"
               @click="openAdjustment(prod)"
             >
               <div class="d-flex align-items-center justify-content-between h-100">
@@ -129,9 +135,9 @@
       </div>
 
       <!-- TAB 2: RIWAYAT MUTASI -->
-      <div v-if="activeTab === 'mutasi'" class="ion-padding">
+      <div v-if="activeTab === 'mutasi'">
         <!-- Actions & Export -->
-        <div class="d-flex justify-content-between align-items-center mx-3 mb-3">
+        <div class="d-flex justify-content-between align-items-center mb-3">
           <div></div>
           <AppButton variant="success" size="sm" :icon="downloadOutline" @click="exportExcel">
             Export Excel
@@ -141,7 +147,7 @@
         <!-- Filters & Search -->
         <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-lg-between mb-3">
           <!-- Search input -->
-          <div class="w-100 px-3 py-1 search-container">
+          <div class="w-100 search-container">
             <SearchInput 
               v-model="historySearchQuery" 
               placeholder="Filter nama produk..." 

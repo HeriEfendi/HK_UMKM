@@ -11,7 +11,7 @@
       </template>
 
       <!-- Main Tab Segment -->
-      <div class="px-3 pt-2">
+      <div class="px-3 pt-1 pb-3">
         <ion-segment v-model="activeTab" class="custom-segment">
           <ion-segment-button value="dashboard">
             <ion-label>Dashboard</ion-label>
@@ -27,63 +27,59 @@
       <!-- DASHBOARD TAB CONTENT -->
       <div v-show="activeTab === 'dashboard'">
         <!-- Metrics Grid -->
-        <ion-grid class="mx-2 mb-4 mt-2">
-          <ion-row class="g-2">
-            <ion-col size="6" size-sm="4" size-md="3">
-              <MetricCard title="Total Task" :value="metrics.total" subtitle="Semua tugas pribadi" color="indigo" />
-            </ion-col>
-            <ion-col size="6" size-sm="4" size-md="3">
-              <MetricCard title="Sedang Berjalan" :value="metrics.inProgress" subtitle="Tugas aktif" color="warning" />
-            </ion-col>
-            <ion-col size="6" size-sm="4" size-md="3">
-              <MetricCard title="Selesai" :value="metrics.done" subtitle="Tugas selesai" color="success" />
-            </ion-col>
-            <ion-col size="6" size-sm="4" size-md="3">
-              <MetricCard title="Due Hari Ini" :value="metrics.dueToday" subtitle="Tugas mendesak" color="danger" />
-            </ion-col>
-          </ion-row>
-        </ion-grid>
+        <div class="row g-2 mb-3">
+          <div class="col-6 col-md-3">
+            <MetricCard title="Total Task" :value="metrics.total" subtitle="Semua tugas pribadi" color="indigo" />
+          </div>
+          <div class="col-6 col-md-3">
+            <MetricCard title="Sedang Berjalan" :value="metrics.inProgress" subtitle="Tugas aktif" color="warning" />
+          </div>
+          <div class="col-6 col-md-3">
+            <MetricCard title="Selesai" :value="metrics.done" subtitle="Tugas selesai" color="success" />
+          </div>
+          <div class="col-6 col-md-3">
+            <MetricCard title="Due Hari Ini" :value="metrics.dueToday" subtitle="Tugas mendesak" color="danger" />
+          </div>
+        </div>
 
         <!-- Charts Grid -->
-        <ion-grid class="mx-2 mb-4">
-          <ion-row>
-            <ion-col size="12" size-lg="6">
-              <ion-card class="mobile-card m-0 h-100">
-                <ion-card-content class="container-padded">
-                  <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h6 class="fw-bold text-dark mb-0">Pembagian Status</h6>
-                  </div>
-                  <div v-if="hasStatusData">
-                    <v-chart :option="statusDonutOption" autoresize style="height: 240px; width: 100%;" />
-                  </div>
-                  <div v-else class="text-center py-4 text-muted">Belum ada data task.</div>
-                </ion-card-content>
-              </ion-card>
-            </ion-col>
+        <div class="row g-2 mb-3">
+          <div class="col-12 col-lg-6">
+            <ion-card class="mobile-card m-0 h-100">
+              <ion-card-content class="container-padded">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                  <h6 class="fw-bold text-dark mb-0">Pembagian Status</h6>
+                </div>
+                <div v-if="hasStatusData">
+                  <v-chart :option="statusDonutOption" autoresize style="height: 240px; width: 100%;" />
+                </div>
+                <div v-else class="text-center py-4 text-muted">Belum ada data task.</div>
+              </ion-card-content>
+            </ion-card>
+          </div>
 
-            <ion-col size="12" size-lg="6">
-              <ion-card class="mobile-card m-0 h-100">
-                <ion-card-content class="container-padded">
-                  <div class="d-flex justify-content-between align-items-center mb-2">
-                    <h6 class="fw-bold text-dark mb-0">Prioritas Task</h6>
-                  </div>
-                  <div v-if="hasPriorityData">
-                    <v-chart :option="priorityChartOption" autoresize style="height: 240px; width: 100%;" />
-                  </div>
-                  <div v-else class="text-center py-4 text-muted">Belum ada data prioritas.</div>
-                </ion-card-content>
-              </ion-card>
-            </ion-col>
-          </ion-row>
-        </ion-grid>
+          <div class="col-12 col-lg-6">
+            <ion-card class="mobile-card m-0 h-100">
+              <ion-card-content class="container-padded">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <h6 class="fw-bold text-dark mb-0">Prioritas Task</h6>
+                </div>
+                <div v-if="hasPriorityData">
+                  <v-chart :option="priorityChartOption" autoresize style="height: 240px; width: 100%;" />
+                </div>
+                <div v-else class="text-center py-4 text-muted">Belum ada data prioritas.</div>
+              </ion-card-content>
+            </ion-card>
+          </div>
+        </div>
       </div>
 
       <!-- TASKS LIST TAB CONTENT -->
       <div v-show="activeTab === 'tasks'">
         <!-- Search & Filter Bar -->
-        <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-lg-between mt-2">
+        <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-lg-between gap-2 mb-3">
           <!-- Search input -->
-          <div class="w-100 px-3 py-1 search-container">
+          <div class="w-100 search-container">
             <SearchInput 
               v-model="searchQuery" 
               placeholder="Cari task, target, atau status..." 
@@ -92,22 +88,20 @@
           </div>
 
           <!-- Filter chips -->
-          <div class="mx-2 my-2">
-            <AppFilterChips
-              v-model="filterStatus"
-              no-margin
-              :options="statusFilterOptions.map(opt => ({
-                label: opt.label,
-                value: opt.value,
-                count: filterCount(opt.value)
-              }))"
-            >
-              <template #append>
-                <AppButton variant="outline" size="sm" pill @click="refreshTasks">Refresh</AppButton>
-                <AppButton variant="success" size="sm" pill @click="exportExcel">Export</AppButton>
-              </template>
-            </AppFilterChips>
-          </div>
+          <AppFilterChips
+            v-model="filterStatus"
+            no-margin
+            :options="statusFilterOptions.map(opt => ({
+              label: opt.label,
+              value: opt.value,
+              count: filterCount(opt.value)
+            }))"
+          >
+            <template #append>
+              <AppButton variant="outline" size="sm" pill @click="refreshTasks">Refresh</AppButton>
+              <AppButton variant="success" size="sm" pill @click="exportExcel">Export</AppButton>
+            </template>
+          </AppFilterChips>
         </div>
         <!-- Empty State -->
         <EmptyState
@@ -121,10 +115,10 @@
         />
 
         <!-- Task Grid (Matching Buku Kas Index.vue Equal Height) -->
-        <ion-grid v-else class="mx-2">
-          <ion-row>
-            <ion-col v-for="task in displayedTasks" :key="task.id" size="12" size-sm="6" size-lg="4">
-              <ion-card class="mobile-card m-0 mb-3 h-100 d-flex flex-column">
+        <div v-else>
+          <div class="row g-2">
+            <div v-for="task in displayedTasks" :key="task.id" class="col-12 col-sm-6 col-lg-4">
+              <ion-card class="mobile-card m-0 h-100 d-flex flex-column">
                 <ion-card-header class="mobile-card-header">
                   <div class="mobile-card-top">
                     <div class="d-flex align-items-center gap-2">
@@ -163,8 +157,8 @@
                   </div>
                 </ion-card-content>
               </ion-card>
-            </ion-col>
-          </ion-row>
+            </div>
+          </div>
 
           <LoadMoreFooter
             v-if="activeTab === 'tasks'"
@@ -174,7 +168,7 @@
             item-name="tugas"
             @load-more="loadMoreTasks"
           />
-        </ion-grid>
+        </div>
       </div>
     </ion-content>
 
@@ -182,7 +176,7 @@
     <ion-modal :is-open="dialogVisible" @didDismiss="closeDialog">
       <AppModalHeader :title="editMode ? 'Edit Todo Pribadi' : 'Tambah Todo Pribadi'" @close="closeDialog" />
       <ion-content class="ion-padding modal-content">
-        <div class="form-container px-1 mb-4">
+        <div class="form-container mb-4">
           <AppInput
             v-model="newTask.title"
             label="Judul Task"

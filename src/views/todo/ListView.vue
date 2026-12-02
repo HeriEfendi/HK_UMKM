@@ -11,7 +11,7 @@
       </template>
 
       <!-- Main Tab Segment -->
-      <div class="px-3 pt-2">
+      <div class="px-3 pt-1 pb-3">
         <ion-segment v-model="activeTab" class="custom-segment">
           <ion-segment-button value="dashboard">
             <ion-label>Dashboard</ion-label>
@@ -27,7 +27,7 @@
       <!-- DASHBOARD TAB CONTENT -->
       <div v-show="activeTab === 'dashboard'">
         <!-- Metrics Grid -->
-        <div class="mx-3 mb-4 mt-3">
+        <div class="mb-3">
           <div class="row row-cols-2 row-cols-sm-3 row-cols-md-5 g-2">
             <div class="col">
               <MetricCard title="Total Task" :value="metrics.total" subtitle="Jumlah semua task" color="indigo" />
@@ -48,47 +48,45 @@
         </div>
 
         <!-- Charts Grid -->
-        <ion-grid class="mx-2 mb-4">
-          <ion-row>
-            <ion-col size="12" size-lg="6">
-              <ion-card class="mobile-card m-0 h-100">
-                <ion-card-content class="container-padded">
-                  <div class="d-flex justify-content-between align-items-center mb-3">
-                    <h6 class="fw-bold text-dark mb-0">Distribusi Status</h6>
-                    <span class="badge bg-light text-muted border small">Task</span>
-                  </div>
-                  <div v-if="hasStatusData">
-                    <v-chart :option="statusDonutOption" autoresize style="height: 250px; width: 100%;" />
-                  </div>
-                  <div v-else class="text-center py-4 text-muted">Tidak ada data task.</div>
-                </ion-card-content>
-              </ion-card>
-            </ion-col>
+        <div class="row g-2 mb-3">
+          <div class="col-12 col-lg-6">
+            <ion-card class="mobile-card m-0 h-100">
+              <ion-card-content class="container-padded">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                  <h6 class="fw-bold text-dark mb-0">Distribusi Status</h6>
+                  <span class="badge bg-light text-muted border small">Task</span>
+                </div>
+                <div v-if="hasStatusData">
+                  <v-chart :option="statusDonutOption" autoresize style="height: 250px; width: 100%;" />
+                </div>
+                <div v-else class="text-center py-4 text-muted">Tidak ada data task.</div>
+              </ion-card-content>
+            </ion-card>
+          </div>
 
-            <ion-col size="12" size-lg="6">
-              <ion-card class="mobile-card m-0 h-100">
-                <ion-card-content class="container-padded">
-                  <div class="d-flex justify-content-between align-items-center mb-2">
-                    <h6 class="fw-bold text-dark mb-0">Prioritas Task</h6>
-                    <span class="badge bg-light text-muted border small">Count</span>
-                  </div>
-                  <div v-if="hasPriorityData">
-                    <v-chart :option="priorityChartOption" autoresize style="height: 250px; width: 100%;" />
-                  </div>
-                  <div v-else class="text-center py-4 text-muted">Tidak ada data prioritas.</div>
-                </ion-card-content>
-              </ion-card>
-            </ion-col>
-          </ion-row>
-        </ion-grid>
+          <div class="col-12 col-lg-6">
+            <ion-card class="mobile-card m-0 h-100">
+              <ion-card-content class="container-padded">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <h6 class="fw-bold text-dark mb-0">Prioritas Task</h6>
+                  <span class="badge bg-light text-muted border small">Count</span>
+                </div>
+                <div v-if="hasPriorityData">
+                  <v-chart :option="priorityChartOption" autoresize style="height: 250px; width: 100%;" />
+                </div>
+                <div v-else class="text-center py-4 text-muted">Tidak ada data prioritas.</div>
+              </ion-card-content>
+            </ion-card>
+          </div>
+        </div>
       </div>
 
       <!-- TASKS LIST TAB CONTENT -->
       <div v-show="activeTab === 'tasks'">
         <!-- Search & Filter Bar -->
-        <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-lg-between mt-2">
+        <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-lg-between gap-2 mb-3">
           <!-- Search input -->
-          <div class="w-100 px-3 py-1 search-container">
+          <div class="w-100 search-container">
             <SearchInput 
               v-model="searchQuery" 
               placeholder="Cari task, assignee, label..." 
@@ -97,22 +95,20 @@
           </div>
 
           <!-- Filter chips -->
-          <div class="mx-2 my-2">
-            <AppFilterChips
-              v-model="activeFilter"
-              no-margin
-              :options="statusFilterOptions.map(opt => ({
-                label: opt.label,
-                value: opt.value,
-                count: filterCount(opt.value)
-              }))"
-            >
-              <template #append>
-                <AppButton variant="outline" size="sm" pill @click="refreshTasks">Refresh</AppButton>
-                <AppButton variant="success" size="sm" pill @click="exportExcel">Export</AppButton>
-              </template>
-            </AppFilterChips>
-          </div>
+          <AppFilterChips
+            v-model="activeFilter"
+            no-margin
+            :options="statusFilterOptions.map(opt => ({
+              label: opt.label,
+              value: opt.value,
+              count: filterCount(opt.value)
+            }))"
+          >
+            <template #append>
+              <AppButton variant="outline" size="sm" pill @click="refreshTasks">Refresh</AppButton>
+              <AppButton variant="success" size="sm" pill @click="exportExcel">Export</AppButton>
+            </template>
+          </AppFilterChips>
         </div>
         <div v-if="loading" class="loading-state">
           <ion-spinner />
@@ -130,10 +126,10 @@
         />
 
         <!-- Task Grid (Matching Buku Kas Index.vue Equal Height) -->
-        <ion-grid v-else class="mx-2">
-          <ion-row>
-            <ion-col v-for="task in displayedTasks" :key="task.id" size="12" size-sm="6" size-lg="4">
-              <ion-card class="mobile-card m-0 mb-3 h-100 d-flex flex-column">
+        <div v-else>
+          <div class="row g-2">
+            <div v-for="task in displayedTasks" :key="task.id" class="col-12 col-sm-6 col-lg-4">
+              <ion-card class="mobile-card m-0 h-100 d-flex flex-column">
                 <ion-card-header class="mobile-card-header">
                   <div class="mobile-card-top">
                     <div class="d-flex align-items-center gap-2">
@@ -182,8 +178,8 @@
                   </div>
                 </ion-card-content>
               </ion-card>
-            </ion-col>
-          </ion-row>
+            </div>
+          </div>
 
           <LoadMoreFooter
             v-if="activeTab === 'tasks'"
@@ -193,7 +189,7 @@
             item-name="tugas"
             @load-more="loadMoreTasks"
           />
-        </ion-grid>
+        </div>
       </div>
     </ion-content>
 

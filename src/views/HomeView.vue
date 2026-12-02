@@ -82,10 +82,10 @@
     <ion-modal :is-open="settingsOpen" @didDismiss="settingsOpen = false" class="settings-modal">
       <AppModalHeader title="Atur Tampilan Menu" @close="settingsOpen = false" />
 
-      <ion-content class="">
-        <p class="settings-hint ms-4">Aktifkan/nonaktifkan menu dan seret untuk mengatur urutan.</p>
+      <ion-content class="ion-padding">
+        <p class="settings-hint">Aktifkan/nonaktifkan menu dan seret untuk mengatur urutan.</p>
 
-        <div class="menu-settings-list mx-2">
+        <div class="menu-settings-list">
           <div
             v-for="(item, index) in settingsItems"
             :key="item.path"

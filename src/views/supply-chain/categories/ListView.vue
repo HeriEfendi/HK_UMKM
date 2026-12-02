@@ -13,7 +13,7 @@
 
     <ion-content class="app-content-wrap bg-light">
       <!-- Summary Cards -->
-      <div class="row g-2 m-2">
+      <div class="row g-2 mb-3">
         <div class="col-6">
           <MetricCard 
             title="Total Kategori" 
@@ -32,7 +32,7 @@
         </div>
       </div>
 
-      <div class="px-2 pt-1">
+      <div>
         <EmptyState
           v-if="categories.length === 0"
           :icon="listOutline"

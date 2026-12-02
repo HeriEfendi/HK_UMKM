@@ -11,7 +11,7 @@
       </template>
     </AppPageHeader>
 
-    <ion-content class="app-content-wrap bg-light ion-padding">
+    <ion-content class="app-content-wrap bg-light">
       <!-- Identitas Toko -->
       <div class="mobile-card p-4 mb-3">
         <div class="d-flex align-items-center gap-3 mb-3">

@@ -27,58 +27,54 @@
 
     <ion-content class="app-content-wrap">
       <!-- DASHBOARD TAB -->
-      <div v-show="activeTab === 'dashboard'" class="ion-padding">
-        <ion-grid class="mx-2">
-          <ion-row class="g-2">
-            <ion-col size="6" size-md="6" size-lg="3">
-              <MetricCard title="Hari Ini" :value="formatPrice(summary.daily)" color="teal" />
-            </ion-col>
-            <ion-col size="6" size-md="6" size-lg="3">
-              <MetricCard title="Minggu Ini" :value="formatPrice(summary.weekly)" color="indigo" />
-            </ion-col>
-            <ion-col size="12" size-md="6" size-lg="3">
-              <MetricCard title="Bulan Ini" :value="formatPrice(summary.monthly)" color="success" />
-            </ion-col>
-          </ion-row>
-        </ion-grid>
+      <div v-show="activeTab === 'dashboard'">
+        <div class="row g-2 mb-3">
+          <div class="col-6 col-md-4">
+            <MetricCard title="Hari Ini" :value="formatPrice(summary.daily)" color="teal" />
+          </div>
+          <div class="col-6 col-md-4">
+            <MetricCard title="Minggu Ini" :value="formatPrice(summary.weekly)" color="indigo" />
+          </div>
+          <div class="col-12 col-md-4">
+            <MetricCard title="Bulan Ini" :value="formatPrice(summary.monthly)" color="success" />
+          </div>
+        </div>
 
-        <ion-grid class="mx-2">
-          <ion-row>
-            <ion-col size="12" size-sm="6" size-lg="4">
-              <ion-card class="mobile-card m-0 h-100">
-                <ion-card-content class="container-padded">
-                  <h6 class="fw-bold text-dark mb-2">Grafik Mingguan</h6>
-                  <v-chart v-if="hasWeeklyData" :option="weeklyChartOption" autoresize style="height: 240px; width: 100%;" />
-                  <div v-else class="text-center py-4 text-muted">Belum ada data mingguan.</div>
-                </ion-card-content>
-              </ion-card>
-            </ion-col>
-            <ion-col size="12" size-sm="6" size-lg="4">
-              <ion-card class="mobile-card m-0 h-100">
-                <ion-card-content class="container-padded">
-                  <h6 class="fw-bold text-dark mb-2">Grafik Bulanan</h6>
-                  <v-chart v-if="hasMonthlyData" :option="monthlyChartOption" autoresize style="height: 240px; width: 100%;" />
-                  <div v-else class="text-center py-4 text-muted">Belum ada data bulanan.</div>
-                </ion-card-content>
-              </ion-card>
-            </ion-col>
-            <ion-col size="12" size-sm="6" size-lg="4">
-              <ion-card class="mobile-card m-0 h-100">
-                <ion-card-content class="container-padded">
-                  <h6 class="fw-bold text-dark mb-2">Porsi Pendapatan per Kategori</h6>
-                  <v-chart v-if="hasDonutData" :option="donutChartOption" autoresize style="height: 240px; width: 100%;" />
-                  <div v-else class="text-center py-5 text-muted">Belum ada pendapatan di bulan ini.</div>
-                </ion-card-content>
-              </ion-card>
-            </ion-col>
-          </ion-row>
-        </ion-grid>
+        <div class="row g-2 mb-3">
+          <div class="col-12 col-sm-6 col-lg-4">
+            <ion-card class="mobile-card m-0 h-100">
+              <ion-card-content class="container-padded">
+                <h6 class="fw-bold text-dark mb-2">Grafik Mingguan</h6>
+                <v-chart v-if="hasWeeklyData" :option="weeklyChartOption" autoresize style="height: 240px; width: 100%;" />
+                <div v-else class="text-center py-4 text-muted">Belum ada data mingguan.</div>
+              </ion-card-content>
+            </ion-card>
+          </div>
+          <div class="col-12 col-sm-6 col-lg-4">
+            <ion-card class="mobile-card m-0 h-100">
+              <ion-card-content class="container-padded">
+                <h6 class="fw-bold text-dark mb-2">Grafik Bulanan</h6>
+                <v-chart v-if="hasMonthlyData" :option="monthlyChartOption" autoresize style="height: 240px; width: 100%;" />
+                <div v-else class="text-center py-4 text-muted">Belum ada data bulanan.</div>
+              </ion-card-content>
+            </ion-card>
+          </div>
+          <div class="col-12 col-sm-6 col-lg-4">
+            <ion-card class="mobile-card m-0 h-100">
+              <ion-card-content class="container-padded">
+                <h6 class="fw-bold text-dark mb-2">Porsi Pendapatan per Kategori</h6>
+                <v-chart v-if="hasDonutData" :option="donutChartOption" autoresize style="height: 240px; width: 100%;" />
+                <div v-else class="text-center py-5 text-muted">Belum ada pendapatan di bulan ini.</div>
+              </ion-card-content>
+            </ion-card>
+          </div>
+        </div>
       </div>
 
       <!-- RIWAYAT & DETAIL TAB -->
-      <div v-show="activeTab === 'riwayat'" class="ion-padding">
+      <div v-show="activeTab === 'riwayat'">
         <!-- Search & Filter Controls -->
-        <div class="mobile-card p-3 mb-3 mx-3">
+        <div class="mobile-card p-3 mb-3">
           <div class="row g-2">
             <div class="col-12 col-md-6">
               <SearchInput 
@@ -96,8 +92,8 @@
           </div>
         </div>
 
-        <div v-if="filteredIncomes.length" class="row mx-2 mb-2">
-          <div v-for="income in displayedIncomes" :key="income.id" class="col-12 col-sm-6 col-lg-4 g-2 m-0 mb-1 px-2">
+        <div v-if="filteredIncomes.length" class="row g-2 mb-2">
+          <div v-for="income in displayedIncomes" :key="income.id" class="col-12 col-sm-6 col-lg-4">
             <div class="mobile-card-sm h-100 d-flex align-items-center justify-content-between p-2">
               <div class="d-flex flex-column" style="flex: 1; min-width: 0;">
                 <h6 class="fw-bold text-dark mb-0 text-truncate medium w-100">{{ income.description || income.name || '-' }}</h6>
@@ -133,9 +129,9 @@
       </div>
 
       <!-- LABA RUGI TAB -->
-      <div v-show="activeTab === 'labarugi'" class="ion-padding">
+      <div v-show="activeTab === 'labarugi'">
         <!-- Periode selector -->
-        <div class="mx-2 mb-3">
+        <div class="mb-3">
           <AppFilterChips
             v-model="plPeriod"
             size="sm"
@@ -150,7 +146,7 @@
         </div>
 
         <!-- Net Profit Hero Card -->
-        <div class="mobile-card p-4 mx-2 mb-4 border-0 shadow-lg text-white position-relative overflow-hidden" :style="{ background: plData.netProfit >= 0 ? 'linear-gradient(135deg, #059669 0%, #10b981 100%)' : 'linear-gradient(135deg, #dc2626 0%, #ef4444 100%)' }">
+        <div class="mobile-card p-4 mb-3 border-0 shadow-lg text-white position-relative overflow-hidden" :style="{ background: plData.netProfit >= 0 ? 'linear-gradient(135deg, #059669 0%, #10b981 100%)' : 'linear-gradient(135deg, #dc2626 0%, #ef4444 100%)' }">
           <small class="text-white-50 d-block text-uppercase fw-bold">LABA / RUGI BERSIH (NET PROFIT)</small>
           <div class="fs-2 fw-black mt-1">{{ formatPrice(plData.netProfit) }}</div>
           <div class="d-flex justify-content-between align-items-center mt-3 pt-2 border-top border-white border-opacity-25 text-xs text-white-50">
@@ -160,7 +156,7 @@
         </div>
 
         <!-- Profit & Loss Statement Table -->
-        <div class="mobile-card p-3 mx-2 mb-4">
+        <div class="mobile-card p-3 mb-4">
           <h6 class="fw-bold text-dark mb-3">Laporan Laba Rugi Terpadu</h6>
 
           <div class="table-responsive">

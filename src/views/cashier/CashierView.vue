@@ -3,11 +3,8 @@
     <AppPageHeader
       title="Kasir (POS)"
       subtitle="Lakukan transaksi penjualan cepat dan pantau arus kas secara real-time."
-    />
-
-    <ion-content class="app-content-wrap bg-light">
-      <!-- Tabs Segment -->
-      <div class="px-3 pt-3 mb-3">
+    >
+      <div class="px-3 pb-3 pt-1">
         <ion-segment v-model="activeTab" class="custom-segment">
           <ion-segment-button value="pos">
             <ion-label>POS / Kasir</ion-label>
@@ -20,14 +17,16 @@
           </ion-segment-button>
         </ion-segment>
       </div>
+    </AppPageHeader>
 
+    <ion-content class="app-content-wrap bg-light">
       <!-- TAB 1: POS / KASIR -->
-      <div v-show="activeTab === 'pos'" class="ion-padding">
+      <div v-show="activeTab === 'pos'">
 
-        <div class="row g-1">
+        <div class="row g-3">
           <!-- Right side: Shopping Cart -->
-          <ion-col size="12" size-lg="4" class="mt-3">
-            <div class="mobile-card container-padded">
+          <div class="col-12 col-lg-4">
+            <div class="mobile-card container-padded m-0">
               <div class="d-flex justify-content-between align-items-center mb-3">
                 <h5 class="fw-bold text-dark mb-0">Keranjang Belanja</h5>
                 <AppButton v-if="cart.length > 0" variant="ghost-danger" size="sm" @click="clearCart">
@@ -163,15 +162,15 @@
               </div>
 
             </div>
-          </ion-col>
+          </div>
 
           <!-- Left side: Products catalog -->
-          <ion-col size="12" size-lg="8">
+          <div class="col-12 col-lg-8">
             
         <!-- Filters & Search -->
-        <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-lg-between mb-3">
+        <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-lg-between gap-2 mb-3">
           <!-- Search input -->
-          <div class="w-100 px-3 py-1 search-container">
+          <div class="w-100 search-container">
             <SearchInput 
               v-model="searchQuery" 
               placeholder="Cari produk..." 
@@ -180,17 +179,15 @@
           </div>
 
           <!-- Category filter chips -->
-          <div class="mx-2 my-2">
-            <AppFilterChips
-              v-model="selectedCategory"
-              size="sm"
-              no-margin
-              :options="[
-                { label: 'Semua', value: 'all' },
-                ...categories.map(cat => ({ label: cat.name, value: cat.id }))
-              ]"
-            />
-          </div>
+          <AppFilterChips
+            v-model="selectedCategory"
+            size="sm"
+            no-margin
+            :options="[
+              { label: 'Semua', value: 'all' },
+              ...categories.map(cat => ({ label: cat.name, value: cat.id }))
+            ]"
+          />
         </div>
 
             <!-- Products Grid -->
@@ -202,14 +199,14 @@
               class="mobile-card container-padded"
             />
 
-            <div v-else class="row mx-1">
+            <div v-else class="row g-2">
               <div 
                 v-for="product in displayedProducts" 
                 :key="product.id" 
-                class="col-12 col-md-6 mb-2 px-1"
+                class="col-12 col-md-6"
               >
                 <div 
-                  class="mobile-card p-2 h-100 cursor-pointer clickable-card"
+                  class="mobile-card m-0 p-2 h-100 cursor-pointer clickable-card"
                   :class="{ 'opacity-50': product.stock === 0 }"
                   @click="product.stock > 0 && addToCart(product)"
                 >
@@ -244,98 +241,94 @@
                 @load-more="loadMoreProducts"
               />
             </div>
-          </ion-col>
+          </div>
         </div>
       </div>
 
       <!-- TAB 2: MONITORING / DASHBOARD -->
-      <div v-show="activeTab === 'dashboard'" class="ion-padding">
+      <div v-show="activeTab === 'dashboard'">
         <!-- Dashboard Metrics KPI Card -->
-        <ion-grid class="mx-2">
-          <ion-row class="g-2">
-            <ion-col size="6" size-sm="6" size-md="3">
-              <MetricCard
-                title="Penjualan Hari Ini"
-                :value="formatPrice(kpiMetrics.salesToday)"
-                :subtitle="`${kpiMetrics.countToday} Transaksi`"
-                color="indigo"
-              />
-            </ion-col>
-            <ion-col size="6" size-sm="6" size-md="3">
-              <MetricCard
-                title="Pendapatan Bulan Ini"
-                :value="formatPrice(kpiMetrics.salesMonth)"
-                :subtitle="`${kpiMetrics.countMonth} Transaksi`"
-                color="teal"
-              />
-            </ion-col>
-            <ion-col size="6" size-sm="6" size-md="3">
-              <MetricCard
-                title="Transaksi Total"
-                :value="salesHistory.length"
-                subtitle="Seluruh transaksi"
-                color="amber"
-              />
-            </ion-col>
-            <ion-col size="6" size-sm="6" size-md="3">
-              <MetricCard
-                title="Rata-rata Keranjang"
-                :value="formatPrice(kpiMetrics.avgBasket)"
-                subtitle="Per transaksi"
-                color="primary"
-              />
-            </ion-col>
-          </ion-row>
-        </ion-grid>
+        <div class="row g-2 mb-3">
+          <div class="col-6 col-md-3">
+            <MetricCard
+              title="Penjualan Hari Ini"
+              :value="formatPrice(kpiMetrics.salesToday)"
+              :subtitle="`${kpiMetrics.countToday} Transaksi`"
+              color="indigo"
+            />
+          </div>
+          <div class="col-6 col-md-3">
+            <MetricCard
+              title="Pendapatan Bulan Ini"
+              :value="formatPrice(kpiMetrics.salesMonth)"
+              :subtitle="`${kpiMetrics.countMonth} Transaksi`"
+              color="teal"
+            />
+          </div>
+          <div class="col-6 col-md-3">
+            <MetricCard
+              title="Transaksi Total"
+              :value="salesHistory.length"
+              subtitle="Seluruh transaksi"
+              color="amber"
+            />
+          </div>
+          <div class="col-6 col-md-3">
+            <MetricCard
+              title="Rata-rata Keranjang"
+              :value="formatPrice(kpiMetrics.avgBasket)"
+              subtitle="Per transaksi"
+              color="primary"
+            />
+          </div>
+        </div>
 
-        <ion-grid class="mx-2">
-          <ion-row>
-            <!-- Sales Trend Chart -->
-            <ion-col size="12" size-lg="6">
-              <ion-card class="mobile-card m-0 h-100">
-                <ion-card-content class="container-padded">
-                  <h6 class="fw-bold text-dark mb-2">Grafik Penjualan 7 Hari Terakhir</h6>
-                  <div v-if="activeTab === 'dashboard' && hasSalesData">
-                    <v-chart :option="salesChartOption" autoresize style="height: 250px; width: 100%;" />
-                  </div>
-                  <div v-else class="text-center py-4 text-muted">
-                    Belum ada data penjualan 7 hari terakhir.
-                  </div>
-                </ion-card-content>
-              </ion-card>
-            </ion-col>
+        <div class="row g-2 mb-3">
+          <!-- Sales Trend Chart -->
+          <div class="col-12 col-lg-6">
+            <ion-card class="mobile-card m-0 h-100">
+              <ion-card-content class="container-padded">
+                <h6 class="fw-bold text-dark mb-2">Grafik Penjualan 7 Hari Terakhir</h6>
+                <div v-if="activeTab === 'dashboard' && hasSalesData">
+                  <v-chart :option="salesChartOption" autoresize style="height: 250px; width: 100%;" />
+                </div>
+                <div v-else class="text-center py-4 text-muted">
+                  Belum ada data penjualan 7 hari terakhir.
+                </div>
+              </ion-card-content>
+            </ion-card>
+          </div>
 
-            <!-- Top Selling Products -->
-            <ion-col size="12" size-lg="6">
-              <ion-card class="mobile-card m-0 h-100">
-                <ion-card-content class="container-padded">
-                  <h6 class="fw-bold text-dark mb-3">Produk Terlaris</h6>
-                  <div v-if="topProducts.length === 0" class="text-center py-3 text-muted">
-                    Belum ada data produk terjual.
-                  </div>
-                  <div v-else class="list-group list-group-flush">
-                    <div v-for="(p, index) in topProducts" :key="index" class="list-group-item d-flex justify-content-between align-items-center py-2 px-1">
-                      <div>
-                        <span class="fw-black text-indigo me-2 medium">#{{ index + 1 }}</span>
-                        <span class="text-dark fw-bold medium">{{ p.name }}</span>
-                      </div>
-                      <div class="text-end">
-                        <span class="pill-badge done small border me-2">{{ p.qtySold }} terjual</span>
-                        <span class="fw-semibold text-muted medium">{{ formatPrice(p.revenue) }}</span>
-                      </div>
+          <!-- Top Selling Products -->
+          <div class="col-12 col-lg-6">
+            <ion-card class="mobile-card m-0 h-100">
+              <ion-card-content class="container-padded">
+                <h6 class="fw-bold text-dark mb-3">Produk Terlaris</h6>
+                <div v-if="topProducts.length === 0" class="text-center py-3 text-muted">
+                  Belum ada data produk terjual.
+                </div>
+                <div v-else class="list-group list-group-flush">
+                  <div v-for="(p, index) in topProducts" :key="index" class="list-group-item d-flex justify-content-between align-items-center py-2 px-1">
+                    <div>
+                      <span class="fw-black text-indigo me-2 medium">#{{ index + 1 }}</span>
+                      <span class="text-dark fw-bold medium">{{ p.name }}</span>
+                    </div>
+                    <div class="text-end">
+                      <span class="pill-badge done small border me-2">{{ p.qtySold }} terjual</span>
+                      <span class="fw-semibold text-muted medium">{{ formatPrice(p.revenue) }}</span>
                     </div>
                   </div>
-                </ion-card-content>
-              </ion-card>
-            </ion-col>
-          </ion-row>
-        </ion-grid>
+                </div>
+              </ion-card-content>
+            </ion-card>
+          </div>
+        </div>
       </div>
 
       <!-- TAB 3: RIWAYAT TRANSAKSI -->
-      <div v-if="activeTab === 'riwayat'" class="ion-padding">
+      <div v-if="activeTab === 'riwayat'">
         <!-- Actions & Export -->
-        <div class="d-flex justify-content-between align-items-center mx-4 mb-3">
+        <div class="d-flex justify-content-between align-items-center mb-3">
           <h6 class="fw-bold text-dark mb-0">Daftar Transaksi</h6>
           <AppButton variant="success" size="sm" :icon="downloadOutline" @click="exportExcel">
             Export Excel
@@ -350,13 +343,13 @@
         />
 
         <!-- Transaction Cards -->
-        <div v-else class="row mx-2 mb-2">
+        <div v-else class="row g-2 mb-2">
           <div 
             v-for="sale in displayedSales" 
             :key="sale.id" 
-            class="col-12 col-sm-6 col-lg-4 g-0 m-0 mb-3"
+            class="col-12 col-sm-6 col-lg-4"
           >
-            <div class="mobile-card container-padded h-100 border-start border-4 border-teal mx-2">
+            <div class="mobile-card container-padded m-0 h-100 border-start border-4 border-teal">
               <div class="d-flex justify-content-between align-items-start mb-2">
                 <div>
                   <span class="badge bg-indigo mb-1 me-1">INV-{{ sale.id }}</span>
@@ -484,7 +477,7 @@
 
       <ion-content class="ion-padding bg-light">
         <!-- Paper Size Selector (B-01) -->
-        <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom mx-2 gap-2">
+        <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom gap-2">
           <span class="text-xs text-muted fw-semibold">Format Lebar Kertas Struk:</span>
           <AppOptionGroup
             v-model="selectedPaperWidth"
@@ -497,7 +490,7 @@
           />
         </div>
 
-        <div v-if="activeSale" class="receipt-box-card mobile-card p-4 mx-2">
+        <div v-if="activeSale" class="receipt-box-card mobile-card p-4">
           <!-- Receipt Print Header -->
           <div class="text-center border-bottom pb-3 mb-3">
             <h4 class="fw-black mb-1 text-dark">{{ storeProfile.storeName }}</h4>

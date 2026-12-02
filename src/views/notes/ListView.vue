@@ -20,7 +20,7 @@
       </template>
 
       <!-- Search & Filters -->
-      <div class="px-3 pt-2 pb-1">
+      <div class="px-3 pt-1 pb-3">
         <div class="row g-2 align-items-center">
           <div class="col-12 col-md-6">
             <SearchInput 
@@ -49,10 +49,10 @@
       </div>
     </AppPageHeader>
 
-    <ion-content class="app-content-wrap ">
+    <ion-content class="app-content-wrap">
       <!-- Quick Inline Note Input Trigger -->
-      <div class="quick-keep-container my-3">
-        <div class="quick-keep-box mx-3" @click="openCreateModal('text')">
+      <div class="quick-keep-container mb-3">
+        <div class="quick-keep-box" @click="openCreateModal('text')">
           <div class="quick-placeholder">
             <ion-icon :icon="createOutline" class="me-2 text-primary" />
             <span>Tulis catatan...</span>
@@ -79,7 +79,7 @@
         @action="openCreateModal('text')"
       />
 
-      <div v-else class="notes-content-wrapper px-3 pb-5">
+      <div v-else class="notes-content-wrapper pb-4">
         <!-- ── PINNED SECTION ───────────────────────────────────────── -->
         <div v-if="activeFilter === 'all' && pinnedNotesList.length > 0" class="notes-section mb-4">
           <div class="section-label mb-2">

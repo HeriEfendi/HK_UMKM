@@ -5,7 +5,7 @@
       subtitle="Ekspor seluruh data database ke Excel atau Impor kembali kapan saja."
     />
 
-    <ion-content class="app-content-wrap ion-padding">
+    <ion-content class="app-content-wrap">
       <!-- Loading Overlay -->
       <div v-if="loading" class="loading-overlay">
         <div class="loading-card shadow-soft text-center p-4">
@@ -16,7 +16,7 @@
       </div>
 
       <!-- Action Grid -->
-      <div class="backup-grid m-2">
+      <div class="backup-grid">
         <!-- Card 1: Backup -->
         <ion-card class="mobile-card action-card shadow-soft mb-2">
           <div class="card-glow-bg backup-glow"></div>

@@ -1,10 +1,12 @@
 <template>
   <ion-page class="app-page">
-    <ion-header class="app-header mb-3">
-    </ion-header>
+    <AppPageHeader
+      title="Tentang Aplikasi"
+      subtitle="Informasi aplikasi HK UMKM dan pengembang."
+    />
 
-    <ion-content class="app-content-wrap ion-padding">
-      <ion-card class="mobile-card profile-card mx-4">
+    <ion-content class="app-content-wrap">
+      <ion-card class="mobile-card profile-card mb-3">
         <ion-card-header class="mobile-card-header">
           <span class="pill-badge done fs-6">Aplikasi UMKM</span>
           <ion-card-title class="mobile-card-title">HK UMKM (Hasil Karya UMKM)</ion-card-title>
@@ -21,7 +23,7 @@
         </ion-card-content>
       </ion-card>
 
-      <ion-card class="mobile-card mx-4">
+      <ion-card class="mobile-card mb-0">
         <ion-card-header class="mobile-card-header">
           <span class="pill-badge progress fs-6">Developer</span>
           <ion-card-title class="mobile-card-title">Ahmad Heri Efendi</ion-card-title>

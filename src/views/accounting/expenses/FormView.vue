@@ -11,7 +11,7 @@
         <p>Memuat data...</p>
       </div>
 
-      <ion-card v-else class="mobile-card mx-3">
+      <ion-card v-else class="mobile-card m-0">
         <ion-card-content>
           <div class="form-stack">
             <AppInput

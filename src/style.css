@@ -392,7 +392,7 @@ button.btn-action:disabled {
 }
 
 .app-hero {
-  padding: 12px 16px 5px;
+  padding: 12px 16px 10px;
   display: flex;
   flex-direction: column;
   gap: 14px;
@@ -414,8 +414,13 @@ button.btn-action:disabled {
   line-height: 1.45;
 }
 
-.app-content-wrap {
-  padding: 14px 6px 24px;
+.app-content-wrap,
+ion-modal ion-content.ion-padding,
+ion-modal ion-content.modal-content {
+  --padding-top: 16px;
+  --padding-bottom: 24px;
+  --padding-start: 16px;
+  --padding-end: 16px;
 }
 
 .app-action-row,
@@ -1202,6 +1207,7 @@ ion-footer {
 
 .bg-indigo   { background-color: #4f46e5 !important; }
 .bg-teal     { background-color: #0d9488 !important; }
+.bg-amber    { background-color: #d97706 !important; }
 .bg-rose     { background-color: #e11d48 !important; }
 .bg-emerald  { background-color: #059669 !important; }
 .bg-sky      { background-color: #0284c7 !important; }
@@ -1324,13 +1330,21 @@ ion-footer {
   text-align: center;
 }
 
-/* ── Riwayat history entry: colored left border variants ─────── */
+/* ── Semantic left/accent border variants ────────────────────── */
+.border-indigo  { border-color: #4f46e5 !important; }
 .border-teal    { border-color: #0d9488 !important; }
+.border-amber   { border-color: #d97706 !important; }
 .border-warning { border-color: #d97706 !important; }
+.border-emerald { border-color: #059669 !important; }
+.border-rose    { border-color: #e11d48 !important; }
+.border-sky     { border-color: #0284c7 !important; }
+.border-violet  { border-color: #7c3aed !important; }
+.border-orange  { border-color: #ea580c !important; }
 
-/* ── Mobile card overrides for Ceklok ────────────────────────── */
+/* ── Unified Card Containers ─────────────────────────────────── */
+ion-card.mobile-card,
 .mobile-card {
-  margin: 0 8px 14px;
+  margin: 0 0 14px 0;
   overflow: hidden;
   border-radius: 22px !important;
   background: rgba(255,255,255,.94);
@@ -1339,6 +1353,7 @@ ion-footer {
 }
 
 .mobile-card-sm {
+  margin: 0;
   overflow: hidden;
   border-radius: 16px !important;
   background: rgba(255,255,255,.94);
@@ -1408,7 +1423,6 @@ ion-footer {
 /* ── Container padding & spacing ─────────────────────────────── */
 .container-padded {
   padding: 1rem;
-  margin: 0 1rem;
 }
 .search-container { width: 100%; } @media (min-width: 992px) { .search-container { max-width: 400px; } }
 

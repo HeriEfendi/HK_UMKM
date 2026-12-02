@@ -1,6 +1,6 @@
 <template>
   <div
-    class="mobile-card h-100 p-3 d-flex flex-column justify-content-between"
+    class="mobile-card m-0 h-100 p-3 d-flex flex-column justify-content-between"
     :class="[borderAccentClass, cardClass]"
   >
     <div>

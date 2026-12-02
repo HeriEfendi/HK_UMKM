@@ -13,7 +13,7 @@
 
     <ion-content class="app-content-wrap bg-light">
       <!-- Search Bar -->
-      <div class="px-3 pt-3">
+      <div class="mb-3">
         <SearchInput 
           v-model="searchQuery" 
           placeholder="Cari nama produk..." 
@@ -37,7 +37,6 @@
         <AppFilterChips
           v-model="statusFilter"
           size="sm"
-          class="mb-3"
           no-margin
           :options="[
             { label: 'Semua Status', value: 'all', variant: 'dark' },
@@ -59,9 +58,9 @@
       />
 
       <!-- Product Grid -->
-      <ion-grid class="mx-2">
-        <ion-row>
-          <ion-col v-for="product in displayedProducts" :key="product.id" size="6" size-sm="4" size-md="3">
+      <div v-else>
+        <div class="row g-2">
+          <div v-for="product in displayedProducts" :key="product.id" class="col-6 col-sm-4 col-md-3">
             <ion-card class="mobile-card m-0 h-100 d-flex flex-column">
               <ion-card-content class="p-2 d-flex flex-column h-100">
                 <div class="position-relative text-center rounded-3 overflow-hidden mb-2" style="height: 100px; background: #f0edff;">
@@ -112,8 +111,8 @@
                 </div>
               </ion-card-content>
             </ion-card>
-          </ion-col>
-        </ion-row>
+          </div>
+        </div>
 
         <LoadMoreFooter
           :has-more="hasMoreProducts"
@@ -122,7 +121,7 @@
           item-name="produk"
           @load-more="loadMoreProducts"
         />
-      </ion-grid>
+      </div>
 
       <!-- Barcode / QR Label Modal (B-03) -->
       <ion-modal :is-open="labelModalOpen" @didDismiss="labelModalOpen = false">

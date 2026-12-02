@@ -1,5 +1,5 @@
 <template>
-  <div class="empty-state text-center py-5 px-3" :class="[card ? 'mobile-card container-padded mx-2 my-2' : '']">
+  <div class="empty-state text-center py-5 px-3" :class="[card ? 'mobile-card container-padded my-2' : '']">
     <div v-if="icon" class="empty-icon-wrap mb-3 text-muted opacity-50">
       <ion-icon :icon="icon" class="display-4" />
     </div>

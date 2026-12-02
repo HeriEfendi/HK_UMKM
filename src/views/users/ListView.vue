@@ -12,29 +12,28 @@
     </AppPageHeader>
 
     <ion-content class="app-content-wrap">
-      <div class="ion-padding">
-        <!-- Search bar -->
-        <div class="mb-3 px-2">
-          <SearchInput 
-            v-model="searchQuery" 
-            placeholder="Cari kontak berdasarkan nama atau telepon..." 
-            size="sm" 
-          />
-        </div>
-
-        <div v-if="loading" class="ion-text-center py-5"><ion-spinner /></div>
-        <EmptyState
-          v-else-if="filteredUsers.length === 0"
-          :icon="peopleOutline"
-          title="Belum Ada Kontak"
-          message="Belum ada kontak yang ditemukan. Tambahkan kontak pelanggan atau supplier pertama Anda!"
-          action-text="Tambah Kontak"
-          action-variant="primary"
-          @action="createUser"
+      <!-- Search bar -->
+      <div class="mb-3">
+        <SearchInput 
+          v-model="searchQuery" 
+          placeholder="Cari kontak berdasarkan nama atau telepon..." 
+          size="sm" 
         />
-        <div v-else class="row mx-2">
-          <div v-for="user in displayedUsers" :key="user.id" class="col-12 col-sm-6 col-lg-4 g-2 m-0 mb-1 px-2">
-            <div class="mobile-card-sm h-100 d-flex align-items-center justify-content-between p-3">
+      </div>
+
+      <div v-if="loading" class="ion-text-center py-5"><ion-spinner /></div>
+      <EmptyState
+        v-else-if="filteredUsers.length === 0"
+        :icon="peopleOutline"
+        title="Belum Ada Kontak"
+        message="Belum ada kontak yang ditemukan. Tambahkan kontak pelanggan atau supplier pertama Anda!"
+        action-text="Tambah Kontak"
+        action-variant="primary"
+        @action="createUser"
+      />
+      <div v-else class="row g-2">
+        <div v-for="user in displayedUsers" :key="user.id" class="col-12 col-sm-6 col-lg-4">
+          <div class="mobile-card-sm h-100 d-flex align-items-center justify-content-between p-3">
               <div class="d-flex align-items-center" style="flex: 1; min-width: 0;">
                 <ion-avatar slot="start" class="me-3 flex-shrink-0">
                   <ion-img :src="user.avatar || `https://i.pravatar.cc/150?u=${user.email || user.name}`" />
@@ -69,7 +68,6 @@
             item-name="kontak"
             @load-more="loadMoreUsers"
           />
-        </div>
       </div>
     </ion-content>
 
@@ -77,7 +75,7 @@
     <ion-modal :is-open="historyModalVisible" @didDismiss="historyModalVisible = false">
       <AppModalHeader :title="`Riwayat: ${selectedContact?.name || ''}`" @close="historyModalVisible = false" />
 
-      <ion-content class="app-content-wrap ion-padding bg-light">
+      <ion-content class="app-content-wrap bg-light">
         <div v-if="selectedContact" class="mobile-card p-3 mb-3">
           <div class="d-flex justify-content-between align-items-center">
             <div>

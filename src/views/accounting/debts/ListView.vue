@@ -34,57 +34,55 @@
 
       <div v-else>
         <!-- ==================== TAB 1: DASHBOARD ==================== -->
-        <div v-show="activeTab === 'dashboard'" class="ion-padding">
+        <div v-show="activeTab === 'dashboard'">
           <!-- Summary Cards Grid -->
-          <ion-grid class="mx-2">
-            <ion-row class="g-2">
-              <ion-col size="6" size-md="3">
-                <MetricCard
-                  title="Total Utang"
-                  :value="formatPrice(summary.total)"
-                  :subtitle="`${debts.length} catatan utang`"
-                  color="dark"
-                  :icon="walletOutline"
-                />
-              </ion-col>
+          <div class="row g-2 mb-3">
+            <div class="col-6 col-md-3">
+              <MetricCard
+                title="Total Utang"
+                :value="formatPrice(summary.total)"
+                :subtitle="`${debts.length} catatan utang`"
+                color="dark"
+                :icon="walletOutline"
+              />
+            </div>
 
-              <ion-col size="6" size-md="3">
-                <MetricCard
-                  title="Sisa Belum Lunas"
-                  :value="formatPrice(summary.remaining)"
-                  :subtitle="`${summary.unpaidCount} utang aktif`"
-                  color="warning"
-                  border-color="warning"
-                  :icon="alertCircleOutline"
-                />
-              </ion-col>
+            <div class="col-6 col-md-3">
+              <MetricCard
+                title="Sisa Belum Lunas"
+                :value="formatPrice(summary.remaining)"
+                :subtitle="`${summary.unpaidCount} utang aktif`"
+                color="warning"
+                border-color="warning"
+                :icon="alertCircleOutline"
+              />
+            </div>
 
-              <ion-col size="6" size-md="3">
-                <MetricCard
-                  title="Telah Terbayar"
-                  :value="formatPrice(summary.paid)"
-                  :subtitle="`${summary.paidCount} utang lunas penuh`"
-                  color="success"
-                  border-color="success"
-                  :icon="checkmarkCircleOutline"
-                />
-              </ion-col>
+            <div class="col-6 col-md-3">
+              <MetricCard
+                title="Telah Terbayar"
+                :value="formatPrice(summary.paid)"
+                :subtitle="`${summary.paidCount} utang lunas penuh`"
+                color="success"
+                border-color="success"
+                :icon="checkmarkCircleOutline"
+              />
+            </div>
 
-              <ion-col size="6" size-md="3">
-                <MetricCard
-                  title="Jatuh Tempo (≤7h)"
-                  :value="formatPrice(summary.dueSoonAmount)"
-                  :subtitle="`${summary.dueSoonCount} perlu perhatian`"
-                  color="danger"
-                  border-color="danger"
-                  :icon="timeOutline"
-                />
-              </ion-col>
-            </ion-row>
-          </ion-grid>
+            <div class="col-6 col-md-3">
+              <MetricCard
+                title="Jatuh Tempo (≤7h)"
+                :value="formatPrice(summary.dueSoonAmount)"
+                :subtitle="`${summary.dueSoonCount} perlu perhatian`"
+                color="danger"
+                border-color="danger"
+                :icon="timeOutline"
+              />
+            </div>
+          </div>
 
           <!-- Alert Banner for Overdue -->
-          <div v-if="overdueDebtsCount > 0" class="mx-3 my-3 alert alert-danger d-flex align-items-center justify-content-between rounded-3 shadow-sm border-0">
+          <div v-if="overdueDebtsCount > 0" class="mb-3 alert alert-danger d-flex align-items-center justify-content-between rounded-3 shadow-sm border-0">
             <div class="d-flex align-items-center gap-2">
               <ion-icon :icon="alertCircleOutline" class="fs-4" />
               <div>
@@ -103,7 +101,7 @@
           </div>
 
           <!-- Progress / Settlement Bar -->
-          <div class="mobile-card p-3 mx-3 mb-3 shadow-sm">
+          <div class="mobile-card p-3 mb-3 shadow-sm">
             <div class="d-flex justify-content-between align-items-center mb-2">
               <span class="text-xs fw-bold text-muted text-uppercase">Tingkat Pelunasan Akumulatif</span>
               <span class="badge" :class="paidPercentage >= 100 ? 'bg-success' : 'bg-primary'">
@@ -126,7 +124,7 @@
           </div>
 
           <!-- Active Installment Schedules Widget -->
-          <div v-if="scheduledDebts.length > 0" class="mobile-card p-3 mx-3 mb-3 shadow-sm">
+          <div v-if="scheduledDebts.length > 0" class="mobile-card p-3 mb-3 shadow-sm">
             <div class="d-flex justify-content-between align-items-center mb-2">
               <h6 class="fw-bold text-dark mb-0 d-flex align-items-center gap-2">
                 <ion-icon :icon="calendarOutline" class="text-primary" />
@@ -161,56 +159,55 @@
           </div>
 
           <!-- Charts Section -->
-          <ion-grid class="mx-2">
-            <ion-row>
-              <!-- Bar Chart: 5 Utang Terbesar -->
-              <ion-col size="12" size-md="7">
-                <ion-card class="mobile-card m-0 h-100">
-                  <ion-card-content class="container-padded">
-                    <div class="d-flex justify-content-between align-items-center mb-2">
-                      <h6 class="fw-bold text-dark mb-0">5 Utang Terbesar (Sisa Pokok)</h6>
-                      <span class="badge bg-light text-muted border text-xs">Pemberi Utang</span>
-                    </div>
-                    <v-chart 
-                      v-if="activeTab === 'dashboard' && hasTopDebtsData"
-                      :option="topDebtsChartOption" 
-                      autoresize
-                      style="height: 240px; width: 100%;"
-                    />
-                    <div v-else class="text-center py-4 text-muted text-sm">Belum ada data utang aktif untuk ditampilkan.</div>
-                  </ion-card-content>
-                </ion-card>
-              </ion-col>
+          <div class="row g-2 mb-3">
+            <!-- Bar Chart: 5 Utang Terbesar -->
+            <div class="col-12 col-md-7">
+              <ion-card class="mobile-card m-0 h-100">
+                <ion-card-content class="container-padded">
+                  <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h6 class="fw-bold text-dark mb-0">5 Utang Terbesar (Sisa Pokok)</h6>
+                    <span class="badge bg-light text-muted border text-xs">Pemberi Utang</span>
+                  </div>
+                  <v-chart 
+                    v-if="activeTab === 'dashboard' && hasTopDebtsData"
+                    :option="topDebtsChartOption" 
+                    autoresize
+                    style="height: 240px; width: 100%;"
+                  />
+                  <div v-else class="text-center py-4 text-muted text-sm">Belum ada data utang aktif untuk ditampilkan.</div>
+                </ion-card-content>
+              </ion-card>
+            </div>
 
-              <!-- Donut Chart: Status Breakdown -->
-              <ion-col size="12" size-md="5">
-                <ion-card class="mobile-card m-0 h-100">
-                  <ion-card-content class="container-padded">
-                    <div class="d-flex justify-content-between align-items-center mb-2">
-                      <h6 class="fw-bold text-dark mb-0">Status Pelunasan</h6>
-                      <span class="badge bg-light text-muted border text-xs">Proporsi</span>
-                    </div>
-                    <v-chart 
-                      v-if="activeTab === 'dashboard' && hasStatusDonutData"
-                      :option="statusDonutOption" 
-                      autoresize
-                      style="height: 240px; width: 100%;"
-                    />
-                    <div v-else class="text-center py-4 text-muted text-sm">Belum ada data status.</div>
-                  </ion-card-content>
-                </ion-card>
-              </ion-col>
-            </ion-row>
-          </ion-grid>
+            <!-- Donut Chart: Status Breakdown -->
+            <div class="col-12 col-md-5">
+              <ion-card class="mobile-card m-0 h-100">
+                <ion-card-content class="container-padded">
+                  <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h6 class="fw-bold text-dark mb-0">Status Pelunasan</h6>
+                    <span class="badge bg-light text-muted border text-xs">Proporsi</span>
+                  </div>
+                  <v-chart 
+                    v-if="activeTab === 'dashboard' && hasStatusDonutData"
+                    :option="statusDonutOption" 
+                    autoresize
+                    style="height: 240px; width: 100%;"
+                  />
+                  <div v-else class="text-center py-4 text-muted text-sm">Belum ada data status.</div>
+                </ion-card-content>
+              </ion-card>
+            </div>
+          </div>
         </div>
 
         <!-- ==================== TAB 2: RIWAYAT & DETAIL ==================== -->
-        <div v-show="activeTab === 'riwayat'" class="ion-padding">
+        <div v-show="activeTab === 'riwayat'">
           <!-- Type Filter Chips (Semua / Piutang / Utang) -->
-          <div class="mx-2 mb-2">
+          <div class="mb-3">
             <AppFilterChips
               v-model="typeFilter"
               size="sm"
+              no-margin
               :options="[
                 { label: 'Semua', value: 'all', count: debts.length },
                 { label: 'Piutang Kasbon', emoji: '📥', value: 'receivable', count: debts.filter(d => d.type === 'receivable').length, variant: 'success' },
@@ -220,7 +217,7 @@
           </div>
 
           <!-- Filter & Search Controls -->
-          <div class="mobile-card p-3 mb-3 mx-3 shadow-sm">
+          <div class="mobile-card p-3 mb-3 shadow-sm">
             <div class="row g-2 align-items-center">
               <div class="col-12 col-md-5">
                 <SearchInput 
@@ -257,8 +254,8 @@
           </div>
 
           <!-- Debt Items List -->
-          <div v-if="filteredDebts.length > 0" class="row mx-2">
-            <div v-for="debt in displayedDebts" :key="debt.id" class="col-12 col-sm-6 col-lg-4 g-2 m-0 mb-3 px-2">
+          <div v-if="filteredDebts.length > 0" class="row g-2">
+            <div v-for="debt in displayedDebts" :key="debt.id" class="col-12 col-sm-6 col-lg-4">
               <div 
                 class="mobile-card-sm h-100 p-3 d-flex flex-column justify-content-between border-start border-4 shadow-sm"
                 :class="getCardBorderClass(debt)"
@@ -400,64 +397,62 @@
         </div>
 
         <!-- ==================== TAB 3: ANALISA & GRAFIK ==================== -->
-        <div v-show="activeTab === 'analisa'" class="ion-padding">
-          <ion-grid class="mx-2">
-            <ion-row>
-              <!-- Timeline/Trend Chart -->
-              <ion-col size="12" size-lg="8">
-                <ion-card class="mobile-card m-0 h-100 shadow-sm">
-                  <ion-card-content class="container-padded">
-                    <div class="d-flex justify-content-between align-items-center mb-3">
-                      <div>
-                        <h6 class="fw-bold text-dark mb-0">Trend Jadwal Jatuh Tempo Utang</h6>
-                        <small class="text-muted text-xs">Distribusi akumulasi utang berdasarkan bulan jatuh tempo</small>
-                      </div>
+        <div v-show="activeTab === 'analisa'">
+          <div class="row g-2 mb-3">
+            <!-- Timeline/Trend Chart -->
+            <div class="col-12 col-lg-8">
+              <ion-card class="mobile-card m-0 h-100 shadow-sm">
+                <ion-card-content class="container-padded">
+                  <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                      <h6 class="fw-bold text-dark mb-0">Trend Jadwal Jatuh Tempo Utang</h6>
+                      <small class="text-muted text-xs">Distribusi akumulasi utang berdasarkan bulan jatuh tempo</small>
                     </div>
-                    <v-chart 
-                      v-if="activeTab === 'analisa' && hasDueTrendData"
-                      :option="dueTrendChartOption" 
-                      autoresize
-                      style="height: 260px; width: 100%;"
-                    />
-                    <div v-else class="text-center py-4 text-muted text-sm">Belum ada data trend jatuh tempo.</div>
-                  </ion-card-content>
-                </ion-card>
-              </ion-col>
+                  </div>
+                  <v-chart 
+                    v-if="activeTab === 'analisa' && hasDueTrendData"
+                    :option="dueTrendChartOption" 
+                    autoresize
+                    style="height: 260px; width: 100%;"
+                  />
+                  <div v-else class="text-center py-4 text-muted text-sm">Belum ada data trend jatuh tempo.</div>
+                </ion-card-content>
+              </ion-card>
+            </div>
 
-              <!-- Recommendations & Health Card -->
-              <ion-col size="12" size-lg="4">
-                <ion-card class="mobile-card m-0 h-100 shadow-sm">
-                  <ion-card-content class="container-padded">
-                    <h6 class="fw-bold text-dark mb-3">Analisis Kesehatan Utang</h6>
-                    
-                    <div class="mb-3">
-                      <div class="d-flex justify-content-between text-xs mb-1">
-                        <span class="text-muted">Total Pokok Utang</span>
-                        <span class="fw-bold text-dark">{{ formatPrice(summary.total) }}</span>
-                      </div>
-                      <div class="d-flex justify-content-between text-xs mb-1">
-                        <span class="text-muted">Telah Dilunasi / Dicicil</span>
-                        <span class="fw-bold text-success">{{ formatPrice(summary.paid) }}</span>
-                      </div>
-                      <div class="d-flex justify-content-between text-xs mb-1">
-                        <span class="text-muted">Sisa Tunggakan Aktif</span>
-                        <span class="fw-bold text-danger">{{ formatPrice(summary.remaining) }}</span>
-                      </div>
+            <!-- Recommendations & Health Card -->
+            <div class="col-12 col-lg-4">
+              <ion-card class="mobile-card m-0 h-100 shadow-sm">
+                <ion-card-content class="container-padded">
+                  <h6 class="fw-bold text-dark mb-3">Analisis Kesehatan Utang</h6>
+                  
+                  <div class="mb-3">
+                    <div class="d-flex justify-content-between text-xs mb-1">
+                      <span class="text-muted">Total Pokok Utang</span>
+                      <span class="fw-bold text-dark">{{ formatPrice(summary.total) }}</span>
                     </div>
+                    <div class="d-flex justify-content-between text-xs mb-1">
+                      <span class="text-muted">Telah Dilunasi / Dicicil</span>
+                      <span class="fw-bold text-success">{{ formatPrice(summary.paid) }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between text-xs mb-1">
+                      <span class="text-muted">Sisa Tunggakan Aktif</span>
+                      <span class="fw-bold text-danger">{{ formatPrice(summary.remaining) }}</span>
+                    </div>
+                  </div>
 
-                    <hr class="my-3" />
+                  <hr class="my-3" />
 
-                    <h6 class="fw-bold text-dark text-xs text-uppercase mb-2">Panduan Pengelolaan</h6>
-                    <ul class="ps-3 text-xs text-muted mb-0 d-flex flex-column gap-2">
-                      <li>Prioritaskan pelunasan utang yang <strong>terlewat batas jatuh tempo</strong> untuk menghindari denda atau beban tambahan.</li>
-                      <li>Gunakan fitur <strong>Jadwal Cicilan</strong> (Bulanan / 3 Bulan / 6 Bulan / 1 Tahun) untuk mengatur pengeluaran rutin secara disiplin.</li>
-                      <li>Gunakan tombol <strong>Bayar / Cicil</strong> untuk mencatat pembayaran bertahap atau langsung melunasi seluruh sisa tagihan.</li>
-                    </ul>
-                  </ion-card-content>
-                </ion-card>
-              </ion-col>
-            </ion-row>
-          </ion-grid>
+                  <h6 class="fw-bold text-dark text-xs text-uppercase mb-2">Panduan Pengelolaan</h6>
+                  <ul class="ps-3 text-xs text-muted mb-0 d-flex flex-column gap-2">
+                    <li>Prioritaskan pelunasan utang yang <strong>terlewat batas jatuh tempo</strong> untuk menghindari denda atau beban tambahan.</li>
+                    <li>Gunakan fitur <strong>Jadwal Cicilan</strong> (Bulanan / 3 Bulan / 6 Bulan / 1 Tahun) untuk mengatur pengeluaran rutin secara disiplin.</li>
+                    <li>Gunakan tombol <strong>Bayar / Cicil</strong> untuk mencatat pembayaran bertahap atau langsung melunasi seluruh sisa tagihan.</li>
+                  </ul>
+                </ion-card-content>
+              </ion-card>
+            </div>
+          </div>
         </div>
       </div>
     </ion-content>

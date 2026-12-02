@@ -9,7 +9,7 @@
       </template>
 
       <!-- Tabs Segment -->
-      <div class="p-3 pt-1">
+      <div class="px-3 pb-3 pt-1">
         <ion-segment v-model="activeTab" class="custom-segment">
           <ion-segment-button value="presensi">
             <ion-label>Presensi</ion-label>
@@ -26,11 +26,11 @@
 
     <ion-content class="app-content-wrap">
       <!-- TAB 1: PRESENSI (Clock In/Out) -->
-      <div v-show="activeTab === 'presensi'" class="ion-padding">
-        <div class="row">
+      <div v-show="activeTab === 'presensi'">
+        <div class="row g-2">
           <!-- Column 1: Live Status -->
-          <div class="col-12 col-md-4 mb-3">
-            <div class="mobile-card container-padded text-center py-4 h-100">
+          <div class="col-12 col-md-4">
+            <div class="mobile-card container-padded m-0 text-center py-4 h-100">
               <div class="current-time">{{ currentTimeStr }}</div>
               <div class="current-date">{{ currentDateStr }}</div>
               <div class="status-indicator mt-2" :class="activeLog ? 'active' : 'inactive'">
@@ -41,7 +41,7 @@
           </div>
 
           <!-- Column 2: Actions & Durations -->
-          <div class="col-12 col-md-4 mb-3">
+          <div class="col-12 col-md-4">
             <div class="container-padded text-center py-2 h-100 d-flex flex-column justify-content-center">
               <button 
                 class="ceklok-btn mx-auto" 
@@ -68,8 +68,8 @@
           </div>
 
           <!-- Column 3: Details & Breaks -->
-          <div class="col-12 col-md-4 mb-3">
-            <div class="mobile-card container-padded h-100">
+          <div class="col-12 col-md-4">
+            <div class="mobile-card container-padded m-0 h-100">
               <h5 class="fw-bold mb-3 text-dark">Detail Pekerjaan</h5>
               
               <AppOptionGroup
@@ -112,105 +112,101 @@
       </div>
 
       <!-- TAB 2: DASHBOARD (Stats & Charts) -->
-      <div v-show="activeTab === 'dashboard'" class="ion-padding">
+      <div v-show="activeTab === 'dashboard'">
         <!-- KPI Row -->
-        <ion-grid class="mx-2">
-          <ion-row class="g-2">
-            <ion-col size="6" size-sm="6" size-md="3">
-              <MetricCard
-                title="Jam Kerja (Minggu Ini)"
-                color="indigo"
-                border-color="indigo"
-                subtitle="Target: 40 Jam / Minggu"
-              >
-                <div class="fs-4 fw-black text-indigo mt-1">
-                  {{ Math.floor(totalWeekHours) }}.{{ String(Math.round((totalWeekHours % 1) * 60)).padStart(2, '0') }}
-                  <span class="fs-6 fw-normal">Jam</span>
-                </div>
-                <div class="progress mt-2" style="height: 6px;">
-                  <div class="progress-bar bg-indigo" role="progressbar" :style="{ width: Math.min(100, (totalWeekHours / 40) * 100) + '%' }"></div>
-                </div>
-              </MetricCard>
-            </ion-col>
-            <ion-col size="6" size-sm="6" size-md="3">
-              <MetricCard
-                title="Jam Kerja (Periode)"
-                color="teal"
-                border-color="teal"
-                subtitle="Target: 160 Jam / Periode"
-              >
-                <div class="fs-4 fw-black text-teal mt-1">
-                  {{ Math.floor(totalMonthHours) }}.{{ String(Math.round((totalMonthHours % 1) * 60)).padStart(2, '0') }}
-                  <span class="fs-6 fw-normal">Jam</span>
-                </div>
-                <div class="progress mt-2" style="height: 6px;">
-                  <div class="progress-bar bg-teal" role="progressbar" :style="{ width: Math.min(100, (totalMonthHours / 160) * 100) + '%' }"></div>
-                </div>
-              </MetricCard>
-            </ion-col>
-            <ion-col size="6" size-sm="6" size-md="3">
-              <MetricCard
-                title="Hari Kerja"
-                color="amber"
-                border-color="amber"
-                subtitle="Periode aktif"
-              >
-                <div class="fs-4 fw-black text-amber mt-1">
-                  {{ daysWorkedThisMonth }} <span class="fs-6 fw-normal">Hari</span>
-                </div>
-              </MetricCard>
-            </ion-col>
-            <ion-col size="6" size-sm="6" size-md="3">
-              <MetricCard
-                title="Rata-rata Harian"
-                color="primary"
-                border-color="primary"
-                subtitle="Hari aktif"
-              >
-                <div class="fs-4 fw-black text-primary mt-1">
-                  {{ Math.floor(avgDailyHours) }}.{{ String(Math.round((avgDailyHours % 1) * 60)).padStart(2, '0') }}
-                  <span class="fs-6 fw-normal">Jam</span>
-                </div>
-              </MetricCard>
-            </ion-col>
-          </ion-row>
-        </ion-grid>
+        <div class="row g-2 mb-3">
+          <div class="col-6 col-md-3">
+            <MetricCard
+              title="Jam Kerja (Minggu Ini)"
+              color="indigo"
+              border-color="indigo"
+              subtitle="Target: 40 Jam / Minggu"
+            >
+              <div class="fs-4 fw-black text-indigo mt-1">
+                {{ Math.floor(totalWeekHours) }}.{{ String(Math.round((totalWeekHours % 1) * 60)).padStart(2, '0') }}
+                <span class="fs-6 fw-normal">Jam</span>
+              </div>
+              <div class="progress mt-2" style="height: 6px;">
+                <div class="progress-bar bg-indigo" role="progressbar" :style="{ width: Math.min(100, (totalWeekHours / 40) * 100) + '%' }"></div>
+              </div>
+            </MetricCard>
+          </div>
+          <div class="col-6 col-md-3">
+            <MetricCard
+              title="Jam Kerja (Periode)"
+              color="teal"
+              border-color="teal"
+              subtitle="Target: 160 Jam / Periode"
+            >
+              <div class="fs-4 fw-black text-teal mt-1">
+                {{ Math.floor(totalMonthHours) }}.{{ String(Math.round((totalMonthHours % 1) * 60)).padStart(2, '0') }}
+                <span class="fs-6 fw-normal">Jam</span>
+              </div>
+              <div class="progress mt-2" style="height: 6px;">
+                <div class="progress-bar bg-teal" role="progressbar" :style="{ width: Math.min(100, (totalMonthHours / 160) * 100) + '%' }"></div>
+              </div>
+            </MetricCard>
+          </div>
+          <div class="col-6 col-md-3">
+            <MetricCard
+              title="Hari Kerja"
+              color="amber"
+              border-color="amber"
+              subtitle="Periode aktif"
+            >
+              <div class="fs-4 fw-black text-amber mt-1">
+                {{ daysWorkedThisMonth }} <span class="fs-6 fw-normal">Hari</span>
+              </div>
+            </MetricCard>
+          </div>
+          <div class="col-6 col-md-3">
+            <MetricCard
+              title="Rata-rata Harian"
+              color="primary"
+              border-color="primary"
+              subtitle="Hari aktif"
+            >
+              <div class="fs-4 fw-black text-primary mt-1">
+                {{ Math.floor(avgDailyHours) }}.{{ String(Math.round((avgDailyHours % 1) * 60)).padStart(2, '0') }}
+                <span class="fs-6 fw-normal">Jam</span>
+              </div>
+            </MetricCard>
+          </div>
+        </div>
 
-        <ion-grid class="mx-2">
-          <ion-row>
-            <ion-col size="12" size-sm="6" size-lg="6">
-              <ion-card class="mobile-card m-0 h-100">
-                <ion-card-content class="container-padded">
-                  <div class="d-flex justify-content-between align-items-center mb-2">
-                    <h6 class="fw-bold text-dark mb-0">Grafik Harian Minggu Ini</h6>
-                    <span class="badge bg-light text-muted border small">{{ weeklyPeriodRange }}</span>
-                  </div>
-                  <v-chart v-if="activeTab === 'dashboard' && hasWeeklyData" :option="weeklyChartOption" autoresize style="height: 240px; width: 100%;" />
-                  <div v-else class="text-center py-4 text-muted">Belum ada data untuk minggu ini.</div>
-                </ion-card-content>
-              </ion-card>
-            </ion-col>
+        <div class="row g-2 mb-3">
+          <div class="col-12 col-sm-6">
+            <ion-card class="mobile-card m-0 h-100">
+              <ion-card-content class="container-padded">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <h6 class="fw-bold text-dark mb-0">Grafik Harian Minggu Ini</h6>
+                  <span class="badge bg-light text-muted border small">{{ weeklyPeriodRange }}</span>
+                </div>
+                <v-chart v-if="activeTab === 'dashboard' && hasWeeklyData" :option="weeklyChartOption" autoresize style="height: 240px; width: 100%;" />
+                <div v-else class="text-center py-4 text-muted">Belum ada data untuk minggu ini.</div>
+              </ion-card-content>
+            </ion-card>
+          </div>
 
-            <ion-col size="12" size-sm="6" size-lg="6">
-              <ion-card class="mobile-card m-0 h-100">
-                <ion-card-content class="container-padded">
-                  <div class="d-flex justify-content-between align-items-center mb-2">
-                    <h6 class="fw-bold text-dark mb-0">Grafik Mingguan Bulan Ini</h6>
-                    <span class="badge bg-light text-muted border small">{{ monthlyPeriodRange }}</span>
-                  </div>
-                  <v-chart v-if="activeTab === 'dashboard' && hasMonthlyData" :option="monthlyChartOption" autoresize style="height: 240px; width: 100%;" />
-                  <div v-else class="text-center py-4 text-muted">Belum ada data untuk bulan ini.</div>
-                </ion-card-content>
-              </ion-card>
-            </ion-col>
-          </ion-row>
-        </ion-grid>
+          <div class="col-12 col-sm-6">
+            <ion-card class="mobile-card m-0 h-100">
+              <ion-card-content class="container-padded">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <h6 class="fw-bold text-dark mb-0">Grafik Mingguan Bulan Ini</h6>
+                  <span class="badge bg-light text-muted border small">{{ monthlyPeriodRange }}</span>
+                </div>
+                <v-chart v-if="activeTab === 'dashboard' && hasMonthlyData" :option="monthlyChartOption" autoresize style="height: 240px; width: 100%;" />
+                <div v-else class="text-center py-4 text-muted">Belum ada data untuk bulan ini.</div>
+              </ion-card-content>
+            </ion-card>
+          </div>
+        </div>
       </div>
 
       <!-- TAB 3: RIWAYAT (History List) -->
-      <div v-show="activeTab === 'riwayat'" class="ion-padding">
+      <div v-show="activeTab === 'riwayat'">
         <!-- Filter and Export Actions -->
-        <div class="d-flex justify-content-between align-items-center mx-3 mb-3">
+        <div class="d-flex justify-content-between align-items-center mb-3">
           <AppButton variant="primary" size="md" :icon="addOutline" @click="openCorrectionModal">
             Koreksi Absen
           </AppButton>

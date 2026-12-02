@@ -9,7 +9,7 @@
       <div v-if="loading" class="loading-state text-center py-5">
         <ion-spinner />
       </div>
-      <ion-card v-else class="mobile-card mx-2">
+      <ion-card v-else class="mobile-card m-0">
         <ion-card-content class="form-stack">
           <AppInput
             v-model="user.name"

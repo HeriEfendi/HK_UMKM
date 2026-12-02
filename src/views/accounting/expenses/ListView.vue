@@ -24,15 +24,11 @@
 
     <ion-content class="app-content-wrap">
       <!-- DASHBOARD TAB -->
-      <div v-show="activeTab === 'dashboard'" class="ion-padding">
-
-
-        <ion-grid class="mx-2">
-          <ion-row>
-            
-            <!-- Monthly Budget Card -->
-            <ion-col size="12" size-sm="12" size-md="12" size-lg="6">
-              <ion-card class="mobile-card m-0">
+      <div v-show="activeTab === 'dashboard'">
+        <div class="row g-2 mb-3">
+          <!-- Monthly Budget Card -->
+          <div class="col-12 col-lg-6">
+            <ion-card class="mobile-card m-0 h-100">
                 <ion-card-content>
                   <div class="d-flex justify-content-between align-items-center mb-2">
                     <small class="text-muted text-uppercase fw-bold text-xs">Anggaran Bulanan</small>
@@ -87,92 +83,89 @@
                   </small>
                 </ion-card-content>
               </ion-card>
-            </ion-col>
+          </div>
 
-            <!-- Metric Grid -->
-            <ion-col size="6" size-md="6" size-lg="3">
-              <MetricCard title="Hari Ini" :value="formatPrice(summary.daily)" color="teal" />
-            </ion-col>
+          <!-- Metric Grid -->
+          <div class="col-6 col-lg-3">
+            <MetricCard title="Hari Ini" :value="formatPrice(summary.daily)" color="teal" />
+          </div>
 
-            <ion-col size="6" size-md="6" size-lg="3">
-              <MetricCard title="Minggu Ini" :value="formatPrice(summary.weekly)" color="indigo" />
-            </ion-col>
-          </ion-row>
-        </ion-grid>
+          <div class="col-6 col-lg-3">
+            <MetricCard title="Minggu Ini" :value="formatPrice(summary.weekly)" color="indigo" />
+          </div>
+        </div>
 
         <!-- Charts Grid -->
-        <ion-grid class="mx-2">
-          <ion-row>
-            <ion-col size="12" size-sm="6" size-lg="4">
-              <ion-card class="mobile-card m-0 h-100">
-                <ion-card-content class="container-padded">
-                  <div class="d-flex justify-content-between align-items-center mb-2">
-                    <h6 class="fw-bold text-dark mb-0">Pengeluaran Harian Minggu Ini</h6>
-                    <span class="badge bg-light text-muted border small">Minggu Ini</span>
-                  </div>
-                  <v-chart v-if="hasDailyData" :option="dailyChartOption" autoresize style="height: 240px; width: 100%;" />
-                  <div v-else class="text-center py-4 text-muted">Belum ada data harian.</div>
-                </ion-card-content>
-              </ion-card>
-            </ion-col>
-            <ion-col size="12" size-sm="6" size-lg="4">
-              <ion-card class="mobile-card m-0 h-100">
-                <ion-card-content class="container-padded">
-                  <div class="d-flex justify-content-between align-items-center mb-2">
-                    <h6 class="fw-bold text-dark mb-0">Trend Pengeluaran Mingguan</h6>
-                    <span class="badge bg-light text-muted border small">5 Minggu Terakhir</span>
-                  </div>
-                  <v-chart v-if="hasWeeklyData" :option="weeklyChartOption" autoresize style="height: 240px; width: 100%;" />
-                  <div v-else class="text-center py-4 text-muted">Belum ada data grafik mingguan.</div>
-                </ion-card-content>
-              </ion-card>
-            </ion-col>
-            <ion-col size="12" size-sm="6" size-lg="4">
-              <ion-card class="mobile-card m-0 h-100">
-                <ion-card-content class="container-padded">
-                  <div class="d-flex justify-content-between align-items-center mb-2">
-                    <h6 class="fw-bold text-dark mb-0">Trend Pengeluaran Bulanan</h6>
-                    <span class="badge bg-light text-muted border small">6 Bulan Terakhir</span>
-                  </div>
-                  <v-chart v-if="hasMonthlyData" :option="monthlyChartOption" autoresize style="height: 240px; width: 100%;" />
-                  <div v-else class="text-center py-4 text-muted">Belum ada data bulanan.</div>
-                </ion-card-content>
-              </ion-card>
-            </ion-col>
-            <ion-col size="12" size-sm="6" size-lg="4">
-              <ion-card class="mobile-card m-0 h-100">
-                <ion-card-content class="container-padded">
-                  <div class="d-flex justify-content-between align-items-center mb-2 gap-2">
-                    <h6 class="fw-bold text-dark mb-0">Porsi Kategori</h6>
-                    <AppSelect
-                      v-model.number="categoryPeriodMonths"
-                      size="sm"
-                      select-class="w-auto"
-                      no-margin
-                      :options="[
-                        { label: '1 Bulan', value: 1 },
-                        { label: '3 Bulan', value: 3 },
-                        { label: '6 Bulan', value: 6 },
-                        { label: '1 Tahun', value: 12 }
-                      ]"
-                    />
-                  </div>
-                  <div style="min-height: 240px;" class="d-flex flex-column justify-content-center">
-                    <v-chart v-if="hasDonutData" :option="donutChartOption" autoresize style="height: 240px; width: 100%;" />
-                    <div v-else class="text-center py-5 text-muted">Belum ada pengeluaran dalam {{ categoryPeriodMonths }} bulan terakhir untuk dianalisa.</div>
-                  </div>
-                </ion-card-content>
-              </ion-card>
-            </ion-col>
-          </ion-row>
-        </ion-grid>
+        <div class="row g-2 mb-3">
+          <div class="col-12 col-sm-6 col-lg-4">
+            <ion-card class="mobile-card m-0 h-100">
+              <ion-card-content class="container-padded">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <h6 class="fw-bold text-dark mb-0">Pengeluaran Harian Minggu Ini</h6>
+                  <span class="badge bg-light text-muted border small">Minggu Ini</span>
+                </div>
+                <v-chart v-if="hasDailyData" :option="dailyChartOption" autoresize style="height: 240px; width: 100%;" />
+                <div v-else class="text-center py-4 text-muted">Belum ada data harian.</div>
+              </ion-card-content>
+            </ion-card>
+          </div>
+          <div class="col-12 col-sm-6 col-lg-4">
+            <ion-card class="mobile-card m-0 h-100">
+              <ion-card-content class="container-padded">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <h6 class="fw-bold text-dark mb-0">Trend Pengeluaran Mingguan</h6>
+                  <span class="badge bg-light text-muted border small">5 Minggu Terakhir</span>
+                </div>
+                <v-chart v-if="hasWeeklyData" :option="weeklyChartOption" autoresize style="height: 240px; width: 100%;" />
+                <div v-else class="text-center py-4 text-muted">Belum ada data grafik mingguan.</div>
+              </ion-card-content>
+            </ion-card>
+          </div>
+          <div class="col-12 col-sm-6 col-lg-4">
+            <ion-card class="mobile-card m-0 h-100">
+              <ion-card-content class="container-padded">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <h6 class="fw-bold text-dark mb-0">Trend Pengeluaran Bulanan</h6>
+                  <span class="badge bg-light text-muted border small">6 Bulan Terakhir</span>
+                </div>
+                <v-chart v-if="hasMonthlyData" :option="monthlyChartOption" autoresize style="height: 240px; width: 100%;" />
+                <div v-else class="text-center py-4 text-muted">Belum ada data bulanan.</div>
+              </ion-card-content>
+            </ion-card>
+          </div>
+          <div class="col-12 col-sm-6 col-lg-4">
+            <ion-card class="mobile-card m-0 h-100">
+              <ion-card-content class="container-padded">
+                <div class="d-flex justify-content-between align-items-center mb-2 gap-2">
+                  <h6 class="fw-bold text-dark mb-0">Porsi Kategori</h6>
+                  <AppSelect
+                    v-model.number="categoryPeriodMonths"
+                    size="sm"
+                    select-class="w-auto"
+                    no-margin
+                    :options="[
+                      { label: '1 Bulan', value: 1 },
+                      { label: '3 Bulan', value: 3 },
+                      { label: '6 Bulan', value: 6 },
+                      { label: '1 Tahun', value: 12 }
+                    ]"
+                  />
+                </div>
+                <div style="min-height: 240px;" class="d-flex flex-column justify-content-center">
+                  <v-chart v-if="hasDonutData" :option="donutChartOption" autoresize style="height: 240px; width: 100%;" />
+                  <div v-else class="text-center py-5 text-muted">Belum ada pengeluaran dalam {{ categoryPeriodMonths }} bulan terakhir untuk dianalisa.</div>
+                </div>
+              </ion-card-content>
+            </ion-card>
+          </div>
+        </div>
 
       </div>
 
       <!-- RIWAYAT & DETAIL TAB -->
-      <div v-show="activeTab === 'riwayat'" class="ion-padding">
+      <div v-show="activeTab === 'riwayat'">
         <!-- Search & Filter Controls -->
-        <div class="mobile-card p-3 mb-3 mx-3">
+        <div class="mobile-card p-3 mb-3">
           <div class="row g-2">
             <div class="col-12 col-md-4">
               <SearchInput 
@@ -198,8 +191,8 @@
         </div>
 
         <!-- Expenses List Grid -->
-        <div v-if="filteredExpenses.length" class="row mx-2 mb-2">
-          <div v-for="expense in displayedExpenses" :key="expense.id" class="col-12 col-sm-6 col-lg-4 g-2 m-0 mb-1 px-2">
+        <div v-if="filteredExpenses.length" class="row g-2 mb-2">
+          <div v-for="expense in displayedExpenses" :key="expense.id" class="col-12 col-sm-6 col-lg-4">
             <div class="mobile-card-sm h-100 d-flex align-items-center justify-content-between p-2">
               <div class="d-flex flex-column" style="flex: 1; min-width: 0;">
                 <div class="d-flex align-items-center gap-1 mb-1 flex-wrap">

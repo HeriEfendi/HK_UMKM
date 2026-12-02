@@ -33,7 +33,7 @@
       </template>
     </AppModalHeader>
 
-    <ion-content class="modal-content" :style="noteColorStyle">
+    <ion-content class="note-editor-content" :style="noteColorStyle">
       <div
         class="form-container p-3 max-w-700 mx-auto"
         :style="{ backgroundColor: noteColorHex, minHeight: '100%' }"

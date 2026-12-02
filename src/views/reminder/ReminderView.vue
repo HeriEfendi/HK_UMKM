@@ -17,15 +17,15 @@
       </template>
 
       <!-- Search + filter -->
-      <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-lg-between mt-1">
-        <div class="w-100 px-3 py-1">
-          <SearchInput 
-            v-model="searchQuery" 
-            placeholder="Cari pengingat..." 
-            size="sm" 
-          />
-        </div>
-        <div class="mx-2 my-2">
+      <div class="px-3 pt-1 pb-3">
+        <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-lg-between gap-2">
+          <div class="w-100 search-container">
+            <SearchInput 
+              v-model="searchQuery" 
+              placeholder="Cari pengingat..." 
+              size="sm" 
+            />
+          </div>
           <AppFilterChips
             v-model="activeFilter"
             size="sm"
@@ -38,22 +38,20 @@
 
     <ion-content class="app-content-wrap">
       <!-- Metric cards -->
-      <ion-grid class="mx-2 mt-2 mb-3">
-        <ion-row class="g-2">
-          <ion-col size="6" size-sm="3">
-            <MetricCard title="Total" :value="reminders.length" color="primary" />
-          </ion-col>
-          <ion-col size="6" size-sm="3">
-            <MetricCard title="Hari Ini" :value="todayCount" color="warning" />
-          </ion-col>
-          <ion-col size="6" size-sm="3">
-            <MetricCard title="7 Hari" :value="week7Count" color="success" />
-          </ion-col>
-          <ion-col size="6" size-sm="3">
-            <MetricCard title="Berulang" :value="recurringCount" color="info" />
-          </ion-col>
-        </ion-row>
-      </ion-grid>
+      <div class="row g-2 mb-3">
+        <div class="col-6 col-sm-3">
+          <MetricCard title="Total" :value="reminders.length" color="primary" />
+        </div>
+        <div class="col-6 col-sm-3">
+          <MetricCard title="Hari Ini" :value="todayCount" color="warning" />
+        </div>
+        <div class="col-6 col-sm-3">
+          <MetricCard title="7 Hari" :value="week7Count" color="success" />
+        </div>
+        <div class="col-6 col-sm-3">
+          <MetricCard title="Berulang" :value="recurringCount" color="info" />
+        </div>
+      </div>
 
       <!-- Empty -->
       <EmptyState
@@ -67,10 +65,10 @@
       />
 
       <!-- List -->
-      <ion-grid v-else class="mx-2">
-        <ion-row>
-          <ion-col v-for="r in displayedReminders" :key="r.id" size="12" size-sm="6" size-lg="4">
-            <ion-card class="mobile-card m-0 mb-3 h-100 reminder-card" :class="getUrgencyClass(r)">
+      <div v-else>
+        <div class="row g-2">
+          <div v-for="r in displayedReminders" :key="r.id" class="col-12 col-sm-6 col-lg-4">
+            <ion-card class="mobile-card m-0 h-100 reminder-card" :class="getUrgencyClass(r)">
               <ion-card-header class="mobile-card-header">
                 <div class="mobile-card-top">
                   <div class="d-flex align-items-center gap-2 flex-wrap">
@@ -111,8 +109,8 @@
                 <div v-if="r.notes" class="mt-2 text-muted" style="font-size:0.83rem;font-style:italic;">"{{ r.notes }}"</div>
               </ion-card-content>
             </ion-card>
-          </ion-col>
-        </ion-row>
+          </div>
+        </div>
 
         <LoadMoreFooter
           :has-more="hasMoreReminders"
@@ -121,7 +119,7 @@
           item-name="pengingat"
           @load-more="loadMoreReminders"
         />
-      </ion-grid>
+      </div>
     </ion-content>
 
     <!-- ── FORM MODAL ───────────────────────────────────────── -->

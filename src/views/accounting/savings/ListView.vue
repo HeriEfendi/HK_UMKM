@@ -37,8 +37,8 @@
 
       <div v-else>
         <!-- ==================== TAB 1: ACCOUNTS LIST ==================== -->
-        <div v-if="activeTab === 'akun'" class="ion-padding">
-          <div class="d-flex justify-content-between align-items-center mb-3 mx-3">
+        <div v-if="activeTab === 'akun'">
+          <div class="d-flex justify-content-between align-items-center mb-3">
             <h6 class="fw-bold text-dark m-0">Rekening & Aset Anda</h6>
             <AppButton variant="primary" size="sm" :icon="addOutline" @click="openAccountModal()">
               Tambah Akun
@@ -46,7 +46,7 @@
           </div>
 
           <!-- Total Wealth Banner -->
-          <div class="mobile-card p-4 mb-4 bg-teal text-white border-0 shadow-lg position-relative overflow-hidden mx-3">
+          <div class="mobile-card p-4 mb-3 bg-teal text-white border-0 shadow-lg position-relative overflow-hidden">
             <div style="position: absolute; right: -20px; bottom: -20px; font-size: 6rem; opacity: 0.15;">
               <ion-icon :icon="walletOutline" />
             </div>
@@ -59,9 +59,9 @@
           </div>
 
           <!-- Accounts Cards Grid -->
-          <div class="row mx-0 mb-2">
-            <div v-for="acc in accountsWithBalance" :key="acc.id" class="col-12 col-sm-6 col-lg-4 g-0 m-0 mb-3">
-              <div class="mobile-card container-padded h-100 border-start border-4" :class="getCategoryBorderClass(acc.category)">
+          <div class="row g-2 mb-3">
+            <div v-for="acc in accountsWithBalance" :key="acc.id" class="col-12 col-sm-6 col-lg-4">
+              <div class="mobile-card container-padded m-0 h-100 border-start border-4" :class="getCategoryBorderClass(acc.category)">
                 <div class="d-flex justify-content-between align-items-start">
                   <div>
                     <span class="pill-badge mb-1 d-inline-block text-xs" :class="getCategoryBadgeClass(acc.category)">{{ acc.category }}</span>
@@ -99,9 +99,9 @@
         </div>
 
         <!-- ==================== TAB 2: TRANSACTIONS LIST ==================== -->
-        <div v-show="activeTab === 'mutasi'" class="ion-padding">
+        <div v-show="activeTab === 'mutasi'">
           <!-- Filters & Search -->
-          <div class="mobile-card p-3 mb-3 mx-3">
+          <div class="mobile-card p-3 mb-3">
             <div class="row g-2">
               <div class="col-12 col-md-4">
                 <SearchInput v-model="filterSearch" placeholder="Cari deskripsi mutasi..." size="sm" />
@@ -128,7 +128,7 @@
           </div>
 
           <!-- Transaction Items -->
-          <div v-for="tx in displayedTransactions" :key="tx.id" class="mobile-card p-3 mx-3 mb-3 border-start border-4" :class="tx.type === 'DEPOSIT' ? 'border-success' : 'border-danger'">
+          <div v-for="tx in displayedTransactions" :key="tx.id" class="mobile-card p-3 mb-3 border-start border-4" :class="tx.type === 'DEPOSIT' ? 'border-success' : 'border-danger'">
             <div class="d-flex justify-content-between align-items-center">
               <div>
                 <div class="d-flex align-items-center gap-2">
@@ -169,11 +169,15 @@
         </div>
 
         <!-- ==================== TAB 3: ANALYTICS & REPORTS ==================== -->
-        <div v-show="activeTab === 'analisa'" class="ion-padding">
+        <div v-show="activeTab === 'analisa'">
           <!-- Quick Statistics -->
-          <div class="project-actions d-grid gap-2 mx-2 mb-3">
-            <MetricCard title="Setoran Bulan Ini" :value="formatPrice(stats.depositsThisMonth)" color="success" />
-            <MetricCard title="Penarikan Bulan Ini" :value="formatPrice(stats.withdrawalsThisMonth)" color="danger" />
+          <div class="row g-2 mb-3">
+            <div class="col-6">
+              <MetricCard title="Setoran Bulan Ini" :value="formatPrice(stats.depositsThisMonth)" color="success" />
+            </div>
+            <div class="col-6">
+              <MetricCard title="Penarikan Bulan Ini" :value="formatPrice(stats.withdrawalsThisMonth)" color="danger" />
+            </div>
           </div>
 
           <!-- Trend Area Chart -->
@@ -201,8 +205,8 @@
         :title="editingAccount ? 'Edit Akun Tabungan' : 'Tambah Akun Tabungan'"
         @close="showAccountModal = false"
       />
-      <ion-content class="app-content-wrap ion-padding">
-        <div class="form-stack px-2">
+      <ion-content class="app-content-wrap">
+        <div class="form-stack">
           <AppInput
             v-model="accountForm.name"
             label="Nama Akun / Bank"
@@ -300,8 +304,8 @@
     <!-- Modal 3: Transfer Between Accounts -->
     <ion-modal :is-open="showTransferModal" @didDismiss="showTransferModal = false">
       <AppModalHeader title="Transfer Antar Rekening" @close="showTransferModal = false" />
-      <ion-content class="app-content-wrap ion-padding">
-        <div class="form-stack px-2">
+      <ion-content class="app-content-wrap">
+        <div class="form-stack">
           <AppSelect
             v-model="transferForm.fromAccountId"
             label="Dari Rekening / Akun"

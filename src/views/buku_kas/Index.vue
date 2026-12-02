@@ -254,7 +254,7 @@ onIonViewWillEnter(fetchProjects)
       </template>
 
       <!-- Search & Filters Segment -->
-      <div class="px-3 py-1 pb-2">
+      <div class="px-3 pt-1 pb-3">
         <SearchInput 
           v-model="searchQuery" 
           placeholder="Cari buku kas..." 
@@ -280,34 +280,32 @@ onIonViewWillEnter(fetchProjects)
     </AppPageHeader>
 
     <ion-content fullscreen class="app-content-wrap">
-        <ion-grid class="mx-2">
-          <ion-row class="g-2">
-            <ion-col size="6" size-sm="4" size-md="3">
-              <MetricCard 
-                title="Total Modal" 
-                :value="formatCurrency(totalDepositsAll)" 
-                color="success" 
-                :icon="trendingUpOutline" 
-              />
-            </ion-col>
-            <ion-col size="6" size-sm="4" size-md="3">
-              <MetricCard 
-                title="Total Pengeluaran" 
-                :value="formatCurrency(totalExpensesAll)" 
-                color="danger" 
-                :icon="trendingDownOutline" 
-              />
-            </ion-col>
-            <ion-col size="12" size-sm="4" size-md="6" size-lg="3">
-              <MetricCard 
-                title="Total Sisa Saldo" 
-                :value="formatCurrency(totalBalanceAll)" 
-                :color="totalBalanceAll >= 0 ? 'primary' : 'danger'" 
-                :icon="pieChartOutline" 
-              />
-            </ion-col>
-          </ion-row>
-        </ion-grid>
+        <div class="row g-2 mb-3">
+          <div class="col-6 col-md-4">
+            <MetricCard 
+              title="Total Modal" 
+              :value="formatCurrency(totalDepositsAll)" 
+              color="success" 
+              :icon="trendingUpOutline" 
+            />
+          </div>
+          <div class="col-6 col-md-4">
+            <MetricCard 
+              title="Total Pengeluaran" 
+              :value="formatCurrency(totalExpensesAll)" 
+              color="danger" 
+              :icon="trendingDownOutline" 
+            />
+          </div>
+          <div class="col-12 col-md-4">
+            <MetricCard 
+              title="Total Sisa Saldo" 
+              :value="formatCurrency(totalBalanceAll)" 
+              :color="totalBalanceAll >= 0 ? 'primary' : 'danger'" 
+              :icon="pieChartOutline" 
+            />
+          </div>
+        </div>
 
         <div v-if="loading" class="loading-state">
           <ion-spinner />
@@ -324,10 +322,10 @@ onIonViewWillEnter(fetchProjects)
           @action="dialogCreate = true"
         />
 
-        <ion-grid v-else class="mx-2">
-          <ion-row>
-            <ion-col v-for="project in displayedProjects" :key="project.id" size="12" size-sm="6" size-lg="4">
-              <ion-card class="mobile-card m-0 mb-3" @click="goToDetail(project.id)">
+        <div v-else>
+          <div class="row g-2">
+            <div v-for="project in displayedProjects" :key="project.id" class="col-12 col-sm-6 col-lg-4">
+              <ion-card class="mobile-card m-0 h-100" @click="goToDetail(project.id)">
                 <ion-card-header>
                   <div class="mobile-card-top">
                     <span v-if="project" class="pill-badge" :class="getStatusColor(project.status)">{{ project.status }}</span>
@@ -366,8 +364,8 @@ onIonViewWillEnter(fetchProjects)
                   </div>
                 </ion-card-content>
               </ion-card>
-            </ion-col>
-          </ion-row>
+            </div>
+          </div>
 
           <LoadMoreFooter
             :has-more="hasMoreProjects"
@@ -376,7 +374,7 @@ onIonViewWillEnter(fetchProjects)
             item-name="buku kas"
             @load-more="loadMoreProjects"
           />
-        </ion-grid>
+        </div>
         <AppToast 
           :is-open="snackbar.show" 
           :message="snackbar.text" 
