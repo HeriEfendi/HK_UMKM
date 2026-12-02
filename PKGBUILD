@@ -3,7 +3,7 @@
 
 pkgname=hk-umkm-bin
 _pkgname=hk-umkm
-pkgver=0.24.1
+pkgver=0.24.2
 pkgrel=1
 pkgdesc="Aplikasi Kasir & Pembukuan UMKM (Vue + Tauri)"
 arch=('x86_64')
