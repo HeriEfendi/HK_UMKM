@@ -79,7 +79,8 @@
             <AppButton variant="light" to="/expenses">Batal</AppButton>
             <AppButton
               variant="primary"
-              :disabled="!form.description || form.amount <= 0 || compressing"
+              :loading="submitting"
+              :disabled="!form.description?.trim() || Number(form.amount || 0) <= 0 || compressing || submitting"
               @click="onSubmit"
             >
               {{ isEdit ? 'Simpan Perubahan' : 'Simpan' }}
@@ -105,7 +106,7 @@ import { computed, ref, onBeforeUnmount } from 'vue'
 import { onIonViewWillEnter } from '@ionic/vue'
 import { useRoute, useRouter } from 'vue-router'
 import { expensesRepo, savingAccountsRepo, savingTransactionsRepo, expenseAttachmentsRepo } from '../../../db/repositories'
-import { showAlert } from '../../../composables/useAppDialog'
+import { showAlert, showAppToast } from '../../../composables/useAppDialog'
 import {
   IonPage,
   IonContent,
@@ -132,8 +133,20 @@ export default {
     const route = useRoute()
     const router = useRouter()
     const loaded = ref(false)
+    const submitting = ref(false)
     const accounts = ref([])
+    const accountBalances = ref({})
     const attachmentFieldRef = ref(null)
+
+    const getLocalDateStr = (d = new Date()) => {
+      const y = d.getFullYear()
+      const m = String(d.getMonth() + 1).padStart(2, '0')
+      const day = String(d.getDate()).padStart(2, '0')
+      return `${y}-${m}-${day}`
+    }
+
+    const formatPrice = (price) =>
+      new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(Number(price || 0))
 
     const attachmentBlob = ref(null)
     const attachmentMime = ref('image/webp')
@@ -166,7 +179,7 @@ export default {
     const form = ref({
       description: '',
       amount: null,
-      date: new Date().toISOString().slice(0, 10),
+      date: getLocalDateStr(),
       category: 'Makanan & Minuman',
       accountId: null,
       savingTxId: null
@@ -174,7 +187,10 @@ export default {
 
     const accountOptions = computed(() => [
       { label: '-- Tanpa Potong Saldo (Hanya Catat) --', value: null },
-      ...accounts.value.map((acc) => ({ label: acc.name, value: acc.id }))
+      ...accounts.value.map((acc) => ({
+        label: `${acc.name} (${formatPrice(accountBalances.value[acc.id] || 0)})`,
+        value: acc.id
+      }))
     ])
 
     const isEdit = computed(() => Boolean(route.params.id))
@@ -265,7 +281,7 @@ export default {
       form.value = {
         description: '',
         amount: null,
-        date: new Date().toISOString().slice(0, 10),
+        date: getLocalDateStr(),
         category: 'Makanan & Minuman',
         accountId: null,
         savingTxId: null
@@ -277,7 +293,19 @@ export default {
     const load = async () => {
       loaded.value = false
       try {
-        accounts.value = await savingAccountsRepo.getAll()
+        const [accList, txList] = await Promise.all([
+          savingAccountsRepo.getAll(),
+          savingTransactionsRepo.getAll()
+        ])
+        const balances = {}
+        accList.forEach((a) => { balances[a.id] = 0 })
+        txList.forEach((tx) => {
+          if (balances[tx.accountId] === undefined) balances[tx.accountId] = 0
+          if (tx.type === 'DEPOSIT') balances[tx.accountId] += Number(tx.amount || 0)
+          else if (tx.type === 'WITHDRAWAL') balances[tx.accountId] -= Number(tx.amount || 0)
+        })
+        accounts.value = accList
+        accountBalances.value = balances
 
         if (!isEdit.value) {
           resetForm()
@@ -291,7 +319,7 @@ export default {
         form.value = {
           description: data.description || '',
           amount: data.amount || 0,
-          date: (data.date || new Date().toISOString()).slice(0, 10),
+          date: (data.date || getLocalDateStr()).slice(0, 10),
           category: data.category || 'Lain-lain',
           accountId: data.accountId || null,
           savingTxId: data.savingTxId || null
@@ -318,10 +346,20 @@ export default {
     }
 
     const onSubmit = async () => {
+      if (submitting.value) return
+      const desc = String(form.value.description || '').trim()
+      const amt = Number(form.value.amount || 0)
+      if (!desc || !Number.isFinite(amt) || amt <= 0) {
+        showAppToast('Deskripsi dan jumlah pengeluaran wajib diisi dengan benar!', 'warning')
+        return
+      }
+      submitting.value = true
+
       const payload = {
         ...form.value,
+        description: desc,
         category: String(form.value.category || '').trim() || 'Lain-lain',
-        amount: Number(form.value.amount),
+        amount: amt,
         accountId: form.value.accountId ? Number(form.value.accountId) : null,
         hasAttachment: Boolean(attachmentBlob.value)
       }
@@ -334,12 +372,23 @@ export default {
 
           if (payload.savingTxId) {
             if (payload.accountId) {
-              await savingTransactionsRepo.update(payload.savingTxId, {
+              const updatedCount = await savingTransactionsRepo.update(payload.savingTxId, {
                 accountId: payload.accountId,
                 amount: payload.amount,
                 date: payload.date,
                 description: `Pengeluaran: ${payload.description}`
               })
+              if (!updatedCount) {
+                const tx = await savingTransactionsRepo.add({
+                  accountId: payload.accountId,
+                  type: 'WITHDRAWAL',
+                  amount: payload.amount,
+                  date: payload.date,
+                  category: 'Pengeluaran',
+                  description: `Pengeluaran: ${payload.description}`
+                })
+                payload.savingTxId = tx.id
+              }
             } else {
               await savingTransactionsRepo.delete(payload.savingTxId)
               payload.savingTxId = null
@@ -395,10 +444,13 @@ export default {
           }
         }
 
+        showAppToast(isEdit.value ? 'Perubahan pengeluaran disimpan!' : 'Pengeluaran berhasil dicatat!', 'success')
         await router.push('/expenses')
       } catch (err) {
         console.error('Failed to save expense:', err)
         await showAlert({ title: 'Gagal Menyimpan', message: 'Gagal menyimpan pengeluaran: ' + err.message, variant: 'danger' })
+      } finally {
+        submitting.value = false
       }
     }
 
@@ -412,6 +464,7 @@ export default {
       form,
       onSubmit,
       loaded,
+      submitting,
       isEdit,
       categories,
       accountOptions,

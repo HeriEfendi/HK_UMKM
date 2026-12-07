@@ -121,11 +121,19 @@
               no-margin
             />
 
+            <AppSelect
+              v-model="form.accountId"
+              :label="debt?.type === 'receivable' ? 'Simpan Dana Diterima ke Rekening (Opsional)' : 'Potong Dana dari Rekening (Opsional)'"
+              :options="accountOptions"
+              no-margin
+            />
+
             <AppButton
               variant="primary"
               block
               :icon="checkmarkCircleOutline"
-              :disabled="!form.amount || form.amount <= 0 || form.amount > remainingAmount"
+              :loading="submitting"
+              :disabled="!form.amount || form.amount <= 0 || form.amount > remainingAmount || submitting"
               @click="submitPayment"
             >
               Simpan Pembayaran Cicilan
@@ -197,8 +205,8 @@ import {
   cashOutline, checkmarkCircleOutline, checkmarkDoneOutline,
   calendarOutline, receiptOutline, trashOutline
 } from 'ionicons/icons'
-import { debtsRepo } from '../../../db/repositories'
-import { showConfirm } from '../../../composables/useAppDialog'
+import { debtsRepo, savingAccountsRepo, savingTransactionsRepo } from '../../../db/repositories'
+import { showAppToast, showConfirm } from '../../../composables/useAppDialog'
 
 export default {
   name: 'DebtPaymentModal',
@@ -215,11 +223,47 @@ export default {
   },
   emits: ['update:isOpen', 'saved'],
   setup(props, { emit }) {
+    const submitting = ref(false)
+    const accounts = ref([])
+    const accountBalances = ref({})
+
+    const getLocalDateStr = (d = new Date()) => {
+      const y = d.getFullYear()
+      const m = String(d.getMonth() + 1).padStart(2, '0')
+      const day = String(d.getDate()).padStart(2, '0')
+      return `${y}-${m}-${day}`
+    }
+
     const form = reactive({
       amount: null,
-      date: new Date().toISOString().slice(0, 10),
-      notes: ''
+      date: getLocalDateStr(),
+      notes: '',
+      accountId: null
     })
+
+    const accountOptions = computed(() => [
+      { label: '-- Tidak Dicatat ke Tabungan --', value: null },
+      ...accounts.value.map((acc) => ({
+        label: `${acc.name} (${formatPrice(accountBalances.value[acc.id] || 0)})`,
+        value: acc.id
+      }))
+    ])
+
+    const loadAccounts = async () => {
+      const [accList, txList] = await Promise.all([
+        savingAccountsRepo.getAll().catch(() => []),
+        savingTransactionsRepo.getAll().catch(() => [])
+      ])
+      const balances = {}
+      accList.forEach((a) => { balances[a.id] = 0 })
+      txList.forEach((tx) => {
+        if (balances[tx.accountId] === undefined) balances[tx.accountId] = 0
+        if (tx.type === 'DEPOSIT') balances[tx.accountId] += Number(tx.amount || 0)
+        else if (tx.type === 'WITHDRAWAL') balances[tx.accountId] -= Number(tx.amount || 0)
+      })
+      accounts.value = accList
+      accountBalances.value = balances
+    }
 
     const quickChips = computed(() => {
       const remaining = remainingAmount.value
@@ -259,13 +303,15 @@ export default {
 
     const resetForm = () => {
       form.amount = null
-      form.date = new Date().toISOString().slice(0, 10)
+      form.date = getLocalDateStr()
       form.notes = ''
+      form.accountId = null
     }
 
-    watch(() => props.isOpen, (open) => {
+    watch(() => props.isOpen, async (open) => {
       if (open) {
         resetForm()
+        await loadAccounts()
         if (props.debt?.installmentAmount && props.debt.installmentAmount <= remainingAmount.value) {
           form.amount = props.debt.installmentAmount
         }
@@ -304,62 +350,105 @@ export default {
     }
 
     const submitPayment = async () => {
-      if (!form.amount || form.amount <= 0 || !props.debt) return
+      if (submitting.value || !form.amount || form.amount <= 0 || !props.debt) return
+      submitting.value = true
+      try {
+        const payAmount = Math.min(Number(form.amount), remainingAmount.value)
+        const payDate = form.date || getLocalDateStr()
+        const isReceivable = props.debt.type === 'receivable'
+        let savingTxId = null
+        if (form.accountId) {
+          const tx = await savingTransactionsRepo.add({
+            accountId: Number(form.accountId),
+            type: isReceivable ? 'DEPOSIT' : 'WITHDRAWAL',
+            amount: payAmount,
+            date: payDate,
+            category: isReceivable ? 'Pelunasan Piutang' : 'Cicilan Utang',
+            description: `${isReceivable ? 'Terima piutang dari' : 'Bayar utang ke'} ${props.debt.lender}${form.notes ? ` - ${form.notes}` : ''}`
+          })
+          savingTxId = tx.id
+        }
 
-      const payAmount = Math.min(Number(form.amount), remainingAmount.value)
-      const rawDebt = JSON.parse(JSON.stringify(props.debt))
-      const newInstallment = {
-        id: Date.now(),
-        amount: payAmount,
-        date: form.date || new Date().toISOString().slice(0, 10),
-        notes: form.notes || 'Pembayaran Cicilan'
-      }
+        const rawDebt = JSON.parse(JSON.stringify(props.debt))
+        const newInstallment = {
+          id: Date.now(),
+          amount: payAmount,
+          date: payDate,
+          notes: form.notes || 'Pembayaran Cicilan',
+          savingTxId
+        }
 
-      const existingInstallments = Array.isArray(rawDebt.installments) ? rawDebt.installments : []
-      const updatedInstallments = [...existingInstallments, newInstallment]
-      const newPaidAmount = updatedInstallments.reduce((sum, item) => sum + Number(item.amount || 0), 0)
-      const newStatus = newPaidAmount >= totalAmount.value ? 'Lunas' : 'Belum Lunas'
+        const existingInstallments = Array.isArray(rawDebt.installments) ? rawDebt.installments : []
+        const updatedInstallments = [...existingInstallments, newInstallment]
+        const newPaidAmount = updatedInstallments.reduce((sum, item) => sum + Number(item.amount || 0), 0)
+        const newStatus = newPaidAmount >= totalAmount.value ? 'Lunas' : 'Belum Lunas'
 
-      const updatedDebt = {
-        ...rawDebt,
-        installments: updatedInstallments,
-        paidAmount: newPaidAmount,
-        status: newStatus
-      }
+        const updatedDebt = {
+          ...rawDebt,
+          installments: updatedInstallments,
+          paidAmount: newPaidAmount,
+          status: newStatus
+        }
 
-      await debtsRepo.update(props.debt.id, updatedDebt)
-      resetForm()
-      emit('saved')
-      if (newPaidAmount >= totalAmount.value) {
-        closeModal()
+        await debtsRepo.update(props.debt.id, updatedDebt)
+        resetForm()
+        showAppToast('Pembayaran cicilan berhasil dicatat!', 'success')
+        emit('saved')
+        if (newPaidAmount >= totalAmount.value) {
+          closeModal()
+        }
+      } finally {
+        submitting.value = false
       }
     }
 
     const payFullDirectly = async () => {
-      if (!props.debt || remainingAmount.value <= 0) return
+      if (submitting.value || !props.debt || remainingAmount.value <= 0) return
+      submitting.value = true
+      try {
+        const payAmount = remainingAmount.value
+        const payDate = getLocalDateStr()
+        const isReceivable = props.debt.type === 'receivable'
+        let savingTxId = null
+        if (form.accountId) {
+          const tx = await savingTransactionsRepo.add({
+            accountId: Number(form.accountId),
+            type: isReceivable ? 'DEPOSIT' : 'WITHDRAWAL',
+            amount: payAmount,
+            date: payDate,
+            category: isReceivable ? 'Pelunasan Piutang' : 'Pelunasan Utang',
+            description: `Pelunasan penuh ${isReceivable ? 'dari' : 'ke'} ${props.debt.lender}`
+          })
+          savingTxId = tx.id
+        }
 
-      const rawDebt = JSON.parse(JSON.stringify(props.debt))
-      const newInstallment = {
-        id: Date.now(),
-        amount: remainingAmount.value,
-        date: new Date().toISOString().slice(0, 10),
-        notes: 'Pelunasan Penuh Sisa Utang'
+        const rawDebt = JSON.parse(JSON.stringify(props.debt))
+        const newInstallment = {
+          id: Date.now(),
+          amount: payAmount,
+          date: payDate,
+          notes: 'Pelunasan Penuh Sisa Utang',
+          savingTxId
+        }
+
+        const existingInstallments = Array.isArray(rawDebt.installments) ? rawDebt.installments : []
+        const updatedInstallments = [...existingInstallments, newInstallment]
+        const newPaidAmount = updatedInstallments.reduce((sum, item) => sum + Number(item.amount || 0), 0)
+
+        const updatedDebt = {
+          ...rawDebt,
+          installments: updatedInstallments,
+          paidAmount: newPaidAmount,
+          status: 'Lunas'
+        }
+
+        await debtsRepo.update(props.debt.id, updatedDebt)
+        showAppToast('Tagihan berhasil dilunasi!', 'success')
+        emit('saved')
+        closeModal()
+      } finally {
+        submitting.value = false
       }
-
-      const existingInstallments = Array.isArray(rawDebt.installments) ? rawDebt.installments : []
-      const updatedInstallments = [...existingInstallments, newInstallment]
-      const newPaidAmount = updatedInstallments.reduce((sum, item) => sum + Number(item.amount || 0), 0)
-
-      const updatedDebt = {
-        ...rawDebt,
-        installments: updatedInstallments,
-        paidAmount: newPaidAmount,
-        status: 'Lunas'
-      }
-
-      await debtsRepo.update(props.debt.id, updatedDebt)
-      emit('saved')
-      closeModal()
     }
 
     const deleteInstallment = async (instId) => {
@@ -373,6 +462,10 @@ export default {
 
       const rawDebt = JSON.parse(JSON.stringify(props.debt))
       const existingInstallments = Array.isArray(rawDebt.installments) ? rawDebt.installments : []
+      const targetInst = existingInstallments.find((item, idx) => (item.id ? item.id === instId : idx === instId))
+      if (targetInst?.savingTxId) {
+        await savingTransactionsRepo.delete(targetInst.savingTxId)
+      }
       const updatedInstallments = existingInstallments.filter((item, idx) => {
         if (item.id) return item.id !== instId
         return idx !== instId
@@ -388,11 +481,12 @@ export default {
       }
 
       await debtsRepo.update(props.debt.id, updatedDebt)
+      showAppToast('Catatan cicilan dihapus.', 'warning')
       emit('saved')
     }
 
     return {
-      form, totalAmount, paidAmount, remainingAmount, isPaid, progressPercentage,
+      form, accountOptions, submitting, totalAmount, paidAmount, remainingAmount, isPaid, progressPercentage,
       installmentsList, quickChips, closeModal, formatPrice, formatDate,
       getScheduleText, submitPayment, payFullDirectly, deleteInstallment,
       cashOutline, checkmarkCircleOutline, checkmarkDoneOutline,

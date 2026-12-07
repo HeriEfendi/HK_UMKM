@@ -441,8 +441,15 @@ export default {
         const lowStockItems = allProducts.filter(p => p.stock !== null && p.stock !== undefined && p.stock <= 10)
 
         const allSales = await salesRepo.getAll().catch(() => [])
-        const todayStr = new Date().toISOString().slice(0, 10)
-        const todaySales = allSales.filter(s => s.createdAt && s.createdAt.startsWith(todayStr))
+        const nowLocal = new Date()
+        const todayStr = `${nowLocal.getFullYear()}-${String(nowLocal.getMonth() + 1).padStart(2, '0')}-${String(nowLocal.getDate()).padStart(2, '0')}`
+        const toLocalIsoDate = (val) => {
+          if (!val) return ''
+          const dt = new Date(val)
+          if (isNaN(dt.getTime())) return String(val).slice(0, 10)
+          return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`
+        }
+        const todaySales = allSales.filter(s => s.createdAt && toLocalIsoDate(s.createdAt) === todayStr)
         const salesToday = todaySales.reduce((sum, s) => sum + Number(s.totalAmount || 0), 0)
         const profitToday = todaySales.reduce((sum, s) => {
           if (s.profit !== undefined) return sum + Number(s.profit)
@@ -454,8 +461,10 @@ export default {
         const activeDebts = allDebts.filter(d => d.status !== 'Lunas' && d.status !== 'Paid')
         const dueDebts = activeDebts.filter(d => {
           if (!d.dueDate) return false
-          const diffMs = new Date(d.dueDate).getTime() - new Date().getTime()
-          const diffDays = Math.round(diffMs / (1000 * 60 * 60 * 24))
+          const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(d.dueDate))
+          const due = m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : new Date(d.dueDate)
+          const todayMid = new Date(nowLocal.getFullYear(), nowLocal.getMonth(), nowLocal.getDate())
+          const diffDays = Math.round((due.getTime() - todayMid.getTime()) / (1000 * 60 * 60 * 24))
           return diffDays <= 7
         })
 
@@ -524,7 +533,9 @@ export default {
 
     function formatPopupDate(r) {
       const d = getNextOccurrence(r) ?? r.date
-      return new Date(d).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' })
+      const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(d))
+      const dt = m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : new Date(d)
+      return dt.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' })
     }
 
     onIonViewWillEnter(fetchCounts)

@@ -298,7 +298,7 @@
 <script>
 import { ref, computed, defineAsyncComponent, watch, nextTick } from 'vue'
 import { onIonViewWillEnter, IonPage, IonContent, IonHeader, IonToolbar, IonTitle, IonButton, IonIcon, IonButtons, IonSegment, IonSegmentButton, IonLabel, IonGrid, IonRow, IonCol, IonCard, IonCardContent, IonModal, IonInfiniteScroll, IonInfiniteScrollContent } from '@ionic/vue';
-import { showAlert, showConfirm } from '../../../composables/useAppDialog'
+import { showAlert, showAppToast, showConfirm } from '../../../composables/useAppDialog'
 import { addOutline, trashOutline, pencilOutline, createOutline, documentAttachOutline, closeOutline, receiptOutline } from 'ionicons/icons';
 import { expensesRepo, savingAccountsRepo, savingTransactionsRepo, expenseAttachmentsRepo } from '../../../db/repositories'
 import { db } from '../../../db/schema'
@@ -424,14 +424,16 @@ export default {
 
     const saveBudget = async () => {
       const val = Number(budgetDraft.value || 0)
-      if (val > 0) {
-        await db.table('ceklok_settings').put({
-          key: 'expense_budget',
-          value: val,
-          updatedAt: new Date().toISOString()
-        })
-        budget.value = val
+      if (!Number.isFinite(val) || val <= 0) {
+        showAppToast('Limit anggaran harus lebih dari Rp 0!', 'warning')
+        return
       }
+      await db.table('ceklok_settings').put({
+        key: 'expense_budget',
+        value: val,
+        updatedAt: new Date().toISOString()
+      })
+      budget.value = val
       await db.table('ceklok_settings').put({
         key: 'expense_budget_categories',
         value: [...budgetCategoriesDraft.value],
@@ -439,6 +441,7 @@ export default {
       })
       budgetCategories.value = [...budgetCategoriesDraft.value]
       editingBudget.value = false
+      showAppToast('Anggaran bulanan berhasil diperbarui!', 'success')
     }
 
     const onDelete = async (id) => {
@@ -458,18 +461,31 @@ export default {
         await expensesRepo.delete(id)
         await expenseAttachmentsRepo.deleteByExpenseId(id)
         await fetchAll()
+        showAppToast('Pengeluaran berhasil dihapus.', 'warning')
       } catch (err) {
         console.error('Failed to delete expense:', err)
+        showAppToast('Gagal menghapus pengeluaran.', 'danger')
       }
+    }
+
+    const parseLocalDate = (dateStr) => {
+      if (!dateStr) return new Date(0)
+      const str = String(dateStr).trim()
+      const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(str)
+      if (match) {
+        return new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]))
+      }
+      const parsed = new Date(str)
+      return isNaN(parsed.getTime()) ? new Date(0) : parsed
     }
 
     const formatPrice = (price) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(Number(price || 0))
     const formatDate = (d) => d ? new Date(d).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : '-'
 
     const summary = computed(() => {
-      const total = (from) => expenses.value.filter(e => new Date(e.date) >= from).reduce((sum, e) => sum + Number(e.amount || 0), 0)
+      const total = (from) => expenses.value.filter(e => parseLocalDate(e.date) >= from).reduce((sum, e) => sum + Number(e.amount || 0), 0)
       const budgetTotal = (from) => expenses.value
-        .filter(e => new Date(e.date) >= from && (!budgetCategories.value.length || budgetCategories.value.includes(e.category || 'Umum')))
+        .filter(e => parseLocalDate(e.date) >= from && (!budgetCategories.value.length || budgetCategories.value.includes(e.category || 'Umum')))
         .reduce((sum, e) => sum + Number(e.amount || 0), 0)
       const today = new Date(); today.setHours(0, 0, 0, 0);
       const dayOfWeek = today.getDay() || 7;
@@ -514,7 +530,7 @@ export default {
       }
 
       // Sort newest first
-      return result.sort((a, b) => new Date(b.date) - new Date(a.date))
+      return result.sort((a, b) => parseLocalDate(b.date) - parseLocalDate(a.date))
     })
 
     // Lazy load state for expenses list
@@ -542,7 +558,7 @@ export default {
 
      const categoryTotals = computed(() => {
        const start = periodStart(categoryPeriodMonths.value)
-       const currentExpenses = expenses.value.filter(e => new Date(e.date) >= start)
+       const currentExpenses = expenses.value.filter(e => parseLocalDate(e.date) >= start)
        const totals = {}
        for (const e of currentExpenses) {
          const cat = e.category || 'Umum'
@@ -599,7 +615,7 @@ export default {
         const end = new Date(start); end.setDate(start.getDate() + 6);
         end.setHours(23, 59, 59, 999);
         const val = expenses.value.filter(e => {
-          const ed = new Date(e.date);
+          const ed = parseLocalDate(e.date);
           return ed >= start && ed <= end;
         }).reduce((s, e) => s + Number(e.amount), 0);
         categories.push(i === 0 ? 'Minggu Ini' : `M-${i}`);
@@ -703,7 +719,7 @@ export default {
             : m.toLocaleDateString('id-ID', { month: 'short' })
         );
         const val = expenses.value.filter(e => {
-          const ed = new Date(e.date);
+          const ed = parseLocalDate(e.date);
           return ed.getFullYear() === m.getFullYear() && ed.getMonth() === m.getMonth();
         }).reduce((s, e) => s + Number(e.amount), 0);
         data.push(val);

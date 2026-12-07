@@ -271,7 +271,8 @@
       <AppModalFooter
         layout="single"
         submit-text="Simpan Penyesuaian"
-        :disabled="adjustmentQty <= 0"
+        :loading="submittingAdjustment"
+        :disabled="adjustmentQty <= 0 || submittingAdjustment"
         @submit="saveAdjustment"
       />
     </ion-modal>
@@ -308,11 +309,16 @@ export default {
 
     // Adjustment Modal
     const adjustModalVisible = ref(false)
+    const submittingAdjustment = ref(false)
     const selectedProduct = ref(null)
     const adjustmentType = ref('add')
     const adjustmentQty = ref(1)
     const adjustmentReason = ref('Barang Masuk')
     const adjustmentNotes = ref('')
+
+    watch(adjustmentType, (type) => {
+      adjustmentReason.value = type === 'add' ? 'Barang Masuk' : 'Barang Rusak'
+    })
 
     const formatPrice = (price) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(price)
 
@@ -418,6 +424,7 @@ export default {
     }
 
     const saveAdjustment = async () => {
+      if (submittingAdjustment.value) return
       if (adjustmentQty.value <= 0) {
         showToast('Jumlah unit penyesuaian harus lebih dari 0!', 'danger')
         return
@@ -433,22 +440,27 @@ export default {
         return
       }
 
-      // Update product stock
-      await ProductRepository.update(prod.id, { ...prod, stock: afterStock })
+      submittingAdjustment.value = true
+      try {
+        // Update product stock
+        await ProductRepository.update(prod.id, { ...prod, stock: afterStock })
 
-      // Log stock mutation
-      await stockMutationsRepo.add({
-        productId: prod.id,
-        type: adjustmentType.value === 'add' ? 'addition' : 'reduction',
-        changeQuantity: changeQty,
-        beforeStock: beforeStock,
-        afterStock: afterStock,
-        notes: adjustmentReason.value + (adjustmentNotes.value ? `: ${adjustmentNotes.value}` : '')
-      })
+        // Log stock mutation
+        await stockMutationsRepo.add({
+          productId: prod.id,
+          type: adjustmentType.value === 'add' ? 'addition' : 'reduction',
+          changeQuantity: changeQty,
+          beforeStock: beforeStock,
+          afterStock: afterStock,
+          notes: adjustmentReason.value + (adjustmentNotes.value ? `: ${adjustmentNotes.value}` : '')
+        })
 
-      showToast('Penyesuaian stok berhasil disimpan!', 'success')
-      adjustModalVisible.value = false
-      await loadData()
+        showToast('Penyesuaian stok berhasil disimpan!', 'success')
+        adjustModalVisible.value = false
+        await loadData()
+      } finally {
+        submittingAdjustment.value = false
+      }
     }
 
     // Styles helper
@@ -492,7 +504,9 @@ export default {
 
       worksheet['!cols'] = Array(7).fill({ wch: 18 })
 
-      await exportWorkbookToExcel(workbook, `Laporan_Mutasi_Stok_SME_${new Date().toISOString().split('T')[0]}.xlsx`)
+      const now = new Date()
+      const localDate = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
+      await exportWorkbookToExcel(workbook, `Laporan_Mutasi_Stok_SME_${localDate}.xlsx`)
       showToast('Laporan Mutasi Excel berhasil diunduh!', 'success')
     }
 
@@ -505,6 +519,7 @@ export default {
       statusFilter,
       historySearchQuery,
       adjustModalVisible,
+      submittingAdjustment,
       selectedProduct,
       adjustmentType,
       adjustmentQty,

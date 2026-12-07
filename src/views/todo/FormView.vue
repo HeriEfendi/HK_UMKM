@@ -117,9 +117,7 @@ const emitSave = () => {
 }
 
 const submit = () => {
-  if (formRef.value && formRef.value.reportValidity()) {
-    emitSave()
-  }
+  emitSave()
 }
 
 defineExpose({ submit })

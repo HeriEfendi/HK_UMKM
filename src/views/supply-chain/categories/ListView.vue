@@ -88,17 +88,6 @@
         </div>
       </div>
 
-      <ion-alert
-        :is-open="deleteId !== null"
-        header="Konfirmasi Hapus"
-        message="Apakah Anda yakin ingin menghapus kategori ini? Tindakan ini tidak bisa dibatalkan."
-        :buttons="[
-          { text: 'Batal', role: 'cancel', handler: () => { deleteId = null } },
-          { text: 'Hapus', role: 'destructive', handler: () => { remove() } }
-        ]"
-        @didDismiss="deleteId = null"
-      />
-      
       <CategoryModal 
         :isOpen="modalVisible" 
         :categoryId="selectedCategoryId" 
@@ -112,8 +101,8 @@
 <script>
 import { ref, computed, onMounted } from 'vue'
 import { CategoryRepository, ProductRepository } from '../../../db/repositories'
-import { IonPage, IonContent, IonHeader, IonToolbar, IonTitle, IonButton, IonIcon, IonButtons, IonAlert, onIonViewWillEnter, IonInfiniteScroll, IonInfiniteScrollContent } from '@ionic/vue';
-import { showAppToast } from '../../../composables/useAppDialog';
+import { IonPage, IonContent, IonHeader, IonToolbar, IonTitle, IonButton, IonIcon, IonButtons, onIonViewWillEnter, IonInfiniteScroll, IonInfiniteScrollContent } from '@ionic/vue';
+import { showAppToast, showConfirm } from '../../../composables/useAppDialog';
 import {
   addOutline, trashOutline, createOutline, listOutline,
   fastFoodOutline, cafeOutline, shirtOutline, colorPaletteOutline,
@@ -125,12 +114,11 @@ export default {
   name: 'CategoriesListView',
   components: { 
     IonPage, IonContent, IonHeader, IonToolbar, IonTitle, IonButton, IonIcon, 
-    IonButtons, IonAlert, CategoryModal, IonInfiniteScroll, IonInfiniteScrollContent 
+    IonButtons, CategoryModal, IonInfiniteScroll, IonInfiniteScrollContent 
   },
   setup() {
     const categories = ref([])
     const products = ref([])
-    const deleteId = ref(null)
     const modalVisible = ref(false)
     const selectedCategoryId = ref(null)
 
@@ -197,17 +185,22 @@ export default {
       modalVisible.value = true
     }
     
-    const confirmDelete = (id) => {
-      deleteId.value = id
-    }
-
-    const remove = async () => {
-      if (deleteId.value !== null) {
-        await CategoryRepository.delete(deleteId.value)
-        showAppToast('Kategori berhasil dihapus!', 'success', 2000)
-        deleteId.value = null
-        await fetch()
-      }
+    const confirmDelete = async (id) => {
+      const cat = categories.value.find(c => c.id === id)
+      const usedCount = products.value.filter(p => p.categoryId === id).length
+      const extraMsg = usedCount > 0
+        ? ` Kategori "${cat?.name || ''}" masih dipakai oleh ${usedCount} produk.`
+        : ''
+      const ok = await showConfirm({
+        title: 'Konfirmasi Hapus',
+        message: `Apakah Anda yakin ingin menghapus kategori ini?${extraMsg} Tindakan ini tidak bisa dibatalkan.`,
+        confirmText: 'Hapus',
+        variant: 'danger'
+      })
+      if (!ok) return
+      await CategoryRepository.delete(id)
+      showAppToast('Kategori berhasil dihapus!', 'warning', 2000)
+      await fetch()
     }
 
     onMounted(fetch)
@@ -215,7 +208,7 @@ export default {
 
     return {
       categories, products, enrichedCategories, displayedCategories, hasMoreCategories, loadMoreCategories, totalProductCount, totalInventoryValue,
-      deleteId, editCategory, createCategory, confirmDelete, remove,
+      editCategory, createCategory, confirmDelete,
       addOutline, trashOutline, createOutline, listOutline,
       modalVisible, selectedCategoryId, fetch, formatPrice, getCatIcon
     }

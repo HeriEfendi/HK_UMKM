@@ -299,8 +299,6 @@
       </ion-content>
     </ion-modal>
 
-    <AppToast :is-open="toast.show" :message="toast.text" :color="toast.color" @dismiss="toast.show = false" />
-
     <!-- Note Form Modal -->
     <NoteFormModal
       :is-open="formModalOpen"
@@ -332,15 +330,14 @@ import {
   NoteRepository, FONT_FAMILIES, FONT_SIZES,
   type NoteItem, type NoteLabel, type ChecklistItem
 } from '@/db/noteRepository'
-import AppToast from '@/components/AppToast.vue'
 import NoteFormModal from '@/views/notes/FormView.vue'
+import { showAppToast, showConfirm } from '@/composables/useAppDialog'
 
 const notes = ref<NoteItem[]>([])
 const availableLabels = ref<NoteLabel[]>([])
 const isGridView = ref(localStorage.getItem('notes_view_mode') !== 'list')
 const searchQuery = ref('')
 const activeFilter = ref('all')
-const toast = ref({ show: false, text: '', color: 'success' })
 
 function toggleViewMode() {
   isGridView.value = !isGridView.value
@@ -459,48 +456,46 @@ function openEditModal(id: number) {
 
 async function onFormSaved() {
   await loadData()
-  toast.value = { show: true, text: 'Catatan disimpan ✓', color: 'success' }
 }
 
 async function onFormDeleted() {
   await loadData()
-  toast.value = { show: true, text: 'Catatan dipindahkan ke sampah 🗑️', color: 'success' }
 }
 
 async function togglePin(note: NoteItem) {
   await NoteRepository.togglePin(note.id!, note.isPinned)
   await loadData()
-  toast.value = { 
-    show: true, 
-    text: note.isPinned ? 'Lepas sematan' : 'Disematkan di atas 📌', 
-    color: 'success' 
-  }
+  showAppToast(note.isPinned ? 'Lepas sematan' : 'Disematkan di atas 📌', 'success')
 }
 
 async function toggleArchive(note: NoteItem) {
   await NoteRepository.toggleArchive(note.id!, note.isArchived)
   await loadData()
-  toast.value = { 
-    show: true, 
-    text: note.isArchived ? 'Diuraikan dari Arsip' : 'Catatan diarsipkan 📦', 
-    color: 'success' 
-  }
+  showAppToast(note.isArchived ? 'Diuraikan dari Arsip' : 'Catatan diarsipkan 📦', 'success')
 }
 
 async function deleteNote(note: NoteItem) {
+  if (note.isTrashed) {
+    const ok = await showConfirm({
+      title: 'Hapus Permanen',
+      message: `Catatan "${note.title || 'Tanpa Judul'}" akan dihapus secara permanen dan tidak dapat dipulihkan.`,
+      confirmText: 'Hapus Permanen',
+      variant: 'danger'
+    })
+    if (!ok) return
+  }
   await NoteRepository.delete(note.id!)
   await loadData()
-  toast.value = { 
-    show: true, 
-    text: note.isTrashed ? 'Catatan dihapus permanen' : 'Dipindahkan ke sampah 🗑️', 
-    color: 'success' 
-  }
+  showAppToast(
+    note.isTrashed ? 'Catatan dihapus permanen' : 'Dipindahkan ke sampah 🗑️',
+    'warning'
+  )
 }
 
 async function restoreNote(note: NoteItem) {
   await NoteRepository.restore(note.id!)
   await loadData()
-  toast.value = { show: true, text: 'Catatan dipulihkan', color: 'success' }
+  showAppToast('Catatan dipulihkan', 'success')
 }
 
 async function toggleChecklistItem(note: NoteItem, item: ChecklistItem) {
@@ -509,7 +504,7 @@ async function toggleChecklistItem(note: NoteItem, item: ChecklistItem) {
   await NoteRepository.update(note.id!, { checklist: plainChecklist })
 }
 
-function copyNoteText(note: NoteItem) {
+async function copyNoteText(note: NoteItem) {
   let textToCopy = note.title ? `${note.title}\n\n` : ''
   if (note.type === 'checklist') {
     textToCopy += note.checklist?.map(i => `${i.completed ? '☑' : '☐'} ${i.text}`).join('\n') || ''
@@ -517,8 +512,12 @@ function copyNoteText(note: NoteItem) {
     textToCopy += note.content
   }
 
-  navigator.clipboard.writeText(textToCopy)
-  toast.value = { show: true, text: 'Teks catatan disalin ke clipboard 📋', color: 'success' }
+  try {
+    await navigator.clipboard.writeText(textToCopy)
+    showAppToast('Teks catatan disalin ke clipboard 📋', 'success')
+  } catch {
+    showAppToast('Gagal menyalin ke clipboard.', 'warning')
+  }
 }
 
 function openManageLabelsModal() {
@@ -530,13 +529,13 @@ async function addManageLabel() {
   await NoteRepository.addLabel(newManageLabelName.value.trim())
   newManageLabelName.value = ''
   availableLabels.value = await NoteRepository.getLabels()
-  toast.value = { show: true, text: 'Label berhasil ditambahkan', color: 'success' }
+  showAppToast('Label berhasil ditambahkan', 'success')
 }
 
 async function deleteManageLabel(id: number) {
   await NoteRepository.deleteLabel(id)
   availableLabels.value = await NoteRepository.getLabels()
-  toast.value = { show: true, text: 'Label dihapus', color: 'success' }
+  showAppToast('Label dihapus', 'warning')
 }
 
 onMounted(loadData)

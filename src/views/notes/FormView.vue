@@ -192,13 +192,12 @@
       :footer-style="noteColorStyle"
       submit-text="Simpan"
       cancel-text="Batal"
+      :loading="submitting"
       :show-delete="Boolean(noteId)"
       @cancel="handleDismiss"
       @delete="handleDelete"
       @submit="handleSave"
     />
-
-    <AppToast :is-open="toast.show" :message="toast.text" :color="toast.color" @dismiss="toast.show = false" />
   </ion-modal>
 </template>
 
@@ -218,7 +217,7 @@ import {
   NoteRepository, NOTE_COLORS, FONT_FAMILIES, FONT_SIZES,
   type NoteItem, type NoteLabel, type ChecklistItem
 } from '@/db/noteRepository'
-import AppToast from '@/components/AppToast.vue'
+import { showAppToast } from '@/composables/useAppDialog'
 
 // ── Color helper ─────────────────────────────────────────────────────────────
 const noteColorHex = computed(() => {
@@ -249,7 +248,7 @@ const emit = defineEmits<{
 // ── State ───────────────────────────────────────────────────────────────────
 const newLabelInput = ref('')
 const editorTextarea = ref<HTMLTextAreaElement | null>(null)
-const toast = ref({ show: false, text: '', color: 'success' })
+const submitting = ref(false)
 
 const defaultForm = (): Omit<NoteItem, 'id' | 'createdAt' | 'updatedAt'> => ({
   title: '',
@@ -373,49 +372,55 @@ async function createNewLabel() {
   const created = await NoteRepository.addLabel(newLabelInput.value.trim())
   if (!form.value.labels.includes(created.name)) form.value.labels.push(created.name)
   newLabelInput.value = ''
-  toast.value = { show: true, text: `Label "${created.name}" dibuat`, color: 'success' }
+  showAppToast(`Label "${created.name}" dibuat`, 'success')
   emit('saved') // refresh label list on parent
 }
 
 async function handleSave() {
+  if (submitting.value) return
   const isEmpty = !form.value.title.trim()
     && !form.value.content.trim()
     && (!form.value.checklist || form.value.checklist.every(i => !i.text.trim()))
 
   if (isEmpty) {
-    toast.value = { show: true, text: 'Catatan tidak boleh kosong', color: 'warning' }
+    showAppToast('Catatan tidak boleh kosong', 'warning')
     return
   }
 
   const payload = JSON.parse(JSON.stringify(form.value))
+  payload.title = payload.title.trim()
   if (payload.type === 'checklist') {
     payload.checklist = payload.checklist.filter((i: ChecklistItem) => i.text.trim())
   }
 
+  submitting.value = true
   try {
     if (props.noteId) {
       await NoteRepository.update(props.noteId, payload)
     } else {
       await NoteRepository.add(payload)
     }
-    toast.value = { show: true, text: 'Catatan disimpan ✓', color: 'success' }
-    setTimeout(() => {
-      emit('saved')
-      emit('dismiss')
-    }, 350)
+    showAppToast('Catatan disimpan ✓', 'success')
+    emit('saved')
+    emit('dismiss')
   } catch (err: any) {
-    toast.value = { show: true, text: `Gagal menyimpan: ${err?.message || err}`, color: 'error' }
+    showAppToast(`Gagal menyimpan: ${err?.message || err}`, 'error')
+  } finally {
+    submitting.value = false
   }
 }
 
 async function handleDelete() {
-  if (!props.noteId) return
-  await NoteRepository.delete(props.noteId)
-  toast.value = { show: true, text: 'Catatan dipindahkan ke sampah', color: 'success' }
-  setTimeout(() => {
+  if (!props.noteId || submitting.value) return
+  submitting.value = true
+  try {
+    await NoteRepository.delete(props.noteId)
+    showAppToast('Catatan dipindahkan ke sampah', 'warning')
     emit('deleted')
     emit('dismiss')
-  }, 350)
+  } finally {
+    submitting.value = false
+  }
 }
 </script>
 

@@ -135,16 +135,18 @@
     <AppModalFooter
       layout="single"
       :submit-text="`Simpan ${debtId ? 'Perubahan' : (form.type === 'receivable' ? 'Piutang' : 'Utang')}`"
-      :disabled="!form.lender || !form.amount || Number(form.amount) <= 0"
+      :loading="submitting"
+      :disabled="!form.lender?.trim() || !form.amount || Number(form.amount) <= 0 || submitting"
       @submit="save"
     />
   </ion-modal>
 </template>
 
 <script>
-import { reactive, watch } from 'vue'
+import { ref, reactive, watch } from 'vue'
 import { IonModal, IonContent } from '@ionic/vue'
 import { debtsRepo } from '../../../db/repositories'
+import { showAppToast } from '../../../composables/useAppDialog'
 
 export default {
   name: 'DebtModal',
@@ -162,13 +164,21 @@ export default {
   },
   emits: ['update:isOpen', 'saved'],
   setup(props, { emit }) {
+    const submitting = ref(false)
+    const getLocalDateStr = (d = new Date()) => {
+      const y = d.getFullYear()
+      const m = String(d.getMonth() + 1).padStart(2, '0')
+      const day = String(d.getDate()).padStart(2, '0')
+      return `${y}-${m}-${day}`
+    }
+
     const form = reactive({
       type: 'payable',
       lender: '',
       phone: '',
       amount: null,
       hasDueDate: true,
-      dueDate: new Date().toISOString().slice(0, 10),
+      dueDate: getLocalDateStr(),
       paymentType: 'full',
       installmentFrequency: 'monthly',
       payDayOfMonth: 5,
@@ -186,7 +196,7 @@ export default {
           form.phone = data.phone || ''
           form.amount = data.amount || 0
           form.hasDueDate = Boolean(data.dueDate)
-          form.dueDate = data.dueDate ? String(data.dueDate).slice(0, 10) : new Date().toISOString().slice(0, 10)
+          form.dueDate = data.dueDate ? String(data.dueDate).slice(0, 10) : getLocalDateStr()
           form.paymentType = data.paymentType || (data.installmentFrequency ? 'installment' : 'full')
           form.installmentFrequency = data.installmentFrequency || 'monthly'
           form.payDayOfMonth = data.payDayOfMonth || 5
@@ -200,7 +210,7 @@ export default {
         form.phone = ''
         form.amount = null
         form.hasDueDate = false
-        form.dueDate = new Date().toISOString().slice(0, 10)
+        form.dueDate = getLocalDateStr()
         form.paymentType = 'full'
         form.installmentFrequency = 'monthly'
         form.payDayOfMonth = 5
@@ -215,41 +225,51 @@ export default {
     })
 
     const save = async () => {
-      if (!form.lender || !form.amount || Number(form.amount) <= 0) return
-
-      const payload = {
-        type: form.type || 'payable',
-        lender: form.lender.trim(),
-        phone: form.phone ? form.phone.trim() : '',
-        amount: Number(form.amount),
-        dueDate: form.hasDueDate && form.dueDate ? form.dueDate : null,
-        paymentType: form.paymentType,
-        installmentFrequency: form.paymentType === 'installment' ? form.installmentFrequency : null,
-        payDayOfMonth: form.paymentType === 'installment' ? Number(form.payDayOfMonth || 5) : null,
-        installmentAmount: form.paymentType === 'installment' && form.installmentAmount ? Number(form.installmentAmount) : null,
-        status: form.status,
-        notes: form.notes ? form.notes.trim() : ''
+      if (submitting.value) return
+      if (!form.lender?.trim() || !form.amount || Number(form.amount) <= 0) {
+        showAppToast('Nama pihak dan nominal wajib diisi!', 'warning')
+        return
       }
+      submitting.value = true
+      try {
+        const payload = {
+          type: form.type || 'payable',
+          lender: form.lender.trim(),
+          phone: form.phone ? form.phone.trim() : '',
+          amount: Number(form.amount),
+          dueDate: form.hasDueDate && form.dueDate ? form.dueDate : null,
+          paymentType: form.paymentType,
+          installmentFrequency: form.paymentType === 'installment' ? form.installmentFrequency : null,
+          payDayOfMonth: form.paymentType === 'installment' ? Number(form.payDayOfMonth || 5) : null,
+          installmentAmount: form.paymentType === 'installment' && form.installmentAmount ? Number(form.installmentAmount) : null,
+          status: form.status,
+          notes: form.notes ? form.notes.trim() : ''
+        }
 
-      if (props.debtId) {
-        const currentData = await debtsRepo.getById(props.debtId)
-        await debtsRepo.update(props.debtId, {
-          ...currentData,
-          ...payload
-        })
-      } else {
-        await debtsRepo.add({
-          ...payload,
-          installments: [],
-          paidAmount: form.status === 'Lunas' ? Number(form.amount) : 0
-        })
+        if (props.debtId) {
+          const currentData = await debtsRepo.getById(props.debtId)
+          await debtsRepo.update(props.debtId, {
+            ...currentData,
+            ...payload
+          })
+          showAppToast('Data catatan berhasil diperbarui!', 'success')
+        } else {
+          await debtsRepo.add({
+            ...payload,
+            installments: [],
+            paidAmount: form.status === 'Lunas' ? Number(form.amount) : 0
+          })
+          showAppToast(payload.type === 'receivable' ? 'Piutang kasbon berhasil dicatat!' : 'Utang berhasil dicatat!', 'success')
+        }
+
+        emit('saved')
+        emit('update:isOpen', false)
+      } finally {
+        submitting.value = false
       }
-
-      emit('saved')
-      emit('update:isOpen', false)
     }
 
-    return { form, save }
+    return { form, submitting, save }
   }
 }
 </script>

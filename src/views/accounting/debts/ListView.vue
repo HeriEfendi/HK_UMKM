@@ -506,8 +506,8 @@ import {
   checkmarkCircleOutline, timeOutline, alertCircleOutline, walletOutline, 
   calendarOutline, checkmarkDoneOutline, closeCircleOutline, cashOutline, logoWhatsapp
 } from 'ionicons/icons'
-import { debtsRepo } from '../../../db/repositories'
-import { showConfirm } from '../../../composables/useAppDialog'
+import { debtsRepo, savingTransactionsRepo } from '../../../db/repositories'
+import { showAppToast, showConfirm } from '../../../composables/useAppDialog'
 import { businessProfile } from '../../../db/businessProfile'
 import DebtModal from './DebtModal.vue'
 import DebtPaymentModal from './DebtPaymentModal.vue'
@@ -595,8 +595,17 @@ export default {
         variant: 'danger'
       })
       if (!ok) return
+      const target = await debtsRepo.getById(id)
+      if (target && Array.isArray(target.installments)) {
+        for (const inst of target.installments) {
+          if (inst?.savingTxId) {
+            await savingTransactionsRepo.delete(inst.savingTxId)
+          }
+        }
+      }
       await debtsRepo.delete(id)
       await fetchAll()
+      showAppToast('Catatan utang/piutang dihapus.', 'warning')
     }
 
     // Calculations
@@ -635,12 +644,24 @@ export default {
       return !isDebtPaid(debt) && getPaidAmount(debt) > 0
     }
 
+    const getLocalDateStr = (d = new Date()) => {
+      const y = d.getFullYear()
+      const m = String(d.getMonth() + 1).padStart(2, '0')
+      const day = String(d.getDate()).padStart(2, '0')
+      return `${y}-${m}-${day}`
+    }
+
     const togglePaidStatus = async (debt) => {
       const currentlyPaid = isDebtPaid(debt)
       let updatedDebt = { ...debt }
 
       if (currentlyPaid) {
-        // Mark unpaid
+        // Mark unpaid and clean up any linked cash/saving transactions
+        for (const inst of (debt.installments || [])) {
+          if (inst.savingTxId) {
+            await savingTransactionsRepo.delete(inst.savingTxId)
+          }
+        }
         updatedDebt.status = 'Belum Lunas'
         updatedDebt.paidAmount = 0
         updatedDebt.installments = []
@@ -652,13 +673,14 @@ export default {
         const newInstallment = {
           id: Date.now(),
           amount: getRemainingAmount(debt),
-          date: new Date().toISOString().slice(0, 10),
+          date: getLocalDateStr(),
           notes: 'Pelunasan Cepat'
         }
         updatedDebt.installments = [...(debt.installments || []), newInstallment]
       }
 
       await debtsRepo.update(debt.id, updatedDebt)
+      showAppToast(currentlyPaid ? 'Status dikembalikan ke Belum Lunas.' : 'Tagihan ditandai Lunas ✓', currentlyPaid ? 'warning' : 'success')
       await fetchAll()
     }
 
@@ -677,10 +699,18 @@ export default {
       return date.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' })
     }
 
-    const getDueDateDiffDays = (dueDateStr) => {
+      const parseLocalDate = (dateStr) => {
+        if (!dateStr) return null
+        const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(dateStr).trim())
+        if (m) return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]))
+        const parsed = new Date(dateStr)
+        return isNaN(parsed.getTime()) ? null : parsed
+      }
+
+      const getDueDateDiffDays = (dueDateStr) => {
       if (!dueDateStr) return 999
-      const due = new Date(dueDateStr)
-      if (isNaN(due.getTime())) return 999
+      const due = parseLocalDate(dueDateStr)
+      if (!due) return 999
       const today = new Date()
       today.setHours(0, 0, 0, 0)
       due.setHours(0, 0, 0, 0)

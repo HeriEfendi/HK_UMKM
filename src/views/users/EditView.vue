@@ -61,6 +61,7 @@
 import { ref, watch } from 'vue'
 import { IonModal, IonContent, IonSpinner, IonCard, IonCardContent } from '@ionic/vue'
 import { UsersRepository } from '@/db/usersRepository'
+import { showAppToast } from '@/composables/useAppDialog'
 
 export default {
   name: 'UsersEditModal',
@@ -101,14 +102,25 @@ export default {
     })
 
     const saveUser = async () => {
-      if (!user.value.name?.trim()) return
+      const name = String(user.value.name || '').trim()
+      if (!name) {
+        showAppToast('Nama kontak wajib diisi!', 'warning')
+        return
+      }
       saving.value = true
       try {
-        if (isEdit.value) {
-          await UsersRepository.update(parseInt(props.userId), user.value)
-        } else {
-          await UsersRepository.add(user.value)
+        const payload = {
+          ...user.value,
+          name,
+          phone: String(user.value.phone || '').trim(),
+          email: String(user.value.email || '').trim()
         }
+        if (isEdit.value) {
+          await UsersRepository.update(parseInt(props.userId), payload)
+        } else {
+          await UsersRepository.add(payload)
+        }
+        showAppToast(isEdit.value ? 'Kontak diperbarui!' : 'Kontak baru disimpan!', 'success')
         emit('saved')
         emit('update:isOpen', false)
       } finally {

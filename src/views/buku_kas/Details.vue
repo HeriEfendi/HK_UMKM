@@ -10,7 +10,7 @@ import { CHART_PALETTE, formatIDR, formatCompactNumber, getModernTooltip, getDon
 import AppToast from '@/components/AppToast.vue'
 import { compressReceiptImage, capturePhotoFromCamera, pickPhotoFromGallery } from '@/utils/attachmentHelper'
 import { transactionAttachmentsRepo } from '@/db/repositories'
-import { showAlert, showConfirm } from '@/composables/useAppDialog'
+import { showAlert, showAppToast, showConfirm } from '@/composables/useAppDialog'
 
 interface Transaction {
   id: number
@@ -358,15 +358,21 @@ async function saveTransaction() {
     showSnackbar('Tipe dan Tanggal wajib diisi!', 'warning')
     return
   }
+  const numericAmount = Number(formTx.value.amount || 0)
+  if (!Number.isFinite(numericAmount) || numericAmount <= 0) {
+    showSnackbar('Nominal transaksi harus lebih dari Rp 0!', 'warning')
+    return
+  }
   submitting.value = true
 
-  if (!formTx.value.category) {
+  if (!formTx.value.category || !availableCategories.value.includes(formTx.value.category)) {
     formTx.value.category = availableCategories.value[0] || 'Lainnya'
   }
 
   try {
     if (!db.isOpen()) await db.open()
     const projectId = project.value!.id
+    const nowIso = new Date().toISOString()
     let txId = editingTxId.value
 
     if (txId) {
@@ -376,7 +382,9 @@ async function saveTransaction() {
         await db.table('transactions').put({
           ...existing,
           ...formTx.value,
+          amount: numericAmount,
           project_id: projectId,
+          updated_at: nowIso,
           hasAttachment: Boolean(attachmentBlob.value)
         })
       }
@@ -389,7 +397,7 @@ async function saveTransaction() {
             blob: attachmentBlob.value,
             mimeType: attachmentMime.value || 'image/webp',
             fileName: attachmentFileName.value || `nota_tx_${txId}.webp`,
-            createdAt: new Date().toISOString()
+            createdAt: nowIso
           })
         }
       }
@@ -400,6 +408,8 @@ async function saveTransaction() {
         id: txId,
         project_id: projectId,
         ...formTx.value,
+        amount: numericAmount,
+        updated_at: nowIso,
         hasAttachment: Boolean(attachmentBlob.value)
       }
       await db.table('transactions').put(newTx)
@@ -410,7 +420,7 @@ async function saveTransaction() {
           blob: attachmentBlob.value,
           mimeType: attachmentMime.value || 'image/webp',
           fileName: attachmentFileName.value || `nota_tx_${txId}.webp`,
-          createdAt: new Date().toISOString()
+          createdAt: nowIso
         })
       }
     }
@@ -422,6 +432,7 @@ async function saveTransaction() {
       projectRecord.total_deposits = totals.total_deposits
       projectRecord.total_expenses = totals.total_expenses
       projectRecord.balance = totals.balance
+      projectRecord.updated_at = nowIso
       await db.table('projects').put(projectRecord)
     }
 
@@ -462,12 +473,13 @@ async function deleteTransaction(id: number) {
           projectRecord.total_deposits = totals.total_deposits
           projectRecord.total_expenses = totals.total_expenses
           projectRecord.balance = totals.balance
+          projectRecord.updated_at = new Date().toISOString()
           await db.table('projects').put(projectRecord)
         }
 
         dialogDeleteTxId.value = null
         await fetchProject(true)
-        showSnackbar('Transaksi berhasil dihapus', 'success')
+        showSnackbar('Transaksi berhasil dihapus', 'warning')
     } catch {
         showSnackbar('Gagal menghapus transaksi', 'error');
     }
@@ -533,10 +545,7 @@ function closeDialog() {
 }
 
 function showSnackbar(text: string, color = 'success') {
-  snackbar.value = { show: true, text, color }
-  setTimeout(() => {
-    snackbar.value.show = false
-  }, 3000)
+  showAppToast(text, color)
 }
 
 const fileInput = ref<HTMLInputElement | null>(null)
@@ -564,7 +573,10 @@ async function processImportFile(result: ArrayBuffer) {
       const rowNumber = index + 2
       const type = String(row['Tipe'] || '').trim()
       const category = String(row['Kategori'] || '').trim()
-      const amount = Number(row['Nominal'])
+      const rawAmount = typeof row['Nominal'] === 'string'
+        ? row['Nominal'].replace(/[^\d.-]/g, '')
+        : row['Nominal']
+      const amount = Number(rawAmount)
       const rawDate = row['Tanggal (DD/MM/YYYY)'] || row['Tanggal']
 
       if (type !== 'DEPOSIT' && type !== 'EXPENSE') {
@@ -756,7 +768,14 @@ async function exportToExcel() {
 
 function parseDate(d: any): string {
     if (!d) return new Date().toISOString().substring(0, 10)
-    const str = String(d)
+    if (typeof d === 'number' && Number.isFinite(d)) {
+      const utcDays = Math.floor(d - 25569)
+      const parsed = new Date(utcDays * 86400 * 1000)
+      if (!isNaN(parsed.getTime())) {
+        return parsed.toISOString().substring(0, 10)
+      }
+    }
+    const str = String(d).trim()
     
     // Check YYYY-MM-DD
     if (/^\d{4}-\d{2}-\d{2}$/.test(str)) return str
@@ -773,6 +792,12 @@ function parseDate(d: any): string {
 const availableCategories = computed(() => {
   if (formTx.value.type === 'DEPOSIT') return [...categories.DEPOSIT_MODAL, ...categories.DEPOSIT_PENDAPATAN]
   return categories.EXPENSE
+})
+
+watch(() => formTx.value.type, () => {
+  if (!availableCategories.value.includes(formTx.value.category)) {
+    formTx.value.category = availableCategories.value[0] || ''
+  }
 })
 
 const cashFlowPeriodMonths = ref(0)
@@ -1354,13 +1379,6 @@ onMounted(async () => {
       :image-url="attachmentPreviewUrl || ''"
       :meta-text="attachmentBlob ? `${attachmentFileName} • ${attachmentFormat} • ${formatFileSize(attachmentSize)}` : ''"
       @close="showZoomModal = false"
-    />
-
-    <AppToast 
-        :is-open="snackbar.show" 
-        :message="snackbar.text" 
-        :color="snackbar.color as any" 
-        @dismiss="snackbar.show = false" 
     />
   </ion-page>
 </template>

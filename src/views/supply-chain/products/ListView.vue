@@ -163,18 +163,6 @@
         </ion-content>
       </ion-modal>
 
-      <!-- Delete Alert -->
-      <ion-alert
-        :is-open="deleteId !== null"
-        header="Konfirmasi Hapus"
-        message="Apakah Anda yakin ingin menghapus produk ini? Tindakan ini tidak bisa dibatalkan."
-        :buttons="[
-          { text: 'Batal', role: 'cancel', handler: () => { deleteId = null } },
-          { text: 'Hapus', role: 'destructive', handler: () => { deleteProduct() } }
-        ]"
-        @didDismiss="deleteId = null"
-      />
-
       <ProductModal 
         :is-open="dialogCreate || dialogEdit" 
         :is-edit="dialogEdit"
@@ -190,8 +178,8 @@
 <script>
 import { ref, onMounted, computed, toRaw, watch } from 'vue'
 import { ProductRepository, CategoryRepository } from '../../../db/repositories'
-import { IonPage, IonContent, IonHeader, IonToolbar, IonTitle, IonButton, IonIcon, IonGrid, IonRow, IonCol, IonButtons, IonBackButton, IonAlert, IonCard, IonCardContent, IonModal, onIonViewWillEnter, IonInfiniteScroll, IonInfiniteScrollContent } from '@ionic/vue';
-import { showAppToast } from '../../../composables/useAppDialog';
+import { IonPage, IonContent, IonHeader, IonToolbar, IonTitle, IonButton, IonIcon, IonGrid, IonRow, IonCol, IonButtons, IonBackButton, IonCard, IonCardContent, IonModal, onIonViewWillEnter, IonInfiniteScroll, IonInfiniteScrollContent } from '@ionic/vue';
+import { showAppToast, showConfirm } from '../../../composables/useAppDialog';
 import { addOutline, trashOutline, createOutline, basketOutline, closeOutline, copyOutline, barcodeOutline, printOutline } from 'ionicons/icons';
 import { readProductImage, saveProductImageFromBase64, deleteProductImage } from '../../../composables/useProductImage';
 import { businessProfile } from '../../../db/businessProfile';
@@ -201,7 +189,7 @@ export default {
   name: 'ProductsListView',
   components: { 
     IonPage, IonContent, IonHeader, IonToolbar, IonTitle, IonButton, IonIcon, 
-    IonGrid, IonRow, IonCol, IonButtons, IonBackButton, IonAlert, IonCard, 
+    IonGrid, IonRow, IonCol, IonButtons, IonBackButton, IonCard, 
     IonCardContent, IonModal, ProductModal, IonInfiniteScroll, IonInfiniteScrollContent 
   },
   setup() {
@@ -210,7 +198,6 @@ export default {
     const searchQuery = ref('')
     const selectedCategory = ref('all')
     const statusFilter = ref('all') // 'all' | 'low_stock' | 'near_expired'
-    const deleteId = ref(null)
     const storeProfile = businessProfile
 
     const labelModalOpen = ref(false)
@@ -223,26 +210,33 @@ export default {
       return cat ? cat.name : 'Tanpa Kategori'
     }
 
+    const parseLocalDate = (d) => {
+      if (!d) return null
+      const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(d).trim())
+      if (m) return new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]))
+      const parsed = new Date(d)
+      return isNaN(parsed.getTime()) ? null : parsed
+    }
+
     const isExpired = (d) => {
-      if (!d) return false
-      const exp = new Date(d).setHours(0,0,0,0)
-      const today = new Date().setHours(0,0,0,0)
-      return exp < today
+      const exp = parseLocalDate(d)
+      if (!exp) return false
+      const today = new Date()
+      today.setHours(0, 0, 0, 0)
+      return exp.getTime() < today.getTime()
     }
 
     const isNearExpired = (d) => {
-      if (!d) return false
-      const exp = new Date(d).setHours(0,0,0,0)
-      const today = new Date().setHours(0,0,0,0)
-      const diffDays = Math.round((exp - today) / (1000 * 60 * 60 * 24))
-      return diffDays >= 0 && diffDays <= 30
+      const diffDays = getDaysToExpiry(d)
+      return diffDays !== null && diffDays >= 0 && diffDays <= 30
     }
 
     const getDaysToExpiry = (d) => {
-      if (!d) return null
-      const exp = new Date(d).setHours(0,0,0,0)
-      const today = new Date().setHours(0,0,0,0)
-      return Math.round((exp - today) / (1000 * 60 * 60 * 24))
+      const exp = parseLocalDate(d)
+      if (!exp) return null
+      const today = new Date()
+      today.setHours(0, 0, 0, 0)
+      return Math.round((exp.getTime() - today.getTime()) / (1000 * 60 * 60 * 24))
     }
 
     const fetchData = async () => {
@@ -294,17 +288,21 @@ export default {
       productLimit.value = 24
     })
 
-    const deleteProduct = async () => {
-      if (deleteId.value !== null) {
-        const prod = products.value.find(p => p.id === deleteId.value)
-        if (prod?.image) {
-          await deleteProductImage(prod.image)
-        }
-        await ProductRepository.delete(deleteId.value)
-        showAppToast('Produk berhasil dihapus!', 'success', 2000)
-        deleteId.value = null
-        await fetchData()
+    const confirmDelete = async (id) => {
+      const ok = await showConfirm({
+        title: 'Konfirmasi Hapus',
+        message: 'Apakah Anda yakin ingin menghapus produk ini? Tindakan ini tidak bisa dibatalkan.',
+        confirmText: 'Hapus',
+        variant: 'danger'
+      })
+      if (!ok) return
+      const prod = products.value.find(p => p.id === id)
+      if (prod?.image) {
+        await deleteProductImage(prod.image)
       }
+      await ProductRepository.delete(id)
+      showAppToast('Produk berhasil dihapus!', 'warning', 2000)
+      await fetchData()
     }
 
     const dialogCreate = ref(false)
@@ -374,10 +372,6 @@ export default {
       }
     }
 
-    const confirmDelete = (id) => {
-      deleteId.value = id
-    }
-
     const closeModal = () => {
         dialogCreate.value = false
         dialogEdit.value = false
@@ -421,7 +415,6 @@ export default {
       displayedProducts,
       hasMoreProducts,
       loadMoreProducts,
-      deleteId,
       dialogCreate,
       dialogEdit,
       activeProduct,
@@ -441,7 +434,6 @@ export default {
       closeModal,
       saveProduct,
       confirmDelete,
-      deleteProduct,
       addOutline,
       trashOutline,
       createOutline,

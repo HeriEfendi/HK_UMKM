@@ -149,14 +149,6 @@
           </ion-card-content>
         </ion-card>
       </div>
-
-      <!-- App Toast for info -->
-      <app-toast
-        :is-open="toast.show"
-        :message="toast.text"
-        :color="toast.color === 'danger' ? 'error' : toast.color"
-        @dismiss="toast.show = false"
-      />
     </ion-content>
   </ion-page>
 </template>
@@ -192,23 +184,16 @@ import {
   checkmarkOutline,
 } from 'ionicons/icons';
 import { db } from '@/db/schema';
-import { showConfirm } from '@/composables/useAppDialog';
+import { showAppToast, showConfirm } from '@/composables/useAppDialog';
 import * as XLSX from 'xlsx';
 import { Share } from '@capacitor/share';
 import { Filesystem, Directory } from '@capacitor/filesystem';
 import { Capacitor } from '@capacitor/core';
-import AppToast from '@/components/AppToast.vue';
 import { prepareRecordsForExcel, restoreRecordsFromExcel } from '@/utils/attachmentHelper';
 
 const fileInput = ref(null);
 const loading = ref(false);
 const loadingMessage = ref('');
-
-const toast = ref({
-  show: false,
-  text: '',
-  color: 'success',
-});
 
 // ── Table selection state ──────────────────────────────────────────────────────
 const allTableNames = ref([]);
@@ -239,7 +224,7 @@ function deselectAllRestore() {
 // ──────────────────────────────────────────────────────────────────────────────
 
 function showToast(text, color = 'success') {
-  toast.value = { show: true, text, color };
+  showAppToast(text, color === 'danger' ? 'error' : color);
 }
 
 function triggerFileSelect() {
@@ -346,7 +331,9 @@ async function handleBackup() {
     }
 
     loadingMessage.value = 'Menyimpan file…';
-    const fileName = `HK-UMKM_Backup_${new Date().toISOString().split('T')[0]}.xlsx`;
+    const now = new Date();
+    const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    const fileName = `HK-UMKM_Backup_${todayStr}.xlsx`;
     await saveWorkbook(wb, fileName);
 
     if (skippedTables.length > 0) {

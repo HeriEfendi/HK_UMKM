@@ -264,47 +264,15 @@
         @submit="saveTodo"
       />
     </ion-modal>
-
-    <!-- Confirmation Delete Alert -->
-    <ion-alert
-      :is-open="deleteId !== null"
-      header="Konfirmasi Hapus"
-      message="Apakah Anda yakin ingin menghapus tugas pribadi ini?"
-      :buttons="[
-        { text: 'Batal', role: 'cancel', handler: () => deleteId = null },
-        { text: 'Hapus', role: 'destructive', handler: deleteTodo }
-      ]"
-      @didDismiss="deleteId = null"
-    />
-
-    <!-- Revert Confirmation Alert -->
-    <ion-alert
-      :is-open="confirmRevertTask !== null"
-      header="Kembalikan Status"
-      message="Apakah Anda yakin ingin mengembalikan tugas ini ke status TO DO?"
-      :buttons="[
-        { text: 'Batal', role: 'cancel', handler: () => confirmRevertTask = null },
-        { text: 'Ya, Kembalikan', handler: performRevert }
-      ]"
-      @didDismiss="confirmRevertTask = null"
-    />
-
-    <!-- Global AppToast Notification -->
-    <AppToast 
-      :is-open="snackbar.show" 
-      :message="snackbar.text" 
-      :color="snackbar.color as any" 
-      @dismiss="snackbar.show = false" 
-    />
   </ion-page>
 </template>
 
 <script setup lang="ts">
 import { ref, computed, onMounted, defineAsyncComponent, watch, nextTick } from 'vue'
-import { IonPage, IonContent, IonHeader, IonToolbar, IonTitle, IonButton, IonIcon, IonCard, IonCardHeader, IonCardTitle, IonCardContent, IonCardSubtitle, IonModal, IonButtons, IonSegment, IonSegmentButton, IonLabel, IonAlert, IonFooter, IonGrid, IonRow, IonCol, IonBadge, onIonViewWillEnter, IonInfiniteScroll, IonInfiniteScrollContent } from '@ionic/vue';
+import { IonPage, IonContent, IonHeader, IonToolbar, IonTitle, IonButton, IonIcon, IonCard, IonCardHeader, IonCardTitle, IonCardContent, IonCardSubtitle, IonModal, IonButtons, IonSegment, IonSegmentButton, IonLabel, IonFooter, IonGrid, IonRow, IonCol, IonBadge, onIonViewWillEnter, IonInfiniteScroll, IonInfiniteScrollContent } from '@ionic/vue';
 import { addOutline, trashOutline, closeOutline, searchOutline, calendarOutline, pencilOutline, ellipseOutline, timeOutline, checkmarkCircle } from 'ionicons/icons';
 import { TodoRepository } from '@/db/todoRepository'
-import AppToast from '@/components/AppToast.vue';
+import { showAppToast, showConfirm } from '@/composables/useAppDialog';
 import { Share } from '@capacitor/share';
 import { Capacitor } from '@capacitor/core';
 import { Filesystem, Directory } from '@capacitor/filesystem';
@@ -336,9 +304,8 @@ watch(activeTab, (tab) => {
   }
 })
 
-const snackbar = ref({ show: false, text: '', color: 'success' })
-const showToast = (text: string, color: 'success' | 'error' = 'success') => {
-  snackbar.value = { show: true, text, color }
+const showToast = (text: string, color: 'success' | 'warning' | 'error' = 'success') => {
+  showAppToast(text, color)
 }
 
 const newTask = ref({ title: '', target_time: '', due_date: '', priority: 'Medium', status: 'TO DO', description: '' })
@@ -574,28 +541,29 @@ const cycleStatus = async (task: any) => {
     task.status = 'DONE'
     await updateStatus(task)
   } else if (task.status === 'DONE') {
-    confirmRevertTask.value = task
+    const ok = await showConfirm({
+      title: 'Kembalikan Status',
+      message: 'Apakah Anda yakin ingin mengembalikan tugas ini ke status TO DO?',
+      confirmText: 'Ya, Kembalikan',
+      variant: 'warning'
+    })
+    if (!ok) return
+    task.status = 'TO DO'
+    await updateStatus(task)
   }
 }
 
-const performRevert = async () => {
-  if (!confirmRevertTask.value) return
-  const task = confirmRevertTask.value
-  task.status = 'TO DO'
-  await updateStatus(task)
-  confirmRevertTask.value = null
-}
-
-const confirmDelete = (id: number) => {
-  deleteId.value = id
-}
-
-const deleteTodo = async () => {
-  if (deleteId.value === null) return
+const confirmDelete = async (id: number) => {
+  const ok = await showConfirm({
+    title: 'Konfirmasi Hapus',
+    message: 'Apakah Anda yakin ingin menghapus tugas pribadi ini?',
+    confirmText: 'Hapus',
+    variant: 'danger'
+  })
+  if (!ok) return
   try {
-    await TodoRepository.delete(deleteId.value)
-    showToast('Task pribadi berhasil dihapus', 'success')
-    deleteId.value = null
+    await TodoRepository.delete(id)
+    showToast('Task pribadi berhasil dihapus', 'warning')
     await refreshTasks()
   } catch (error) {
     showToast('Gagal menghapus task', 'error')
@@ -649,7 +617,9 @@ const exportExcel = async () => {
     const worksheet = XLSX.utils.json_to_sheet(rows)
     const workbook = XLSX.utils.book_new()
     XLSX.utils.book_append_sheet(workbook, worksheet, 'PersonalTodo')
-    const filename = `Laporan_Personal_Todo_${new Date().toISOString().split('T')[0]}.xlsx`
+    const now = new Date()
+    const todayStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
+    const filename = `Laporan_Personal_Todo_${todayStr}.xlsx`
     await saveWorkbook(workbook, filename)
     showToast('Ekspor data berhasil', 'success')
   } catch (error) {

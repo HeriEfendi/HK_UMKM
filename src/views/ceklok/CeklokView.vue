@@ -123,7 +123,7 @@
               subtitle="Target: 40 Jam / Minggu"
             >
               <div class="fs-4 fw-black text-indigo mt-1">
-                {{ Math.floor(totalWeekHours) }}.{{ String(Math.round((totalWeekHours % 1) * 60)).padStart(2, '0') }}
+                {{ formatDurationHours(totalWeekHours, '.') }}
                 <span class="fs-6 fw-normal">Jam</span>
               </div>
               <div class="progress mt-2" style="height: 6px;">
@@ -139,7 +139,7 @@
               subtitle="Target: 160 Jam / Periode"
             >
               <div class="fs-4 fw-black text-teal mt-1">
-                {{ Math.floor(totalMonthHours) }}.{{ String(Math.round((totalMonthHours % 1) * 60)).padStart(2, '0') }}
+                {{ formatDurationHours(totalMonthHours, '.') }}
                 <span class="fs-6 fw-normal">Jam</span>
               </div>
               <div class="progress mt-2" style="height: 6px;">
@@ -167,7 +167,7 @@
               subtitle="Hari aktif"
             >
               <div class="fs-4 fw-black text-primary mt-1">
-                {{ Math.floor(avgDailyHours) }}.{{ String(Math.round((avgDailyHours % 1) * 60)).padStart(2, '0') }}
+                {{ formatDurationHours(avgDailyHours, '.') }}
                 <span class="fs-6 fw-normal">Jam</span>
               </div>
             </MetricCard>
@@ -237,7 +237,7 @@
       <!-- TAB 3: RIWAYAT (History List) -->
       <div v-show="activeTab === 'riwayat'">
         <!-- Filter and Export Actions -->
-        <div class="d-flex justify-content-between align-items-center mb-3">
+        <div class="d-flex justify-content-between align-items-center mb-3 gap-2 flex-wrap">
           <AppButton variant="primary" size="md" :icon="addOutline" @click="openCorrectionModal">
             Koreksi Absen
           </AppButton>
@@ -246,12 +246,37 @@
           </AppButton>
         </div>
 
+        <div class="mobile-card p-3 mb-3">
+          <div class="row g-2">
+            <div class="col-12 col-md-7">
+              <SearchInput
+                v-model="historySearch"
+                placeholder="Cari tanggal atau catatan presensi..."
+                size="sm"
+              />
+            </div>
+            <div class="col-12 col-md-5">
+              <AppSelect
+                v-model="historyTypeFilter"
+                size="sm"
+                no-margin
+                :options="[
+                  { label: 'Semua Tipe Presensi', value: '' },
+                  { label: 'WFO', value: 'WFO' },
+                  { label: 'WFH', value: 'WFH' },
+                  { label: 'Dinas', value: 'Dinas' }
+                ]"
+              />
+            </div>
+          </div>
+        </div>
+
         <!-- History List -->
         <EmptyState
-          v-if="logs.length === 0"
+          v-if="filteredLogs.length === 0"
           :icon="calendarOutline"
           title="Belum Ada Riwayat"
-          message="Belum ada riwayat presensi kerja yang tercatat."
+          message="Tidak ada riwayat presensi kerja yang sesuai filter saat ini."
         />
 
         <div v-else>
@@ -286,7 +311,7 @@
               </div>
               <div class="col-4">
                 <strong>Jam Kerja</strong><br>
-                <span class="fw-bold text-dark">{{ Math.floor(log.totalWorkHours) }}:{{ String(Math.round((log.totalWorkHours % 1) * 60)).padStart(2, '0') }} Jam</span>
+                <span class="fw-bold text-dark">{{ formatDurationHours(log.totalWorkHours, ':') }} Jam</span>
               </div>
             </div>
 
@@ -310,7 +335,7 @@
             v-if="activeTab === 'riwayat'"
             :has-more="hasMoreLogs"
             :displayed-count="displayedLogs.length"
-            :total-count="logs.length"
+            :total-count="filteredLogs.length"
             item-name="riwayat presensi"
             @load-more="loadMoreLogs"
           />
@@ -528,18 +553,6 @@
         @submit="saveCorrection"
       />
     </ion-modal>
-
-    <!-- Delete Confirmation -->
-    <ion-alert
-      :is-open="deleteId !== null"
-      header="Konfirmasi Hapus"
-      message="Apakah Anda yakin ingin menghapus data presensi ini? Tindakan ini tidak bisa dibatalkan."
-      :buttons="[
-        { text: 'Batal', role: 'cancel', handler: () => { deleteId = null } },
-        { text: 'Hapus', role: 'destructive', handler: () => { deleteLog() } }
-      ]"
-      @didDismiss="deleteId = null"
-    />
   </ion-page>
 </template>
 
@@ -549,10 +562,10 @@ import { onIonViewWillEnter } from '@ionic/vue';
 import { 
   IonPage, IonHeader, IonToolbar, IonButtons, IonBackButton, IonTitle, IonButton,
   IonContent, IonSegment, IonSegmentButton, IonLabel, IonIcon, IonBadge, 
-  IonModal, IonAlert, IonFooter, IonGrid, IonRow, IonCol, IonCard, IonCardContent,
+  IonModal, IonFooter, IonGrid, IonRow, IonCol, IonCard, IonCardContent,
   IonInfiniteScroll, IonInfiniteScrollContent
 } from '@ionic/vue';
-import { showAppToast } from '../../composables/useAppDialog';
+import { showAppToast, showConfirm } from '../../composables/useAppDialog';
 import { 
   settingsOutline, playOutline, stopOutline, cafeOutline, calendarOutline, 
   createOutline, trashOutline, downloadOutline, addOutline 
@@ -567,7 +580,7 @@ export default {
   components: {
     IonPage, IonHeader, IonToolbar, IonButtons, IonBackButton, IonTitle, IonButton,
     IonContent, IonSegment, IonSegmentButton, IonLabel, IonIcon, IonBadge, 
-    IonModal, IonAlert, IonFooter, IonGrid, IonRow, IonCol, IonCard, IonCardContent,
+    IonModal, IonFooter, IonGrid, IonRow, IonCol, IonCard, IonCardContent,
     IonInfiniteScroll, IonInfiniteScrollContent
   },
   setup() {
@@ -576,17 +589,33 @@ export default {
     const dailyWeekOffset = ref(0);
     const monthlyOffset = ref(0);
     const logs = ref([]);
+    const historySearch = ref('');
+    const historyTypeFilter = ref('');
+    const filteredLogs = computed(() => {
+      const q = historySearch.value.toLowerCase().trim();
+      return logs.value.filter(log => {
+        if (historyTypeFilter.value && log.type !== historyTypeFilter.value) return false;
+        if (!q) return true;
+        const dateLabel = formatDateStr(log.date).toLowerCase();
+        const notes = (log.notes || '').toLowerCase();
+        const type = (log.type || '').toLowerCase();
+        return (log.date || '').includes(q) || dateLabel.includes(q) || notes.includes(q) || type.includes(q);
+      });
+    });
     const logLimit = ref(25);
     const displayedLogs = computed(() => {
-      return logs.value.slice(0, logLimit.value);
+      return filteredLogs.value.slice(0, logLimit.value);
     });
     const hasMoreLogs = computed(() => {
-      return displayedLogs.value.length < logs.value.length;
+      return displayedLogs.value.length < filteredLogs.value.length;
     });
     const loadMoreLogs = (ev) => {
       logLimit.value += 25;
       if (ev && ev.target) ev.target.complete();
     };
+    watch([historySearch, historyTypeFilter], () => {
+      logLimit.value = 25;
+    });
     const activeLog = ref(null);
     const activeBreak = ref(null);
 
@@ -766,15 +795,16 @@ export default {
         String(seconds).padStart(2, '0')
       ].join(':');
 
-      // ── AUTO-STOP: trigger if now >= workEnd + tolerance ──
+      // ── AUTO-STOP: trigger only when clocked in before cutoff and now >= workEnd + tolerance ──
       const cfg = settings.value;
       if (cfg.workEnd && activeLog.value && !activeLog.value.clockOut) {
         const dateStr = activeLog.value.date || getLocalDateString(new Date(activeLog.value.clockIn));
         const workEndMs = new Date(`${dateStr}T${cfg.workEnd}:00`).getTime();
         const cutoffMs = workEndMs + (cfg.toleranceMinutes || 0) * 60000;
-        if (now.getTime() >= cutoffMs) {
+        if (inTime < cutoffMs && now.getTime() >= cutoffMs) {
           // Clamp clock-out to the exact cutoff moment
           await performClockOut(new Date(cutoffMs), true);
+          showAppToast('Shift kerja otomatis dihentikan sesuai batas jam pulang.', 'info', 2500);
         }
       }
     };
@@ -846,9 +876,11 @@ export default {
         localNotes.value = '';
         timerInterval = setInterval(updateActiveTimer, 1000);
         await loadState();
+        showAppToast(`Presensi ${localType.value} dimulai!`, 'success', 2000);
       } else {
         // ── CLOCK OUT ──
         await performClockOut(new Date(), false);
+        showAppToast('Presensi kerja selesai dicatat!', 'success', 2000);
       }
     };
 
@@ -868,7 +900,7 @@ export default {
       
       // We'll search settings preset or name it default "Istirahat"
       let breakName = 'Istirahat';
-      const currentHour = now.getHours() + ':' + String(now.getMinutes()).padStart(2, '0');
+      const currentHour = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
       
       // Match current time with preset break times
       const matched = settings.value.breaks.find(b => {
@@ -947,6 +979,7 @@ export default {
       await CeklokRepository.saveSettings(settings.value);
       settingsModalVisible.value = false;
       await loadState();
+      showAppToast('Pengaturan presensi disimpan!', 'success', 2000);
     };
 
     // History Actions
@@ -1004,11 +1037,20 @@ export default {
 
     const saveCorrection = async () => {
       const f = correctionForm.value;
-      if (!f.date || !f.inTime) return;
+      if (!f.date || !f.inTime) {
+        showAppToast('Tanggal dan Jam Masuk wajib diisi!', 'warning', 2200);
+        return;
+      }
 
       const dateStr = f.date;
-      const clockIn = new Date(`${dateStr}T${f.inTime}:00`).toISOString();
-      const clockOut = f.outTime ? new Date(`${dateStr}T${f.outTime}:00`).toISOString() : null;
+      const clockInDate = new Date(`${dateStr}T${f.inTime}:00`);
+      const clockOutDate = f.outTime ? new Date(`${dateStr}T${f.outTime}:00`) : null;
+      if (clockOutDate && clockOutDate.getTime() < clockInDate.getTime()) {
+        showAppToast('Jam keluar tidak boleh lebih awal dari jam masuk!', 'warning', 2500);
+        return;
+      }
+      const clockIn = clockInDate.toISOString();
+      const clockOut = clockOutDate ? clockOutDate.toISOString() : null;
 
       // Construct breaks array with durations
       const processedBreaks = f.breaks.map(b => {
@@ -1054,18 +1096,20 @@ export default {
 
       correctionModalVisible.value = false;
       await loadState();
+      showAppToast('Koreksi presensi berhasil disimpan!', 'success', 2000);
     };
 
-    const confirmDelete = (id) => {
-      deleteId.value = id;
-    };
-
-    const deleteLog = async () => {
-      if (deleteId.value) {
-        await CeklokRepository.deleteLog(deleteId.value);
-        deleteId.value = null;
-        await loadState();
-      }
+    const confirmDelete = async (id) => {
+      const ok = await showConfirm({
+        title: 'Konfirmasi Hapus',
+        message: 'Apakah Anda yakin ingin menghapus data presensi ini? Tindakan ini tidak bisa dibatalkan.',
+        confirmText: 'Hapus',
+        variant: 'danger'
+      });
+      if (!ok) return;
+      await CeklokRepository.deleteLog(id);
+      await loadState();
+      showAppToast('Data presensi dihapus.', 'warning', 2000);
     };
 
     // Excel Export
@@ -1086,7 +1130,7 @@ export default {
           'Jam Masuk': new Date(log.clockIn).toLocaleTimeString('id-ID'),
           'Jam Keluar': log.clockOut ? new Date(log.clockOut).toLocaleTimeString('id-ID') : 'Belum selesai',
           'Daftar Istirahat': breakDesc,
-          'Total Jam Kerja': `${Math.floor(log.totalWorkHours)}:${String(Math.round((log.totalWorkHours % 1) * 60)).padStart(2, '0')}`,
+          'Total Jam Kerja': formatDurationHours(log.totalWorkHours, ':'),
           Catatan: log.notes
         };
       });
@@ -1107,6 +1151,13 @@ export default {
 
       await exportWorkbookToExcel(workbook, `Rekap_Presensi_Kerja_${getLocalDateString()}.xlsx`);
       showAppToast('File Excel rekap presensi berhasil diunduh!', 'success', 2500);
+    };
+
+    const formatDurationHours = (val, sep = ':') => {
+      const totalMinutes = Math.max(0, Math.round((Number(val) || 0) * 60));
+      const h = Math.floor(totalMinutes / 60);
+      const m = totalMinutes % 60;
+      return `${h}${sep}${String(m).padStart(2, '0')}`;
     };
 
     // Formatting Helpers
@@ -1500,6 +1551,9 @@ export default {
     return {
       activeTab,
       logs,
+      historySearch,
+      historyTypeFilter,
+      filteredLogs,
       displayedLogs,
       hasMoreLogs,
       loadMoreLogs,
@@ -1514,7 +1568,6 @@ export default {
       settings,
       correctionModalVisible,
       correctionForm,
-      deleteId,
       handleClockToggle,
       saveActiveNotes,
       startBreak,
@@ -1530,10 +1583,10 @@ export default {
       editLog,
       saveCorrection,
       confirmDelete,
-      deleteLog,
       exportExcel,
       formatTime,
       formatDateStr,
+      formatDurationHours,
       totalWeekHours,
       totalMonthHours,
       daysWorkedThisMonth,

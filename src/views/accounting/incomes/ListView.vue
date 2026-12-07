@@ -279,8 +279,8 @@
 import { ref, computed, defineAsyncComponent, watch, nextTick } from 'vue'
 import { onIonViewWillEnter, IonPage, IonContent, IonHeader, IonToolbar, IonTitle, IonButton, IonIcon, IonButtons, IonSegment, IonSegmentButton, IonLabel, IonGrid, IonRow, IonCol, IonCard, IonCardContent, IonInfiniteScroll, IonInfiniteScrollContent } from '@ionic/vue';
 import { addOutline, trashOutline, createOutline, walletOutline } from 'ionicons/icons';
-import { incomesRepo, salesRepo, expensesRepo } from '../../../db/repositories'
-import { showConfirm } from '../../../composables/useAppDialog'
+import { incomesRepo, salesRepo, expensesRepo, savingTransactionsRepo } from '../../../db/repositories'
+import { showAppToast, showConfirm } from '../../../composables/useAppDialog'
 import IncomeModal from './IncomeModal.vue'
 import { CHART_PALETTE, formatIDR, formatCompactNumber, getModernTooltip, getDonutTooltip, createAreaGradient } from '../../../utils/chartThemes'
 
@@ -337,20 +337,36 @@ export default {
     const onDelete = async (id) => {
       const ok = await showConfirm({
         title: 'Konfirmasi Hapus',
-        message: 'Yakin ingin hapus data pendapatan ini?',
+        message: 'Yakin ingin hapus data pendapatan ini? Jika terhubung ke rekening tabungan, saldo akan disesuaikan otomatis.',
         confirmText: 'Hapus',
         variant: 'danger'
       })
       if (!ok) return
+      const item = await incomesRepo.getById(id)
+      if (item && item.savingTxId) {
+        await savingTransactionsRepo.delete(item.savingTxId)
+      }
       await incomesRepo.delete(id)
       await fetchAll()
+      showAppToast('Pendapatan berhasil dihapus.', 'warning')
+    }
+
+    const parseLocalDate = (dateStr) => {
+      if (!dateStr) return new Date(0)
+      const str = String(dateStr).trim()
+      const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(str)
+      if (match) {
+        return new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]))
+      }
+      const parsed = new Date(str)
+      return isNaN(parsed.getTime()) ? new Date(0) : parsed
     }
     
     const formatPrice = (price) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(Number(price || 0))
-    const formatDate = (d) => d ? new Date(d).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) : '-'
+    const formatDate = (d) => d ? parseLocalDate(d).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }) : '-'
     
     const summary = computed(() => {
-      const total = (from) => incomes.value.filter(e => new Date(e.date) >= from).reduce((sum, e) => sum + Number(e.amount || 0), 0)
+      const total = (from) => incomes.value.filter(e => parseLocalDate(e.date) >= from).reduce((sum, e) => sum + Number(e.amount || 0), 0)
       const today = new Date(); today.setHours(0, 0, 0, 0);
       const dayOfWeek = today.getDay() || 7;
       const mondayOfWeek = new Date(today); mondayOfWeek.setDate(today.getDate() - (dayOfWeek - 1));
@@ -379,7 +395,7 @@ export default {
       if (filterCategory.value) {
         result = result.filter(e => (e.category || 'Umum') === filterCategory.value)
       }
-      return result.sort((a, b) => new Date(b.date) - new Date(a.date))
+      return result.sort((a, b) => parseLocalDate(b.date) - parseLocalDate(a.date))
     })
 
     // Lazy load state for incomes list
@@ -412,7 +428,7 @@ export default {
         const end = new Date(start); end.setDate(start.getDate() + 6);
         end.setHours(23, 59, 59, 999);
         const val = incomes.value.filter(e => {
-          const ed = new Date(e.date);
+          const ed = parseLocalDate(e.date);
           return ed >= start && ed <= end;
         }).reduce((s, e) => s + Number(e.amount), 0);
         categories.push(i === 0 ? 'Minggu Ini' : `M-${i}`);
@@ -470,7 +486,7 @@ export default {
             : m.toLocaleDateString('id-ID', { month: 'short' })
         );
         const val = incomes.value.filter(e => {
-          const ed = new Date(e.date);
+          const ed = parseLocalDate(e.date);
           return ed.getFullYear() === m.getFullYear() && ed.getMonth() === m.getMonth();
         }).reduce((s, e) => s + Number(e.amount), 0);
         data.push(val);
@@ -517,7 +533,7 @@ export default {
     const categoryTotals = computed(() => {
       const now = new Date()
       const start = new Date(now.getFullYear(), now.getMonth() - categoryPeriodMonths.value + 1, 1)
-      const periodIncomes = incomes.value.filter(e => new Date(e.date) >= start)
+      const periodIncomes = incomes.value.filter(e => parseLocalDate(e.date) >= start)
       const totals = {}
       for (const e of periodIncomes) {
         const cat = e.category || 'Umum'
@@ -566,7 +582,7 @@ export default {
       const now = new Date()
       const isDateInPeriod = (dateStr) => {
         if (!dateStr) return false
-        const d = new Date(dateStr)
+        const d = parseLocalDate(dateStr)
         if (plPeriod.value === 'this_month') {
           return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth()
         }

@@ -369,7 +369,7 @@
 import { onMounted, ref, computed, defineAsyncComponent, watch, nextTick } from 'vue'
 import { savingAccountsRepo, savingTransactionsRepo } from '../../../db/repositories'
 import { migrateOldSavings } from '../../../db/savingsMigration'
-import { showConfirm } from '../../../composables/useAppDialog'
+import { showAppToast, showConfirm } from '../../../composables/useAppDialog'
 import { onIonViewWillEnter } from '@ionic/vue'
 import {
   IonPage, IonContent, IonHeader, IonToolbar, IonTitle, IonButton, IonIcon, IonButtons,
@@ -560,37 +560,64 @@ export default {
       showAccountModal.value = true
     }
 
+    const getLocalDateStr = (d = new Date()) => {
+      const y = d.getFullYear()
+      const m = String(d.getMonth() + 1).padStart(2, '0')
+      const day = String(d.getDate()).padStart(2, '0')
+      return `${y}-${m}-${day}`
+    }
+
+    const parseLocalDate = (dateStr) => {
+      if (!dateStr) return new Date(0)
+      const str = String(dateStr).trim()
+      const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(str)
+      if (match) {
+        return new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]))
+      }
+      const parsed = new Date(str)
+      return isNaN(parsed.getTime()) ? new Date(0) : parsed
+    }
+
     const saveAccount = async () => {
+      const name = String(accountForm.value.name || '').trim()
+      if (!name) {
+        showAppToast('Nama akun / rekening wajib diisi!', 'warning')
+        return
+      }
       try {
         if (editingAccount.value) {
           await savingAccountsRepo.update(editingAccount.value.id, {
-            name: accountForm.value.name,
+            name,
             category: accountForm.value.category,
-            accountNumber: accountForm.value.accountNumber
+            accountNumber: String(accountForm.value.accountNumber || '').trim()
           })
+          showAppToast('Akun rekening berhasil diperbarui!', 'success')
         } else {
           const newAcc = await savingAccountsRepo.add({
-            name: accountForm.value.name,
+            name,
             category: accountForm.value.category,
-            accountNumber: accountForm.value.accountNumber
+            accountNumber: String(accountForm.value.accountNumber || '').trim()
           })
 
           // Save Initial Balance as transaction if greater than zero
-          if (accountForm.value.initialBalance > 0) {
+          const initBal = Number(accountForm.value.initialBalance || 0)
+          if (initBal > 0) {
             await savingTransactionsRepo.add({
               accountId: newAcc.id,
               type: 'DEPOSIT',
-              amount: accountForm.value.initialBalance,
-              date: new Date().toISOString().substring(0, 10),
+              amount: initBal,
+              date: getLocalDateStr(),
               category: 'Setoran Awal',
               description: 'Saldo Awal Rekening'
             })
           }
+          showAppToast('Akun tabungan baru berhasil dibuat!', 'success')
         }
         showAccountModal.value = false
         await loadData()
       } catch (err) {
         console.error('Failed to save account:', err)
+        showAppToast('Gagal menyimpan akun.', 'danger')
       }
     }
 
@@ -611,8 +638,10 @@ export default {
         // Delete account
         await savingAccountsRepo.delete(id)
         await loadData()
+        showAppToast('Akun beserta riwayat transaksinya dihapus.', 'warning')
       } catch (err) {
         console.error('Failed to delete account:', err)
+        showAppToast('Gagal menghapus akun.', 'danger')
       }
     }
 
@@ -622,7 +651,7 @@ export default {
         type,
         accountId: accountId || (accounts.value[0]?.id || null),
         amount: null,
-        date: new Date().toISOString().substring(0, 10),
+        date: getLocalDateStr(),
         category: type === 'DEPOSIT' ? 'Menabung' : 'Penarikan Kebutuhan',
         description: ''
       }
@@ -630,19 +659,30 @@ export default {
     }
 
     const saveTransaction = async () => {
+      const amt = Number(txForm.value.amount || 0)
+      if (!txForm.value.accountId) {
+        showAppToast('Pilih akun rekening terlebih dahulu!', 'warning')
+        return
+      }
+      if (!Number.isFinite(amt) || amt <= 0) {
+        showAppToast('Nominal mutasi harus lebih dari Rp 0!', 'warning')
+        return
+      }
       try {
         await savingTransactionsRepo.add({
           accountId: Number(txForm.value.accountId),
           type: txForm.value.type,
-          amount: Number(txForm.value.amount),
-          date: txForm.value.date,
-          category: txForm.value.category,
-          description: txForm.value.description
+          amount: amt,
+          date: txForm.value.date || getLocalDateStr(),
+          category: String(txForm.value.category || '').trim() || (txForm.value.type === 'DEPOSIT' ? 'Menabung' : 'Penarikan'),
+          description: String(txForm.value.description || '').trim()
         })
         showTxModal.value = false
         await loadData()
+        showAppToast(txForm.value.type === 'DEPOSIT' ? 'Setoran berhasil dicatat!' : 'Penarikan berhasil dicatat!', 'success')
       } catch (err) {
         console.error('Failed to save transaction:', err)
+        showAppToast('Gagal menyimpan mutasi dana.', 'danger')
       }
     }
 
@@ -657,8 +697,10 @@ export default {
       try {
         await savingTransactionsRepo.delete(id)
         await loadData()
+        showAppToast('Riwayat transaksi dihapus.', 'warning')
       } catch (err) {
         console.error('Failed to delete transaction:', err)
+        showAppToast('Gagal menghapus transaksi.', 'danger')
       }
     }
 
@@ -668,7 +710,7 @@ export default {
         fromAccountId: accounts.value[0]?.id || null,
         toAccountId: accounts.value[1]?.id || null,
         amount: null,
-        date: new Date().toISOString().substring(0, 10),
+        date: getLocalDateStr(),
         description: ''
       }
       showTransferModal.value = true
@@ -679,32 +721,48 @@ export default {
     })
 
     const saveTransfer = async () => {
-      const amount = Number(transferForm.value.amount)
-      const date = transferForm.value.date
-      const desc = transferForm.value.description ? ` - ${transferForm.value.description}` : ''
+      const amount = Number(transferForm.value.amount || 0)
+      const fromId = Number(transferForm.value.fromAccountId || 0)
+      const toId = Number(transferForm.value.toAccountId || 0)
+      if (!fromId || !toId) {
+        showAppToast('Pilih rekening sumber dan rekening tujuan!', 'warning')
+        return
+      }
+      if (fromId === toId) {
+        showAppToast('Rekening sumber dan tujuan tidak boleh sama!', 'warning')
+        return
+      }
+      if (!Number.isFinite(amount) || amount <= 0) {
+        showAppToast('Nominal transfer harus lebih dari Rp 0!', 'warning')
+        return
+      }
+      const date = transferForm.value.date || getLocalDateStr()
+      const desc = transferForm.value.description ? ` - ${transferForm.value.description.trim()}` : ''
       try {
         // 1. Withdrawal from source
         await savingTransactionsRepo.add({
-          accountId: Number(transferForm.value.fromAccountId),
+          accountId: fromId,
           type: 'WITHDRAWAL',
           amount,
           date,
           category: 'Transfer Keluar',
-          description: `Transfer ke ${getAccountName(Number(transferForm.value.toAccountId))}${desc}`
+          description: `Transfer ke ${getAccountName(toId)}${desc}`
         })
         // 2. Deposit into destination
         await savingTransactionsRepo.add({
-          accountId: Number(transferForm.value.toAccountId),
+          accountId: toId,
           type: 'DEPOSIT',
           amount,
           date,
           category: 'Transfer Masuk',
-          description: `Transfer dari ${getAccountName(Number(transferForm.value.fromAccountId))}${desc}`
+          description: `Transfer dari ${getAccountName(fromId)}${desc}`
         })
         showTransferModal.value = false
         await loadData()
+        showAppToast('Transfer antar akun berhasil dicatat!', 'success')
       } catch (err) {
         console.error('Failed to process transfer:', err)
+        showAppToast('Gagal memproses transfer.', 'danger')
       }
     }
 
@@ -712,7 +770,7 @@ export default {
     const stats = computed(() => {
       const now = new Date()
       const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1)
-      const thisMonthTxs = transactions.value.filter(t => new Date(t.date || t.createdAt) >= startOfMonth)
+      const thisMonthTxs = transactions.value.filter(t => parseLocalDate(t.date || t.createdAt) >= startOfMonth)
 
       const deposits = thisMonthTxs.filter(t => t.type === 'DEPOSIT').reduce((s, t) => s + Number(t.amount || 0), 0)
       const withdrawals = thisMonthTxs.filter(t => t.type === 'WITHDRAWAL').reduce((s, t) => s + Number(t.amount || 0), 0)
@@ -740,7 +798,7 @@ export default {
 
         const targetMonthDate = new Date(now.getFullYear(), now.getMonth() - i + 1, 0, 23, 59, 59, 999)
         const balanceUpToMonth = transactions.value
-          .filter(t => new Date(t.date || t.createdAt) <= targetMonthDate)
+          .filter(t => parseLocalDate(t.date || t.createdAt) <= targetMonthDate)
           .reduce((sum, t) => {
             if (t.type === 'DEPOSIT') return sum + Number(t.amount || 0)
             if (t.type === 'WITHDRAWAL') return sum - Number(t.amount || 0)

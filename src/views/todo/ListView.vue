@@ -230,48 +230,17 @@
       />
     </ion-modal>
 
-    <!-- Confirmation Delete Alert -->
-    <ion-alert
-      :is-open="deleteId !== null"
-      header="Konfirmasi Hapus"
-      message="Apakah Anda yakin ingin menghapus tugas tim ini?"
-      :buttons="[
-        { text: 'Batal', role: 'cancel', handler: () => deleteId = null },
-        { text: 'Hapus', role: 'destructive', handler: performDelete }
-      ]"
-      @didDismiss="deleteId = null"
-    />
-
-    <!-- Revert Confirmation Alert -->
-    <ion-alert
-      :is-open="confirmRevertTask !== null"
-      header="Kembalikan Status"
-      message="Apakah Anda yakin ingin mengembalikan tugas ini ke status TO DO?"
-      :buttons="[
-        { text: 'Batal', role: 'cancel', handler: () => confirmRevertTask = null },
-        { text: 'Ya, Kembalikan', handler: performRevert }
-      ]"
-      @didDismiss="confirmRevertTask = null"
-    />
-
-    <!-- Global AppToast Notification -->
-    <AppToast 
-      :is-open="snackbar.show" 
-      :message="snackbar.text" 
-      :color="snackbar.color as any" 
-      @dismiss="snackbar.show = false" 
-    />
   </ion-page>
 </template>
 
 <script lang="ts">
 import { ref, computed, onMounted, reactive, defineAsyncComponent, watch, nextTick } from 'vue'
-import { IonPage, IonContent, IonHeader, IonToolbar, IonTitle, IonButton, IonIcon, IonCard, IonCardHeader, IonCardTitle, IonCardContent, IonCardSubtitle, IonModal, IonButtons, IonCheckbox, IonSpinner, IonBadge, IonSelect, IonSelectOption, IonGrid, IonRow, IonCol, IonSegment, IonSegmentButton, IonLabel, IonAlert, IonFooter, onIonViewWillEnter, IonInfiniteScroll, IonInfiniteScrollContent } from '@ionic/vue';
+import { IonPage, IonContent, IonHeader, IonToolbar, IonTitle, IonButton, IonIcon, IonCard, IonCardHeader, IonCardTitle, IonCardContent, IonCardSubtitle, IonModal, IonButtons, IonCheckbox, IonSpinner, IonBadge, IonSelect, IonSelectOption, IonGrid, IonRow, IonCol, IonSegment, IonSegmentButton, IonLabel, IonFooter, onIonViewWillEnter, IonInfiniteScroll, IonInfiniteScrollContent } from '@ionic/vue';
 import { addOutline, trashOutline, closeOutline, searchOutline, calendarOutline, pencilOutline, ellipseOutline, timeOutline, checkmarkCircle } from 'ionicons/icons';
 import { TeamTodoRepository } from '../../db/teamTodoRepository'
 import { UsersRepository } from '../../db/usersRepository'
 import FormView from './FormView.vue'
-import AppToast from '@/components/AppToast.vue';
+import { showAppToast, showConfirm } from '@/composables/useAppDialog';
 import { Share } from '@capacitor/share';
 import { Capacitor } from '@capacitor/core';
 import { Filesystem, Directory } from '@capacitor/filesystem';
@@ -285,7 +254,7 @@ export default {
     IonCard, IonCardHeader, IonCardTitle, IonCardContent, IonCardSubtitle, IonModal, 
     IonButtons, IonCheckbox, IonSpinner, IonBadge, IonSelect, IonSelectOption, 
     IonGrid, IonRow, IonCol, FormView, IonSegment, IonSegmentButton, IonLabel, 
-    IonAlert, IonFooter, AppToast, IonInfiniteScroll, IonInfiniteScrollContent 
+    IonFooter, IonInfiniteScroll, IonInfiniteScrollContent 
   },
   setup() {
     const tasks = ref<any[]>([])
@@ -295,8 +264,6 @@ export default {
     const isEdit = ref(false)
     const users = ref<any[]>([])
     const searchQuery = ref('')
-    const deleteId = ref<number | null>(null)
-    const confirmRevertTask = ref<any>(null)
     const formRef = ref<any>(null)
     const activeTab = ref('dashboard')
     const statusChartPriorityFilter = ref('ALL')
@@ -315,9 +282,15 @@ export default {
       }
     })
 
-    const snackbar = ref({ show: false, text: '', color: 'success' })
-    const showToast = (text: string, color = 'success') => {
-      snackbar.value = { show: true, text, color }
+    const getLocalDateString = (d = new Date()) => {
+      const y = d.getFullYear()
+      const m = String(d.getMonth() + 1).padStart(2, '0')
+      const day = String(d.getDate()).padStart(2, '0')
+      return `${y}-${m}-${day}`
+    }
+
+    const showToast = (text: string, color: 'success' | 'warning' | 'error' = 'success') => {
+      showAppToast(text, color)
     }
 
     const loadUsers = async () => { users.value = await UsersRepository.getAll() }
@@ -378,7 +351,7 @@ export default {
     ]
 
     const filterCount = (status: string) => {
-      const today = new Date().toISOString().split('T')[0]
+      const today = getLocalDateString()
       if (status === 'ALL') return tasks.value.length
       if (status === 'OVERDUE') return tasks.value.filter((t: any) => t.due_date && t.status !== 'DONE' && t.due_date < today).length
       return tasks.value.filter((t: any) => t.status === status).length
@@ -387,7 +360,7 @@ export default {
     const filteredTasks = computed(() => {
       const filter = activeFilter.value
       const query = searchQuery.value.trim().toLowerCase()
-      const today = new Date().toISOString().split('T')[0]
+      const today = getLocalDateString()
 
       return tasks.value
         .filter((task: any) => {
@@ -463,28 +436,29 @@ export default {
         task.status = 'DONE'
         await updateStatus(task)
       } else if (task.status === 'DONE') {
-        confirmRevertTask.value = task
+        const confirmed = await showConfirm({
+          title: 'Kembalikan Status',
+          message: 'Apakah Anda yakin ingin mengembalikan tugas ini ke status TO DO?',
+          confirmText: 'Ya, Kembalikan',
+          variant: 'warning'
+        })
+        if (!confirmed) return
+        task.status = 'TO DO'
+        await updateStatus(task)
       }
     }
 
-    const performRevert = async () => {
-      if (!confirmRevertTask.value) return
-      const task = confirmRevertTask.value
-      task.status = 'TO DO'
-      await updateStatus(task)
-      confirmRevertTask.value = null
-    }
-
-    const confirmDelete = (id: number) => {
-      deleteId.value = id
-    }
-
-    const performDelete = async () => {
-      if (deleteId.value === null) return
+    const confirmDelete = async (id: number) => {
+      const confirmed = await showConfirm({
+        title: 'Konfirmasi Hapus',
+        message: 'Apakah Anda yakin ingin menghapus tugas tim ini?',
+        confirmText: 'Hapus',
+        variant: 'danger'
+      })
+      if (!confirmed) return
       try {
-        await TeamTodoRepository.delete(deleteId.value)
+        await TeamTodoRepository.delete(id)
         showToast('Task tim berhasil dihapus', 'success')
-        deleteId.value = null
         await fetchTasks()
       } catch (error) {
         showToast('Gagal menghapus task tim', 'error')
@@ -511,7 +485,7 @@ export default {
     }
 
     const metrics = computed(() => {
-      const today = new Date().toISOString().split('T')[0]
+      const today = getLocalDateString()
       const overdue = tasks.value.filter(task => task.due_date && task.due_date < today && task.status !== 'DONE').length
       const dueToday = tasks.value.filter(task => task.due_date === today && task.status !== 'DONE').length
       const done = tasks.value.filter(task => task.status === 'DONE').length
@@ -529,7 +503,7 @@ export default {
 
     const statusDonutOption = computed(() => {
       const groups: Record<string, number> = { 'TO DO': 0, 'IN PROGRESS': 0, DONE: 0, OVERDUE: 0 }
-      const today = new Date().toISOString().split('T')[0]
+      const today = getLocalDateString()
       statusChartTasks.value.forEach(task => {
         if (task.due_date && task.due_date < today && task.status !== 'DONE') {
           groups.OVERDUE += 1
@@ -620,7 +594,12 @@ export default {
       showToast('Daftar task diperbarui', 'success')
     }
 
-    const formatDate = (value: string) => value ? new Date(value).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }) : '-'
+    const formatDate = (value: string) => {
+      if (!value) return '-'
+      const parts = String(value).split('T')[0].split('-').map(Number)
+      const d = parts.length === 3 ? new Date(parts[0], parts[1] - 1, parts[2]) : new Date(value)
+      return isNaN(d.getTime()) ? value : d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' })
+    }
 
     const saveWorkbook = async (wb: any, fileName: string) => {
       if (Capacitor.isNativePlatform()) {
@@ -666,7 +645,7 @@ export default {
         const worksheet = XLSX.utils.json_to_sheet(rows)
         const workbook = XLSX.utils.book_new()
         XLSX.utils.book_append_sheet(workbook, worksheet, 'TodoTeam')
-        const filename = `Laporan_Todo_Team_${new Date().toISOString().split('T')[0]}.xlsx`
+        const filename = `Laporan_Todo_Team_${getLocalDateString()}.xlsx`
         await saveWorkbook(workbook, filename)
         showToast('Ekspor tugas berhasil.', 'success')
       } catch (error) {
@@ -693,8 +672,6 @@ export default {
       saveTask,
       updateStatus,
       confirmDelete,
-      deleteId,
-      performDelete,
       getStatusClass,
       getPriorityClass,
       isEdit,
@@ -709,10 +686,8 @@ export default {
       ellipseOutline,
       timeOutline,
       checkmarkCircle,
-      confirmRevertTask,
       getStatusIcon,
       cycleStatus,
-      performRevert,
       metrics,
       statusDonutOption,
       hasStatusData,
@@ -725,8 +700,7 @@ export default {
       exportExcel,
       searchQuery,
       formRef,
-      submitForm,
-      snackbar
+      submitForm
     }
   }
 }

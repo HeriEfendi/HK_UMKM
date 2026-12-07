@@ -282,20 +282,6 @@
         </div>
       </ion-content>
     </ion-modal>
-
-    <!-- Delete Alert -->
-    <ion-alert
-      :is-open="deleteId !== null"
-      header="Hapus Pengingat"
-      message="Yakin ingin menghapus pengingat ini?"
-      :buttons="[
-        { text: 'Batal', role: 'cancel', handler: () => deleteId = null },
-        { text: 'Hapus', role: 'destructive', handler: doDelete }
-      ]"
-      @didDismiss="deleteId = null"
-    />
-
-    <AppToast :is-open="toast.show" :message="toast.text" :color="toast.color" @dismiss="toast.show = false" />
   </ion-page>
 </template>
 
@@ -304,7 +290,7 @@ import { ref, computed, onMounted, watch } from 'vue'
 import {
   IonPage, IonContent, IonHeader, IonToolbar, IonTitle, IonButtons, IonButton,
   IonIcon, IonCard, IonCardHeader, IonCardTitle, IonCardContent, IonCardSubtitle,
-  IonModal, IonAlert, IonFooter, IonGrid, IonRow, IonCol,
+  IonModal, IonFooter, IonGrid, IonRow, IonCol,
   IonInfiniteScroll, IonInfiniteScrollContent
 } from '@ionic/vue'
 import { addOutline, pencilOutline, trashOutline, closeOutline, searchOutline, calendarOutline, notificationsOutline, sparklesOutline } from 'ionicons/icons'
@@ -314,14 +300,14 @@ import {
   type ReminderItem, type RecurringType, type NotifyMode
 } from '@/db/reminderRepository'
 import { scheduleReminderNotifications, triggerTestNotification } from '@/utils/reminderNotifications'
-import AppToast from '@/components/AppToast.vue'
+import { showAppToast, showConfirm } from '@/composables/useAppDialog'
 
 async function testNotification() {
   const success = await triggerTestNotification()
   if (success) {
-    toast.value = { show: true, text: 'Notifikasi uji coba berhasil dikirim! 🔔', color: 'success' }
+    showAppToast('Notifikasi uji coba berhasil dikirim! 🔔', 'success')
   } else {
-    toast.value = { show: true, text: 'Pastikan izin notifikasi telah diberikan di pengaturan perangkat/browser.', color: 'error' }
+    showAppToast('Pastikan izin notifikasi telah diberikan di pengaturan perangkat/browser.', 'danger')
   }
 }
 
@@ -359,10 +345,9 @@ const dialogVisible = ref(false)
 const templateModalOpen = ref(false)
 const editMode = ref(false)
 const editId = ref<number | null>(null)
-const deleteId = ref<number | null>(null)
+const submitting = ref(false)
 const searchQuery = ref('')
 const activeFilter = ref('Semua')
-const toast = ref({ show: false, text: '', color: 'success' })
 
 const businessTemplates = [
   {
@@ -589,13 +574,21 @@ function startEdit(r: ReminderItem) {
 function closeDialog() { dialogVisible.value = false }
 
 async function saveReminder() {
+  if (submitting.value) return
   if (!form.value.title.trim() || !form.value.date) {
-    toast.value = { show: true, text: 'Judul dan Tanggal wajib diisi!', color: 'error' }
+    showAppToast('Judul dan Tanggal wajib diisi!', 'warning')
     return
   }
+  submitting.value = true
   try {
     // Sanitize: konversi reactive proxy ke plain object agar Dexie bisa menyimpan
     const payload = JSON.parse(JSON.stringify(form.value))
+    payload.title = payload.title.trim()
+    if (payload.recurringType === 'weekly' && (!Array.isArray(payload.recurringDays) || payload.recurringDays.length === 0)) {
+      const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(payload.date))
+      const dObj = m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : new Date(payload.date)
+      if (!isNaN(dObj.getTime())) payload.recurringDays = [dObj.getDay()]
+    }
     if (editMode.value && editId.value) {
       await ReminderRepository.update(editId.value, payload)
     } else {
@@ -603,24 +596,30 @@ async function saveReminder() {
     }
     await load()
     closeDialog()
-    toast.value = { show: true, text: 'Pengingat disimpan ✓', color: 'success' }
+    showAppToast('Pengingat disimpan ✓', 'success')
     // Jadwalkan notif secara non-blocking (tidak mempengaruhi hasil save)
     scheduleReminderNotifications(reminders.value).catch(e => console.warn('Notif gagal:', e))
   } catch (e: any) {
     console.error('[saveReminder] error:', e)
-    toast.value = { show: true, text: `Gagal menyimpan: ${e?.message ?? e}`, color: 'error' }
+    showAppToast(`Gagal menyimpan: ${e?.message ?? e}`, 'danger')
+  } finally {
+    submitting.value = false
   }
 }
 
-function confirmDelete(id?: number) { if (id) deleteId.value = id }
-
-async function doDelete() {
-  if (deleteId.value === null) return
-  await ReminderRepository.delete(deleteId.value)
-  deleteId.value = null
+async function confirmDelete(id?: number) {
+  if (!id) return
+  const ok = await showConfirm({
+    title: 'Hapus Pengingat',
+    message: 'Yakin ingin menghapus pengingat ini?',
+    confirmText: 'Hapus',
+    variant: 'danger'
+  })
+  if (!ok) return
+  await ReminderRepository.delete(id)
   await load()
-  await scheduleReminderNotifications(reminders.value)
-  toast.value = { show: true, text: 'Pengingat dihapus', color: 'success' }
+  await scheduleReminderNotifications(reminders.value).catch(() => {})
+  showAppToast('Pengingat dihapus', 'warning')
 }
 
 onMounted(load)

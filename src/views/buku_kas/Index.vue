@@ -4,10 +4,10 @@ import { onIonViewWillEnter } from '@ionic/vue'
 import { useRouter } from 'vue-router'
 import { db } from '@/db/schema'
 import { migrateProjectTransactions, calcProjectTotals } from '@/db/bukuKasMigration'
-import { IonPage, IonContent, IonGrid, IonRow, IonCol, IonCard, IonCardContent, IonCardHeader, IonCardTitle, IonCardSubtitle, IonButton, IonIcon, IonModal, IonHeader, IonToolbar, IonButtons, IonTitle, IonItem, IonLabel, IonInput, IonTextarea, IonSelect, IonSelectOption, IonProgressBar, IonBadge, IonSpinner, IonAlert, IonFooter, IonSegment, IonSegmentButton, IonInfiniteScroll, IonInfiniteScrollContent } from '@ionic/vue';
-import AppToast from '@/components/AppToast.vue';
+import { IonPage, IonContent, IonGrid, IonRow, IonCol, IonCard, IonCardContent, IonCardHeader, IonCardTitle, IonCardSubtitle, IonButton, IonIcon, IonModal, IonHeader, IonToolbar, IonButtons, IonTitle, IonItem, IonLabel, IonInput, IonTextarea, IonSelect, IonSelectOption, IonProgressBar, IonBadge, IonSpinner, IonFooter, IonSegment, IonSegmentButton, IonInfiniteScroll, IonInfiniteScrollContent } from '@ionic/vue';
 import { addOutline, trashOutline, pencilOutline, arrowForwardOutline, closeOutline, trendingUpOutline, trendingDownOutline, pieChartOutline, searchOutline } from 'ionicons/icons';
 import { transactionAttachmentsRepo } from '@/db/repositories';
+import { showAppToast, showConfirm } from '@/composables/useAppDialog';
 
 interface Project {
   id: number
@@ -32,8 +32,6 @@ const statusFilter = ref('ALL')
 const dialogCreate = ref(false)
 const dialogEdit = ref(false)
 const editingId = ref<number | null>(null)
-const dialogDeleteId = ref<number | null>(null)
-const snackbar = ref({ show: false, text: '', color: 'success' })
 
 const formNew = ref({ name: '', description: '', status: 'Active' })
 const formEdit = ref({ name: '', description: '', status: 'Active' })
@@ -136,15 +134,18 @@ async function fetchProjects() {
 }
 
 async function createProject() {
-  if (!formNew.value.name.trim()) return
+  if (!formNew.value.name.trim()) {
+    showSnackbar('Nama buku kas wajib diisi!', 'warning')
+    return
+  }
   submitting.value = true
   try {
     if (!db.isOpen()) await db.open()
     const now = new Date().toISOString()
     const newProject: Project = {
       id: Date.now(),
-      name: formNew.value.name,
-      description: formNew.value.description,
+      name: formNew.value.name.trim(),
+      description: (formNew.value.description || '').trim(),
       status: formNew.value.status,
       total_deposits: 0,
       total_expenses: 0,
@@ -154,10 +155,9 @@ async function createProject() {
       lastActivity: now,
       transactions: [],
     }
-    projects.value.unshift(newProject)
-    // Simpan ke DB tanpa field transactions & lastActivity
     const { transactions: _tx, lastActivity: _la, ...projectToSave } = newProject as any
     await db.table('projects').put(projectToSave)
+    projects.value.unshift(newProject)
     dialogCreate.value = false
     formNew.value = { name: '', description: '', status: 'Active' }
     showSnackbar('Buku kas berhasil dibuat!', 'success')
@@ -168,10 +168,20 @@ async function createProject() {
   }
 }
 
+async function confirmDeleteProject(project: Project) {
+  const ok = await showConfirm({
+    title: 'Konfirmasi Hapus',
+    message: `Apakah anda yakin ingin menghapus buku kas "${project.name}" beserta seluruh transaksinya?`,
+    confirmText: 'Hapus',
+    variant: 'danger'
+  })
+  if (!ok) return
+  await deleteProject(project.id)
+}
+
 async function deleteProject(id: number) {
   try {
     if (!db.isOpen()) await db.open()
-    projects.value = projects.value.filter(p => p.id !== id)
     await db.table('projects').delete(id)
     // Hapus juga semua transaksi dan lampirannya terkait project ini
     const txIds = await db.table('transactions').where('project_id').equals(id).primaryKeys()
@@ -179,15 +189,15 @@ async function deleteProject(id: number) {
     for (const txId of txIds) {
       await transactionAttachmentsRepo.deleteByTransactionId(Number(txId))
     }
-    dialogDeleteId.value = null
-    showSnackbar('Buku kas berhasil dihapus', 'success')
+    projects.value = projects.value.filter(p => p.id !== id)
+    showSnackbar('Buku kas berhasil dihapus', 'warning')
   } catch (e) {
     showSnackbar('Gagal menghapus buku kas', 'error')
   }
 }
 
 function showSnackbar(text: string, color = 'success') {
-  snackbar.value = { show: true, text, color }
+  showAppToast(text, color)
 }
 
 function goToDetail(id: number) {
@@ -201,23 +211,31 @@ function openEditProject(p: Project) {
 }
 
 async function updateProject() {
-  
-  if (!editingId.value || !formEdit.value.name.trim()) return;
+  if (!editingId.value) return;
+  if (!formEdit.value.name.trim()) {
+    showSnackbar('Nama buku kas wajib diisi!', 'warning')
+    return;
+  }
   submitting.value = true
   try {
     if (!db.isOpen()) await db.open()
     const pIndex = projects.value.findIndex(p => p.id === editingId.value)
     if (pIndex !== -1) {
       const now = new Date().toISOString()
-      const updatedProject = { ...projects.value[pIndex], ...formEdit.value, updated_at: now, lastActivity: now };
+      const updatedProject = {
+        ...projects.value[pIndex],
+        name: formEdit.value.name.trim(),
+        description: (formEdit.value.description || '').trim(),
+        status: formEdit.value.status,
+        updated_at: now,
+        lastActivity: now
+      };
+      const { transactions: _tx, lastActivity: _la, ...toSave } = updatedProject as any
+      await db.table('projects').put(toSave)
       projects.value[pIndex] = { ...updatedProject };
-      // Re-sort setelah update agar card langsung naik ke atas
       projects.value = [...projects.value].sort((a, b) =>
         (b.lastActivity || '').localeCompare(a.lastActivity || '')
       )
-      // Simpan tanpa field transactions & lastActivity
-      const { transactions: _tx, lastActivity: _la, ...toSave } = updatedProject as any
-      await db.table('projects').put(toSave)
       dialogEdit.value = false
       showSnackbar('Buku kas berhasil diupdate!', 'success')
       closeModal()
@@ -331,7 +349,7 @@ onIonViewWillEnter(fetchProjects)
                     <span v-if="project" class="pill-badge" :class="getStatusColor(project.status)">{{ project.status }}</span>
                     <div class="d-flex gap-1">
                       <AppButton variant="ghost-primary" size="sm" icon-only :icon="pencilOutline" title="Edit" @click.stop="openEditProject(project)" />
-                      <AppButton variant="ghost-danger" size="sm" icon-only :icon="trashOutline" title="Hapus" @click.stop="dialogDeleteId = project.id" />
+                      <AppButton variant="ghost-danger" size="sm" icon-only :icon="trashOutline" title="Hapus" @click.stop="confirmDeleteProject(project)" />
                     </div>
                   </div>
                   <ion-card-title class="mobile-card-title mt-2">{{ project.name }}</ion-card-title>
@@ -375,22 +393,6 @@ onIonViewWillEnter(fetchProjects)
             @load-more="loadMoreProjects"
           />
         </div>
-        <AppToast 
-          :is-open="snackbar.show" 
-          :message="snackbar.text" 
-          :color="snackbar.color as any" 
-          @dismiss="snackbar.show = false" 
-        />
-        <ion-alert
-          :is-open="dialogDeleteId !== null"
-          header="Konfirmasi Hapus"
-          message="Apakah anda yakin ingin menghapus buku kas ini?"
-          :buttons="[
-            { text: 'Batal', role: 'cancel', handler: () => dialogDeleteId = null },
-            { text: 'Hapus', role: 'destructive', handler: () => dialogDeleteId !== null && deleteProject(dialogDeleteId) }
-          ]"
-          @didDismiss="dialogDeleteId = null"
-        />
     </ion-content>
 
     <ion-modal :is-open="dialogCreate || dialogEdit" @didDismiss="closeModal">

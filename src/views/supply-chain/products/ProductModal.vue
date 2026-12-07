@@ -116,7 +116,7 @@
     <AppModalFooter
       layout="single"
       submit-text="Simpan Perubahan"
-      :disabled="isProcessing"
+      :disabled="isProcessing || !product?.name?.trim()"
       @submit="save"
     />
   </ion-modal>
@@ -124,7 +124,7 @@
 
 <script setup lang="ts">
 import { IonModal, IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonIcon, IonContent, IonFooter, IonSpinner } from '@ionic/vue';
-import { showAlert } from '@/composables/useAppDialog';
+import { showAlert, showAppToast } from '@/composables/useAppDialog';
 import { 
     closeOutline, cameraOutline, imagesOutline, folderOpenOutline, 
     imageOutline, checkmarkCircleOutline, sparklesOutline 
@@ -207,7 +207,22 @@ const handleFileInput = async (e: any) => {
 };
 
 const save = () => {
+    const name = String(props.product?.name || '').trim();
+    if (!name) {
+        showAppToast('Nama produk wajib diisi!', 'warning');
+        return;
+    }
+    const price = Number(props.product?.price || 0);
+    const stock = Number(props.product?.stock || 0);
+    if (!Number.isFinite(price) || price < 0 || !Number.isFinite(stock) || stock < 0) {
+        showAppToast('Harga dan stok tidak boleh bernilai negatif!', 'warning');
+        return;
+    }
     if (props.product) {
+        props.product.name = name;
+        props.product.price = price;
+        props.product.stock = stock;
+        props.product.costPrice = Math.max(0, Number(props.product.costPrice || 0));
         props.product.featured = props.product.isFeatured ? 1 : 0;
     }
     emit('save', props.product);
