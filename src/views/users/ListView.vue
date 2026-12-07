@@ -277,6 +277,9 @@ export default {
         })
 
         contactSales.value = allSales.filter(s => {
+          if (s.customerId && s.customerId === contact.id) return true
+          const custName = (s.customerName || '').toLowerCase().trim()
+          if (nameLower && custName && (custName.includes(nameLower) || nameLower.includes(custName))) return true
           const notes = (s.notes || '').toLowerCase()
           return nameLower && notes.includes(nameLower)
         })
