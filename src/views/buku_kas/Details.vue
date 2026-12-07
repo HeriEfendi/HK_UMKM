@@ -763,11 +763,23 @@ const availableCategories = computed(() => {
   return categories.EXPENSE
 })
 
+const cashFlowPeriodMonths = ref(0)
+const categoryPeriodMonths = ref(0)
+
+const getPeriodStartDate = (months: number) => {
+  if (!months || months <= 0) return null
+  const now = new Date()
+  return new Date(now.getFullYear(), now.getMonth() - months + 1, 1)
+}
+
 const categoryTotals = computed(() => {
   const totals: Record<string, number> = {}
-  project.value?.transactions.filter(t => t.type === 'EXPENSE').forEach(t => {
-    totals[t.category] = (totals[t.category] || 0) + t.amount
-  })
+  const start = getPeriodStartDate(categoryPeriodMonths.value)
+  project.value?.transactions
+    .filter(t => t.type === 'EXPENSE' && (!start || new Date(t.date) >= start))
+    .forEach(t => {
+      totals[t.category] = (totals[t.category] || 0) + t.amount
+    })
   return totals
 })
 
@@ -823,8 +835,11 @@ const chartDonutReady = computed(() =>
 const cashFlowData = computed(() => {
   if (!project.value) return { months: [], income: [], expense: [] }
   
+  const start = getPeriodStartDate(cashFlowPeriodMonths.value)
   const monthsSet = new Set<string>()
-  const sortedTxs = [...project.value.transactions].sort((a,b) => new Date(a.date).getTime() - new Date(b.date).getTime())
+  const sortedTxs = [...project.value.transactions]
+    .filter(t => !start || new Date(t.date) >= start)
+    .sort((a,b) => new Date(a.date).getTime() - new Date(b.date).getTime())
   sortedTxs.forEach(t => {
     const month = new Date(t.date).toLocaleDateString('id-ID', { month: 'short', year: 'numeric' })
     monthsSet.add(month)
@@ -1044,32 +1059,67 @@ onMounted(async () => {
 
           <!-- Charts -->
           <div class="row g-2 mb-3">
-            <div class="col-12 col-sm-6" v-if="chartBarReady">
+            <div class="col-12 col-sm-6" v-if="project.transactions.length > 0">
               <ion-card class="mobile-card m-0 h-100">
                 <ion-card-content class="container-padded" style="min-height: 280px;">
-                  <h6 class="fw-bold text-dark mb-2">Arus Kas Bulanan</h6>
+                  <div class="d-flex justify-content-between align-items-center mb-2 gap-2">
+                    <h6 class="fw-bold text-dark mb-0">Arus Kas Bulanan</h6>
+                    <AppSelect
+                      v-model.number="cashFlowPeriodMonths"
+                      size="xs"
+                      select-class="w-auto bg-light text-muted border fw-bold"
+                      no-margin
+                      :options="[
+                        { label: 'Semua', value: 0 },
+                        { label: '3 Bulan', value: 3 },
+                        { label: '6 Bulan', value: 6 },
+                        { label: '1 Tahun', value: 12 }
+                      ]"
+                    />
+                  </div>
                   <v-chart
-                    v-if="isChartMounted"
+                    v-if="isChartMounted && chartBarReady"
                     :key="`bar-${chartKey}`"
                     :option="barChartOption"
                     autoresize
                     style="height: 240px; width: 100%;"
                   />
+                  <div v-else-if="isChartMounted" class="text-center py-5 text-muted text-xs">
+                    Belum ada transaksi pada periode ini.
+                  </div>
                 </ion-card-content>
               </ion-card>
             </div>
 
-            <div class="col-12 col-sm-6" v-if="chartDonutReady">
+            <div class="col-12 col-sm-6" v-if="project.transactions.some(t => t.type === 'EXPENSE')">
               <ion-card class="mobile-card m-0 h-100">
                 <ion-card-content class="container-padded" style="min-height: 280px;">
-                  <h6 class="fw-bold text-dark mb-2">Pengeluaran per Kategori</h6>
+                  <div class="d-flex justify-content-between align-items-center mb-2 gap-2">
+                    <h6 class="fw-bold text-dark mb-0">Pengeluaran per Kategori</h6>
+                    <AppSelect
+                      v-model.number="categoryPeriodMonths"
+                      size="xs"
+                      select-class="w-auto bg-light text-muted border fw-bold"
+                      no-margin
+                      :options="[
+                        { label: 'Semua', value: 0 },
+                        { label: '1 Bulan', value: 1 },
+                        { label: '3 Bulan', value: 3 },
+                        { label: '6 Bulan', value: 6 },
+                        { label: '1 Tahun', value: 12 }
+                      ]"
+                    />
+                  </div>
                   <v-chart
-                    v-if="isChartMounted"
+                    v-if="isChartMounted && chartDonutReady"
                     :key="`donut-${chartKey}`"
                     :option="donutChartOption"
                     autoresize
                     style="height: 240px; width: 100%;"
                   />
+                  <div v-else-if="isChartMounted" class="text-center py-5 text-muted text-xs">
+                    Belum ada pengeluaran pada periode ini.
+                  </div>
                 </ion-card-content>
               </ion-card>
             </div>

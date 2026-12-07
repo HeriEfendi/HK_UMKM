@@ -44,27 +44,75 @@
           <div class="col-12 col-sm-6 col-lg-4">
             <ion-card class="mobile-card m-0 h-100">
               <ion-card-content class="container-padded">
-                <h6 class="fw-bold text-dark mb-2">Grafik Mingguan</h6>
-                <v-chart v-if="hasWeeklyData" :option="weeklyChartOption" autoresize style="height: 240px; width: 100%;" />
-                <div v-else class="text-center py-4 text-muted">Belum ada data mingguan.</div>
+                <div class="d-flex justify-content-between align-items-center mb-2 gap-2">
+                  <h6 class="fw-bold text-dark mb-0">Grafik Mingguan</h6>
+                  <AppSelect
+                    v-model.number="weeklyPeriodWeeks"
+                    size="xs"
+                    select-class="w-auto bg-light text-muted border fw-bold"
+                    no-margin
+                    :options="[
+                      { label: '5 Minggu', value: 5 },
+                      { label: '8 Minggu', value: 8 },
+                      { label: '12 Minggu', value: 12 },
+                      { label: '24 Minggu', value: 24 }
+                    ]"
+                  />
+                </div>
+                <div style="min-height: 240px;" class="d-flex flex-column justify-content-center">
+                  <v-chart v-if="hasWeeklyData" :option="weeklyChartOption" autoresize style="height: 240px; width: 100%;" />
+                  <div v-else class="text-center py-4 text-muted">Belum ada data mingguan.</div>
+                </div>
               </ion-card-content>
             </ion-card>
           </div>
           <div class="col-12 col-sm-6 col-lg-4">
             <ion-card class="mobile-card m-0 h-100">
               <ion-card-content class="container-padded">
-                <h6 class="fw-bold text-dark mb-2">Grafik Bulanan</h6>
-                <v-chart v-if="hasMonthlyData" :option="monthlyChartOption" autoresize style="height: 240px; width: 100%;" />
-                <div v-else class="text-center py-4 text-muted">Belum ada data bulanan.</div>
+                <div class="d-flex justify-content-between align-items-center mb-2 gap-2">
+                  <h6 class="fw-bold text-dark mb-0">Grafik Bulanan</h6>
+                  <AppSelect
+                    v-model.number="monthlyPeriodMonths"
+                    size="xs"
+                    select-class="w-auto bg-light text-muted border fw-bold"
+                    no-margin
+                    :options="[
+                      { label: '3 Bulan', value: 3 },
+                      { label: '6 Bulan', value: 6 },
+                      { label: '1 Tahun', value: 12 },
+                      { label: '2 Tahun', value: 24 }
+                    ]"
+                  />
+                </div>
+                <div style="min-height: 240px;" class="d-flex flex-column justify-content-center">
+                  <v-chart v-if="hasMonthlyData" :option="monthlyChartOption" autoresize style="height: 240px; width: 100%;" />
+                  <div v-else class="text-center py-4 text-muted">Belum ada data bulanan.</div>
+                </div>
               </ion-card-content>
             </ion-card>
           </div>
           <div class="col-12 col-sm-6 col-lg-4">
             <ion-card class="mobile-card m-0 h-100">
               <ion-card-content class="container-padded">
-                <h6 class="fw-bold text-dark mb-2">Porsi Pendapatan per Kategori</h6>
-                <v-chart v-if="hasDonutData" :option="donutChartOption" autoresize style="height: 240px; width: 100%;" />
-                <div v-else class="text-center py-5 text-muted">Belum ada pendapatan di bulan ini.</div>
+                <div class="d-flex justify-content-between align-items-center mb-2 gap-2">
+                  <h6 class="fw-bold text-dark mb-0">Porsi Kategori</h6>
+                  <AppSelect
+                    v-model.number="categoryPeriodMonths"
+                    size="xs"
+                    select-class="w-auto bg-light text-muted border fw-bold"
+                    no-margin
+                    :options="[
+                      { label: '1 Bulan', value: 1 },
+                      { label: '3 Bulan', value: 3 },
+                      { label: '6 Bulan', value: 6 },
+                      { label: '1 Tahun', value: 12 }
+                    ]"
+                  />
+                </div>
+                <div style="min-height: 240px;" class="d-flex flex-column justify-content-center">
+                  <v-chart v-if="hasDonutData" :option="donutChartOption" autoresize style="height: 240px; width: 100%;" />
+                  <div v-else class="text-center py-5 text-muted">Belum ada pendapatan dalam {{ categoryPeriodMonths }} bulan terakhir untuk dianalisa.</div>
+                </div>
               </ion-card-content>
             </ion-card>
           </div>
@@ -252,6 +300,9 @@ export default {
     const filterSearch = ref('')
     const filterCategory = ref('')
     const plPeriod = ref('this_month')
+    const weeklyPeriodWeeks = ref(5)
+    const monthlyPeriodMonths = ref(6)
+    const categoryPeriodMonths = ref(1)
 
     watch(activeTab, (tab) => {
       if (tab === 'dashboard' || tab === 'labarugi') {
@@ -350,10 +401,11 @@ export default {
     // Weekly trend
     const weeklyChartOption = computed(() => {
       const data = [];
+      const categories = [];
       const today = new Date(); today.setHours(0, 0, 0, 0);
       const dayOfWeek = today.getDay() || 7;
       const daysFromMonday = dayOfWeek - 1;
-      for (let i = 4; i >= 0; i--) {
+      for (let i = weeklyPeriodWeeks.value - 1; i >= 0; i--) {
         const start = new Date(today); start.setDate(today.getDate() - daysFromMonday - (i * 7));
         start.setHours(0, 0, 0, 0);
         const end = new Date(start); end.setDate(start.getDate() + 6);
@@ -362,6 +414,7 @@ export default {
           const ed = new Date(e.date);
           return ed >= start && ed <= end;
         }).reduce((s, e) => s + Number(e.amount), 0);
+        categories.push(i === 0 ? 'Minggu Ini' : `M-${i}`);
         data.push(val);
       }
 
@@ -375,7 +428,7 @@ export default {
         grid: { top: '12%', left: '2%', right: '4%', bottom: '8%', containLabel: true },
         xAxis: {
           type: 'category',
-          data: ['M-4', 'M-3', 'M-2', 'M-1', 'Minggu Ini'],
+          data: categories,
           axisLine: { lineStyle: { color: '#e2e8f0' } },
           axisTick: { show: false },
           axisLabel: { color: '#64748b', fontSize: 11, fontWeight: 500 }
@@ -407,9 +460,14 @@ export default {
       const data = [];
       const categories = [];
       const now = new Date();
-      for (let i = 5; i >= 0; i--) {
+      const totalMonths = monthlyPeriodMonths.value;
+      for (let i = totalMonths - 1; i >= 0; i--) {
         const m = new Date(now.getFullYear(), now.getMonth() - i, 1);
-        categories.push(m.toLocaleDateString('id-ID', { month: 'short' }));
+        categories.push(
+          totalMonths > 12
+            ? m.toLocaleDateString('id-ID', { month: 'short', year: '2-digit' })
+            : m.toLocaleDateString('id-ID', { month: 'short' })
+        );
         const val = incomes.value.filter(e => {
           const ed = new Date(e.date);
           return ed.getFullYear() === m.getFullYear() && ed.getMonth() === m.getMonth();
@@ -457,10 +515,10 @@ export default {
     // Donut Chart
     const categoryTotals = computed(() => {
       const now = new Date()
-      const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1)
-      const currentMonthIncomes = incomes.value.filter(e => new Date(e.date) >= startOfMonth)
+      const start = new Date(now.getFullYear(), now.getMonth() - categoryPeriodMonths.value + 1, 1)
+      const periodIncomes = incomes.value.filter(e => new Date(e.date) >= start)
       const totals = {}
-      for (const e of currentMonthIncomes) {
+      for (const e of periodIncomes) {
         const cat = e.category || 'Umum'
         totals[cat] = (totals[cat] || 0) + Number(e.amount || 0)
       }
@@ -574,7 +632,8 @@ export default {
       selectedIncomeId, fetchAll, filterSearch, filterCategory, allCategories,
       filteredIncomes,
       displayedIncomes, hasMoreIncomes, loadMoreIncomes, monthlyChartOption, hasMonthlyData, donutChartOption,
-      hasDonutData, weeklyChartOption, hasWeeklyData, plPeriod, plData, walletOutline
+      hasDonutData, weeklyChartOption, hasWeeklyData, plPeriod, plData, walletOutline,
+      weeklyPeriodWeeks, monthlyPeriodMonths, categoryPeriodMonths
     }
   }
 }

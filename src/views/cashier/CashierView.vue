@@ -288,12 +288,26 @@
           <div class="col-12 col-lg-6">
             <ion-card class="mobile-card m-0 h-100">
               <ion-card-content class="container-padded">
-                <h6 class="fw-bold text-dark mb-2">Grafik Penjualan 7 Hari Terakhir</h6>
-                <div v-if="activeTab === 'dashboard' && hasSalesData">
-                  <v-chart :option="salesChartOption" autoresize style="height: 250px; width: 100%;" />
+                <div class="d-flex justify-content-between align-items-center mb-2 gap-2">
+                  <h6 class="fw-bold text-dark mb-0">Grafik Penjualan</h6>
+                  <AppSelect
+                    v-model.number="salesPeriodDays"
+                    size="xs"
+                    select-class="w-auto bg-light text-muted border fw-bold"
+                    no-margin
+                    :options="[
+                      { label: '7 Hari', value: 7 },
+                      { label: '14 Hari', value: 14 },
+                      { label: '30 Hari', value: 30 },
+                      { label: '90 Hari', value: 90 }
+                    ]"
+                  />
                 </div>
-                <div v-else class="text-center py-4 text-muted">
-                  Belum ada data penjualan 7 hari terakhir.
+                <div style="min-height: 250px;" class="d-flex flex-column justify-content-center">
+                  <v-chart v-if="activeTab === 'dashboard' && hasSalesData" :option="salesChartOption" autoresize style="height: 250px; width: 100%;" />
+                  <div v-else class="text-center py-4 text-muted">
+                    Belum ada data penjualan dalam {{ salesPeriodDays }} hari terakhir.
+                  </div>
                 </div>
               </ion-card-content>
             </ion-card>
@@ -688,6 +702,7 @@ export default {
   },
   setup() {
     const activeTab = ref('pos')
+    const salesPeriodDays = ref(7)
     const products = ref([])
     const categories = ref([])
     const salesHistory = ref([])
@@ -1161,7 +1176,7 @@ export default {
     // Trend Chart Options and Data
     const hasSalesData = computed(() => {
       const today = new Date()
-      for (let i = 6; i >= 0; i--) {
+      for (let i = salesPeriodDays.value - 1; i >= 0; i--) {
         const d = new Date()
         d.setDate(today.getDate() - i)
         const dateStr = toLocalDateStr(d)
@@ -1176,12 +1191,17 @@ export default {
       const categoriesData = []
       const seriesData = []
       const today = new Date()
+      const totalDays = salesPeriodDays.value
 
-      for (let i = 6; i >= 0; i--) {
+      for (let i = totalDays - 1; i >= 0; i--) {
         const d = new Date()
         d.setDate(today.getDate() - i)
         const dateStr = toLocalDateStr(d)
-        categoriesData.push(d.toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric' }))
+        categoriesData.push(
+          totalDays > 14
+            ? d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' })
+            : d.toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric' })
+        )
 
         const daySales = salesHistory.value.filter(s => s.createdAt && toLocalDateStr(s.createdAt) === dateStr)
         const dayTotal = daySales.reduce((sum, s) => sum + (s.totalAmount || 0), 0)
@@ -1342,6 +1362,7 @@ export default {
       topProducts,
       hasSalesData,
       salesChartOption,
+      salesPeriodDays,
       exportExcel,
       addOutline,
       removeOutline,

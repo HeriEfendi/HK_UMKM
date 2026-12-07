@@ -182,9 +182,25 @@
 
           <!-- Trend Area Chart -->
           <div class="mobile-card container-padded mb-3">
-            <h6 class="fw-bold text-dark mb-2">Grafik Perkembangan Aset (6 Bulan Terakhir)</h6>
-            <v-chart v-if="activeTab === 'analisa' && hasTrendData" :option="trendChartOption" autoresize style="height: 240px; width: 100%;" />
-            <div v-else class="text-center py-5 text-muted">Belum ada mutasi dana untuk menampilkan grafik perkembangan.</div>
+            <div class="d-flex justify-content-between align-items-center mb-2 gap-2">
+              <h6 class="fw-bold text-dark mb-0">Grafik Perkembangan Aset</h6>
+              <AppSelect
+                v-model.number="trendPeriodMonths"
+                size="xs"
+                select-class="w-auto bg-light text-muted border fw-bold"
+                no-margin
+                :options="[
+                  { label: '3 Bulan', value: 3 },
+                  { label: '6 Bulan', value: 6 },
+                  { label: '1 Tahun', value: 12 },
+                  { label: '2 Tahun', value: 24 }
+                ]"
+              />
+            </div>
+            <div style="min-height: 240px;" class="d-flex flex-column justify-content-center">
+              <v-chart v-if="activeTab === 'analisa' && hasTrendData" :option="trendChartOption" autoresize style="height: 240px; width: 100%;" />
+              <div v-else class="text-center py-5 text-muted">Belum ada mutasi dana untuk menampilkan grafik perkembangan.</div>
+            </div>
           </div>
 
           <!-- Distribution Donut Chart -->
@@ -407,6 +423,7 @@ export default {
     const filterSearch = ref('')
     const filterAccount = ref('')
     const filterType = ref('')
+    const trendPeriodMonths = ref(6)
 
     // Fetch DB Data
     const loadData = async () => {
@@ -695,15 +712,20 @@ export default {
       }
     })
 
-    // Net Worth Trend Calculation (6 Months)
+    // Net Worth Trend Calculation
     const trendChartOption = computed(() => {
       const data = []
       const categories = []
       const now = new Date()
-      
-      for (let i = 5; i >= 0; i--) {
+      const totalMonths = trendPeriodMonths.value
+
+      for (let i = totalMonths - 1; i >= 0; i--) {
         const m = new Date(now.getFullYear(), now.getMonth() - i, 1)
-        categories.push(m.toLocaleDateString('id-ID', { month: 'short' }))
+        categories.push(
+          totalMonths > 12
+            ? m.toLocaleDateString('id-ID', { month: 'short', year: '2-digit' })
+            : m.toLocaleDateString('id-ID', { month: 'short' })
+        )
 
         const targetMonthDate = new Date(now.getFullYear(), now.getMonth() - i + 1, 0, 23, 59, 59, 999)
         const balanceUpToMonth = transactions.value
@@ -800,6 +822,7 @@ export default {
       onDeleteAccount, openTxModal, saveTransaction, onDeleteTransaction,
       openTransferModal, availableDestinationAccounts, saveTransfer,
       stats, trendChartOption, hasTrendData, distributionChartOption, hasDistributionData,
+      trendPeriodMonths,
       getCategoryBadgeClass, getCategoryBorderClass,
       addOutline, trashOutline, pencilOutline, swapHorizontalOutline, arrowUpOutline,
       arrowDownOutline, walletOutline, closeOutline

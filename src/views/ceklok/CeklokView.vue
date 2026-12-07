@@ -178,12 +178,27 @@
           <div class="col-12 col-sm-6">
             <ion-card class="mobile-card m-0 h-100">
               <ion-card-content class="container-padded">
-                <div class="d-flex justify-content-between align-items-center mb-2">
-                  <h6 class="fw-bold text-dark mb-0">Grafik Harian Minggu Ini</h6>
-                  <span class="badge bg-light text-muted border small">{{ weeklyPeriodRange }}</span>
+                <div class="d-flex justify-content-between align-items-center mb-1 gap-2">
+                  <h6 class="fw-bold text-dark mb-0">Grafik Harian</h6>
+                  <AppSelect
+                    v-model.number="dailyWeekOffset"
+                    size="xs"
+                    select-class="w-auto bg-light text-muted border fw-bold"
+                    no-margin
+                    :options="[
+                      { label: 'Minggu Ini', value: 0 },
+                      { label: 'Minggu Lalu', value: 1 },
+                      { label: '2 Minggu Lalu', value: 2 },
+                      { label: '3 Minggu Lalu', value: 3 },
+                      { label: '4 Minggu Lalu', value: 4 }
+                    ]"
+                  />
                 </div>
-                <v-chart v-if="activeTab === 'dashboard' && hasWeeklyData" :option="weeklyChartOption" autoresize style="height: 240px; width: 100%;" />
-                <div v-else class="text-center py-4 text-muted">Belum ada data untuk minggu ini.</div>
+                <small class="text-muted text-xs d-block mb-2">{{ weeklyPeriodRange }}</small>
+                <div style="min-height: 240px;" class="d-flex flex-column justify-content-center">
+                  <v-chart v-if="activeTab === 'dashboard' && hasWeeklyData" :option="weeklyChartOption" autoresize style="height: 240px; width: 100%;" />
+                  <div v-else class="text-center py-4 text-muted">Belum ada data pada minggu ini.</div>
+                </div>
               </ion-card-content>
             </ion-card>
           </div>
@@ -191,12 +206,28 @@
           <div class="col-12 col-sm-6">
             <ion-card class="mobile-card m-0 h-100">
               <ion-card-content class="container-padded">
-                <div class="d-flex justify-content-between align-items-center mb-2">
-                  <h6 class="fw-bold text-dark mb-0">Grafik Mingguan Bulan Ini</h6>
-                  <span class="badge bg-light text-muted border small">{{ monthlyPeriodRange }}</span>
+                <div class="d-flex justify-content-between align-items-center mb-1 gap-2">
+                  <h6 class="fw-bold text-dark mb-0">Grafik Mingguan</h6>
+                  <AppSelect
+                    v-model.number="monthlyOffset"
+                    size="xs"
+                    select-class="w-auto bg-light text-muted border fw-bold"
+                    no-margin
+                    :options="[
+                      { label: 'Bulan Ini', value: 0 },
+                      { label: 'Bulan Lalu', value: 1 },
+                      { label: '2 Bulan Lalu', value: 2 },
+                      { label: '3 Bulan Lalu', value: 3 },
+                      { label: '4 Bulan Lalu', value: 4 },
+                      { label: '5 Bulan Lalu', value: 5 }
+                    ]"
+                  />
                 </div>
-                <v-chart v-if="activeTab === 'dashboard' && hasMonthlyData" :option="monthlyChartOption" autoresize style="height: 240px; width: 100%;" />
-                <div v-else class="text-center py-4 text-muted">Belum ada data untuk bulan ini.</div>
+                <small class="text-muted text-xs d-block mb-2">{{ monthlyPeriodRange }}</small>
+                <div style="min-height: 240px;" class="d-flex flex-column justify-content-center">
+                  <v-chart v-if="activeTab === 'dashboard' && hasMonthlyData" :option="monthlyChartOption" autoresize style="height: 240px; width: 100%;" />
+                  <div v-else class="text-center py-4 text-muted">Belum ada data pada bulan ini.</div>
+                </div>
               </ion-card-content>
             </ion-card>
           </div>
@@ -541,6 +572,8 @@ export default {
   setup() {
     // Nav & States
     const activeTab = ref('presensi');
+    const dailyWeekOffset = ref(0);
+    const monthlyOffset = ref(0);
     const logs = ref([]);
     const logLimit = ref(25);
     const displayedLogs = computed(() => {
@@ -1217,6 +1250,7 @@ export default {
     };
     const weeklyPeriodRange = computed(() => {
       const now = new Date();
+      now.setDate(now.getDate() - (dailyWeekOffset.value * 7));
       let cutoffDay = settings.value.cutoffDay;
       
       if (cutoffDay === null || cutoffDay === undefined) {
@@ -1259,6 +1293,7 @@ export default {
 
     const monthlyPeriodRange = computed(() => {
       const now = new Date();
+      now.setMonth(now.getMonth() - monthlyOffset.value);
       const { start, end } = getMonthlyPeriodDates(now, settings.value);
       const lastDay = new Date(end);
       lastDay.setDate(lastDay.getDate() - 1);
@@ -1268,6 +1303,7 @@ export default {
     // Charts Config & Series
     const weeklyChartSeries = computed(() => {
       const now = new Date();
+      now.setDate(now.getDate() - (dailyWeekOffset.value * 7));
       let cutoffDay = settings.value.cutoffDay;
       if (cutoffDay === null || cutoffDay === undefined) {
          let startOfPeriod = new Date(now.getFullYear(), now.getMonth(), settings.value.cutoffDate + 1);
@@ -1374,6 +1410,7 @@ export default {
 
     const monthlyChartOption = computed(() => {
       const now = new Date();
+      now.setMonth(now.getMonth() - monthlyOffset.value);
       const { start: periodStart, end: periodEnd } = getMonthlyPeriodDates(now, settings.value);
 
       const logsInPeriod = logs.value.filter(log => {
@@ -1518,6 +1555,8 @@ export default {
       hasMonthlyData,
       weeklyPeriodRange,
       monthlyPeriodRange,
+      dailyWeekOffset,
+      monthlyOffset,
       settingsOutline, playOutline, stopOutline, cafeOutline, calendarOutline, 
       createOutline, trashOutline, downloadOutline, addOutline,
       effectiveStartStr,
