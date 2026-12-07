@@ -208,7 +208,7 @@
           <h6 class="fw-bold text-dark mb-3">Laporan Laba Rugi Terpadu</h6>
 
           <div class="table-responsive">
-            <table class="table table-sm align-middle mb-0">
+            <table class="table table-sm app-table align-middle mb-0">
               <tbody>
                 <!-- Pendapatan -->
                 <tr class="table-light">
@@ -277,9 +277,10 @@
 
 <script>
 import { ref, computed, defineAsyncComponent, watch, nextTick } from 'vue'
-import { onIonViewWillEnter, IonPage, IonContent, IonHeader, IonToolbar, IonTitle, IonButton, IonIcon, IonButtons, IonSegment, IonSegmentButton, IonLabel, IonGrid, IonRow, IonCol, IonCard, IonCardContent, alertController, IonInfiniteScroll, IonInfiniteScrollContent } from '@ionic/vue';
+import { onIonViewWillEnter, IonPage, IonContent, IonHeader, IonToolbar, IonTitle, IonButton, IonIcon, IonButtons, IonSegment, IonSegmentButton, IonLabel, IonGrid, IonRow, IonCol, IonCard, IonCardContent, IonInfiniteScroll, IonInfiniteScrollContent } from '@ionic/vue';
 import { addOutline, trashOutline, createOutline, walletOutline } from 'ionicons/icons';
 import { incomesRepo, salesRepo, expensesRepo } from '../../../db/repositories'
+import { showConfirm } from '../../../composables/useAppDialog'
 import IncomeModal from './IncomeModal.vue'
 import { CHART_PALETTE, formatIDR, formatCompactNumber, getModernTooltip, getDonutTooltip, createAreaGradient } from '../../../utils/chartThemes'
 
@@ -334,15 +335,15 @@ export default {
     }
 
     const onDelete = async (id) => {
-      const alert = await alertController.create({
-        header: 'Konfirmasi',
+      const ok = await showConfirm({
+        title: 'Konfirmasi Hapus',
         message: 'Yakin ingin hapus data pendapatan ini?',
-        buttons: [
-          { text: 'Batal', role: 'cancel' },
-          { text: 'Hapus', role: 'destructive', handler: async () => { await incomesRepo.delete(id); await fetchAll() } }
-        ]
-      });
-      await alert.present();
+        confirmText: 'Hapus',
+        variant: 'danger'
+      })
+      if (!ok) return
+      await incomesRepo.delete(id)
+      await fetchAll()
     }
     
     const formatPrice = (price) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(Number(price || 0))

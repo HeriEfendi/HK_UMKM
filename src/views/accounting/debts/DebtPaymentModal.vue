@@ -191,13 +191,14 @@
 import { ref, computed, reactive, watch } from 'vue'
 import {
   IonModal, IonHeader, IonToolbar, IonTitle, IonButtons, IonButton,
-  IonContent, IonIcon, alertController
+  IonContent, IonIcon
 } from '@ionic/vue'
 import {
   cashOutline, checkmarkCircleOutline, checkmarkDoneOutline,
   calendarOutline, receiptOutline, trashOutline
 } from 'ionicons/icons'
 import { debtsRepo } from '../../../db/repositories'
+import { showConfirm } from '../../../composables/useAppDialog'
 
 export default {
   name: 'DebtPaymentModal',
@@ -362,38 +363,32 @@ export default {
     }
 
     const deleteInstallment = async (instId) => {
-      const alert = await alertController.create({
-        header: 'Hapus Pembayaran',
+      const ok = await showConfirm({
+        title: 'Hapus Pembayaran',
         message: 'Yakin ingin menghapus catatan pembayaran cicilan ini?',
-        buttons: [
-          { text: 'Batal', role: 'cancel' },
-          {
-            text: 'Hapus',
-            role: 'destructive',
-            handler: async () => {
-              const rawDebt = JSON.parse(JSON.stringify(props.debt))
-              const existingInstallments = Array.isArray(rawDebt.installments) ? rawDebt.installments : []
-              const updatedInstallments = existingInstallments.filter((item, idx) => {
-                if (item.id) return item.id !== instId
-                return idx !== instId
-              })
-              const newPaidAmount = updatedInstallments.reduce((sum, item) => sum + Number(item.amount || 0), 0)
-              const newStatus = newPaidAmount >= totalAmount.value ? 'Lunas' : 'Belum Lunas'
-
-              const updatedDebt = {
-                ...rawDebt,
-                installments: updatedInstallments,
-                paidAmount: newPaidAmount,
-                status: newStatus
-              }
-
-              await debtsRepo.update(props.debt.id, updatedDebt)
-              emit('saved')
-            }
-          }
-        ]
+        confirmText: 'Hapus',
+        variant: 'danger'
       })
-      await alert.present()
+      if (!ok) return
+
+      const rawDebt = JSON.parse(JSON.stringify(props.debt))
+      const existingInstallments = Array.isArray(rawDebt.installments) ? rawDebt.installments : []
+      const updatedInstallments = existingInstallments.filter((item, idx) => {
+        if (item.id) return item.id !== instId
+        return idx !== instId
+      })
+      const newPaidAmount = updatedInstallments.reduce((sum, item) => sum + Number(item.amount || 0), 0)
+      const newStatus = newPaidAmount >= totalAmount.value ? 'Lunas' : 'Belum Lunas'
+
+      const updatedDebt = {
+        ...rawDebt,
+        installments: updatedInstallments,
+        paidAmount: newPaidAmount,
+        status: newStatus
+      }
+
+      await debtsRepo.update(props.debt.id, updatedDebt)
+      emit('saved')
     }
 
     return {

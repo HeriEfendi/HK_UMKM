@@ -30,6 +30,7 @@ import AppImagePreviewModal from './components/AppImagePreviewModal.vue'
 import LoadMoreFooter from './components/LoadMoreFooter.vue'
 import MetricCard from './components/MetricCard.vue'
 import AppToast from './components/AppToast.vue'
+import AppDialogHost from './components/AppDialogHost.vue'
 import { VChart } from './plugins/echarts'
 
 
@@ -80,6 +81,7 @@ async function initializeApp() {
   app.component('LoadMoreFooter', LoadMoreFooter);
   app.component('MetricCard', MetricCard);
   app.component('AppToast', AppToast);
+  app.component('AppDialogHost', AppDialogHost);
   app.component('v-chart', VChart);
   app.component('VChart', VChart);
 

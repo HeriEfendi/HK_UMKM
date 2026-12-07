@@ -215,8 +215,9 @@
 import { ref, onMounted } from 'vue';
 import {
   IonPage, IonContent, IonHeader, IonToolbar, IonTitle,
-  IonButtons, IonIcon, IonToggle, toastController
+  IonButtons, IonIcon, IonToggle
 } from '@ionic/vue';
+import { showAppToast } from '@/composables/useAppDialog';
 import {
   storefrontOutline, receiptOutline, cashOutline,
   saveOutline, informationCircleOutline, colorPaletteOutline
@@ -263,26 +264,14 @@ function getSelectedColorLabel(val?: string) {
 
 const saveProfile = async () => {
   if (!form.value.storeName.trim()) {
-    const toast = await toastController.create({
-      message: 'Nama usaha / toko tidak boleh kosong!',
-      duration: 2000,
-      color: 'danger',
-      position: 'top'
-    });
-    await toast.present();
+    showAppToast('Nama usaha / toko tidak boleh kosong!', 'danger', 2200);
     return;
   }
 
   form.value.taxRate = Math.max(0, Number(form.value.taxRate) || 0);
   BusinessProfileRepository.save(form.value);
 
-  const toast = await toastController.create({
-    message: 'Profil usaha dan pengaturan toko berhasil disimpan! ✓',
-    duration: 2500,
-    color: 'success',
-    position: 'top'
-  });
-  await toast.present();
+  showAppToast('Profil usaha dan pengaturan toko berhasil disimpan! ✓', 'success', 2500);
 };
 </script>
 

@@ -685,7 +685,8 @@
 import { ref, onMounted, computed, defineAsyncComponent, watch, nextTick } from 'vue'
 import { ProductRepository, CategoryRepository, salesRepo, stockMutationsRepo } from '../../db/repositories'
 import { businessProfile, BusinessProfileRepository } from '../../db/businessProfile'
-import { IonPage, IonContent, IonHeader, IonToolbar, IonTitle, IonButton, IonIcon, IonSegment, IonSegmentButton, IonLabel, IonButtons, IonBackButton, IonModal, IonAlert, toastController, IonGrid, IonRow, IonCol, IonCard, IonCardContent, onIonViewWillEnter, IonInfiniteScroll, IonInfiniteScrollContent } from '@ionic/vue';
+import { IonPage, IonContent, IonHeader, IonToolbar, IonTitle, IonButton, IonIcon, IonSegment, IonSegmentButton, IonLabel, IonButtons, IonBackButton, IonModal, IonAlert, IonGrid, IonRow, IonCol, IonCard, IonCardContent, onIonViewWillEnter, IonInfiniteScroll, IonInfiniteScrollContent } from '@ionic/vue';
+import { showAppToast } from '../../composables/useAppDialog';
 import { addOutline, removeOutline, trashOutline, cartOutline, basketOutline, printOutline, downloadOutline, calendarOutline, documentTextOutline, logoWhatsapp, searchOutline as searchIcon } from 'ionicons/icons';
 import { readProductImage } from '../../composables/useProductImage';
 import * as XLSX from 'xlsx';
@@ -836,14 +837,8 @@ export default {
       amountPaid.value = Math.ceil(grandTotal.value / step) * step
     }
 
-    const showToast = async (msg, color = 'success') => {
-      const toast = await toastController.create({
-        message: msg,
-        duration: 2000,
-        color: color,
-        position: 'top'
-      })
-      await toast.present()
+    const showToast = (msg, color = 'success') => {
+      showAppToast(msg, color, 2000)
     }
 
     const addToCart = (product, isIncreaseOnly = false) => {

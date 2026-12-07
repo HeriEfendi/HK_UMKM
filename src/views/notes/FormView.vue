@@ -51,10 +51,10 @@
         <div v-if="form.type === 'text'" class="editor-text-body mt-3">
           <div class="format-toolbar mb-2">
             <div class="d-flex align-items-center gap-1 flex-wrap">
-              <button type="button" class="fmt-btn" title="Tebal (Bold)" @click="insertTextFormat('**', '**')"><b>B</b></button>
-              <button type="button" class="fmt-btn" title="Miring (Italic)" @click="insertTextFormat('*', '*')"><i>I</i></button>
-              <button type="button" class="fmt-btn" title="Garis Bawah" @click="insertTextFormat('<u>', '</u>')"><u>U</u></button>
-              <button type="button" class="fmt-btn" title="Daftar Bullet" @click="insertTextFormat('• ', '')">• List</button>
+              <AppButton variant="light" size="xs" title="Tebal (Bold)" @click="insertTextFormat('**', '**')"><b>B</b></AppButton>
+              <AppButton variant="light" size="xs" title="Miring (Italic)" @click="insertTextFormat('*', '*')"><i>I</i></AppButton>
+              <AppButton variant="light" size="xs" title="Garis Bawah" @click="insertTextFormat('<u>', '</u>')"><u>U</u></AppButton>
+              <AppButton variant="light" size="xs" title="Daftar Bullet" @click="insertTextFormat('• ', '')">• List</AppButton>
             </div>
           </div>
 
@@ -88,15 +88,13 @@
                 :style="{ fontFamily: getCssFont(form.fontFamily) }"
                 @keydown.enter.prevent="addChecklistItemAfter(idx)"
               />
-              <button type="button" class="btn-chk-remove" @click="removeChecklistItem(idx)">
-                <ion-icon :icon="closeOutline" />
-              </button>
+              <AppButton variant="ghost-danger" size="xs" icon-only :icon="closeOutline" title="Hapus item" @click="removeChecklistItem(idx)" />
             </div>
           </div>
 
-          <button type="button" class="btn-add-item mt-2" @click="addChecklistItem">
-            <ion-icon :icon="addOutline" class="me-1" /> Tambah Item Baru
-          </button>
+          <AppButton variant="ghost-primary" size="sm" :icon="addOutline" class="mt-2" @click="addChecklistItem">
+            Tambah Item Baru
+          </AppButton>
         </div>
 
         <!-- Label Section -->

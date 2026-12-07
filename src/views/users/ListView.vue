@@ -170,6 +170,7 @@ import { ref, computed, watch } from 'vue'
 import { IonPage, IonContent, IonHeader, IonToolbar, IonTitle, IonButton, IonButtons, IonAvatar, IonImg, IonSpinner, IonIcon, IonModal, onIonViewWillEnter, IonInfiniteScroll, IonInfiniteScrollContent } from '@ionic/vue';
 import { addOutline, trashOutline, createOutline, receiptOutline, callOutline, peopleOutline, closeOutline, logoWhatsapp } from 'ionicons/icons';
 import { UsersRepository } from '@/db/usersRepository'
+import { showConfirm } from '@/composables/useAppDialog'
 import { debtsRepo, salesRepo } from '@/db/repositories'
 import UsersEditModal from './EditView.vue'
 
@@ -240,7 +241,13 @@ export default {
     }
 
     const deleteUser = async (id) => {
-      if (confirm('Yakin ingin menghapus kontak ini?')) {
+      const ok = await showConfirm({
+        title: 'Hapus Kontak',
+        message: 'Yakin ingin menghapus kontak ini?',
+        confirmText: 'Hapus',
+        variant: 'danger'
+      })
+      if (ok) {
         await UsersRepository.delete(id)
         await fetchUsers()
       }

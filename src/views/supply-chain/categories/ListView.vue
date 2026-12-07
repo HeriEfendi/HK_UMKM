@@ -112,7 +112,8 @@
 <script>
 import { ref, computed, onMounted } from 'vue'
 import { CategoryRepository, ProductRepository } from '../../../db/repositories'
-import { IonPage, IonContent, IonHeader, IonToolbar, IonTitle, IonButton, IonIcon, IonButtons, IonAlert, toastController, onIonViewWillEnter, IonInfiniteScroll, IonInfiniteScrollContent } from '@ionic/vue';
+import { IonPage, IonContent, IonHeader, IonToolbar, IonTitle, IonButton, IonIcon, IonButtons, IonAlert, onIonViewWillEnter, IonInfiniteScroll, IonInfiniteScrollContent } from '@ionic/vue';
+import { showAppToast } from '../../../composables/useAppDialog';
 import {
   addOutline, trashOutline, createOutline, listOutline,
   fastFoodOutline, cafeOutline, shirtOutline, colorPaletteOutline,
@@ -203,13 +204,7 @@ export default {
     const remove = async () => {
       if (deleteId.value !== null) {
         await CategoryRepository.delete(deleteId.value)
-        const toast = await toastController.create({
-          message: 'Kategori berhasil dihapus!',
-          duration: 2000,
-          color: 'success',
-          position: 'top'
-        })
-        await toast.present()
+        showAppToast('Kategori berhasil dihapus!', 'success', 2000)
         deleteId.value = null
         await fetch()
       }

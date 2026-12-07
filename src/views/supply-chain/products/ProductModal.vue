@@ -124,6 +124,7 @@
 
 <script setup lang="ts">
 import { IonModal, IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonIcon, IonContent, IonFooter, IonSpinner } from '@ionic/vue';
+import { showAlert } from '@/composables/useAppDialog';
 import { 
     closeOutline, cameraOutline, imagesOutline, folderOpenOutline, 
     imageOutline, checkmarkCircleOutline, sparklesOutline 
@@ -169,7 +170,7 @@ const openCamera = async () => {
       !msg.includes('No image picked')
     ) {
       console.error('Camera error:', error);
-      alert('Gagal membuka kamera: ' + msg);
+      await showAlert({ title: 'Gagal Membuka Kamera', message: msg, variant: 'danger' });
     }
   } finally {
     isProcessing.value = false;
@@ -185,7 +186,11 @@ const openGallery = async () => {
         }
     } catch (err: any) {
         console.error('Gagal membuka galeri:', err);
-        alert(err?.message || 'Gagal membuka galeri. Pastikan izin penyimpanan telah diberikan.');
+        await showAlert({
+          title: 'Gagal Membuka Galeri',
+          message: err?.message || 'Gagal membuka galeri. Pastikan izin penyimpanan telah diberikan.',
+          variant: 'danger'
+        });
     } finally { isProcessing.value = false; }
 };
 

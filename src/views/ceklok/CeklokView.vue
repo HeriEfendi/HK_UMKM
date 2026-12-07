@@ -386,7 +386,7 @@
             <input
               type="range"
               v-model.number="settings.toleranceMinutes"
-              class="form-range"
+              class="form-range app-range"
               min="0" max="60" step="5"
             />
             <div class="d-flex justify-content-between text-xs text-muted">
@@ -550,8 +550,9 @@ import {
   IonPage, IonHeader, IonToolbar, IonButtons, IonBackButton, IonTitle, IonButton,
   IonContent, IonSegment, IonSegmentButton, IonLabel, IonIcon, IonBadge, 
   IonModal, IonAlert, IonFooter, IonGrid, IonRow, IonCol, IonCard, IonCardContent,
-  toastController, IonInfiniteScroll, IonInfiniteScrollContent
+  IonInfiniteScroll, IonInfiniteScrollContent
 } from '@ionic/vue';
+import { showAppToast } from '../../composables/useAppDialog';
 import { 
   settingsOutline, playOutline, stopOutline, cafeOutline, calendarOutline, 
   createOutline, trashOutline, downloadOutline, addOutline 
@@ -1070,13 +1071,7 @@ export default {
     // Excel Export
     const exportExcel = async () => {
       if (logs.value.length === 0) {
-        const toast = await toastController.create({
-          message: 'Belum ada data presensi untuk diekspor!',
-          duration: 2000,
-          color: 'warning',
-          position: 'top'
-        });
-        await toast.present();
+        showAppToast('Belum ada data presensi untuk diekspor!', 'warning', 2000);
         return;
       }
       
@@ -1111,13 +1106,7 @@ export default {
       worksheet['!cols'] = Object.keys(maxLens).map(key => ({ wch: maxLens[key] + 2 }));
 
       await exportWorkbookToExcel(workbook, `Rekap_Presensi_Kerja_${getLocalDateString()}.xlsx`);
-      const toast = await toastController.create({
-        message: 'File Excel rekap presensi berhasil diunduh!',
-        duration: 2500,
-        color: 'success',
-        position: 'top'
-      });
-      await toast.present();
+      showAppToast('File Excel rekap presensi berhasil diunduh!', 'success', 2500);
     };
 
     // Formatting Helpers

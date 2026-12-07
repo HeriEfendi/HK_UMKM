@@ -281,7 +281,8 @@
 <script>
 import { ref, onMounted, computed, watch } from 'vue'
 import { ProductRepository, CategoryRepository, stockMutationsRepo } from '../../../db/repositories'
-import { IonPage, IonContent, IonHeader, IonToolbar, IonTitle, IonButton, IonIcon, IonSegment, IonSegmentButton, IonLabel, IonButtons, IonBackButton, IonModal, IonBadge, toastController, onIonViewWillEnter, IonInfiniteScroll, IonInfiniteScrollContent } from '@ionic/vue';
+import { IonPage, IonContent, IonHeader, IonToolbar, IonTitle, IonButton, IonIcon, IonSegment, IonSegmentButton, IonLabel, IonButtons, IonBackButton, IonModal, IonBadge, onIonViewWillEnter, IonInfiniteScroll, IonInfiniteScrollContent } from '@ionic/vue';
+import { showAppToast } from '../../../composables/useAppDialog';
 import { basketOutline, addOutline, removeOutline, downloadOutline, calendarOutline, documentTextOutline, searchOutline } from 'ionicons/icons';
 import { readProductImage } from '../../../composables/useProductImage';
 import * as XLSX from 'xlsx';
@@ -403,14 +404,8 @@ export default {
       mutationLimit.value = 25
     })
 
-    const showToast = async (msg, color = 'success') => {
-      const toast = await toastController.create({
-        message: msg,
-        duration: 2000,
-        color: color,
-        position: 'top'
-      })
-      await toast.present()
+    const showToast = (msg, color = 'success') => {
+      showAppToast(msg, color, 2000)
     }
 
     const openAdjustment = (product) => {

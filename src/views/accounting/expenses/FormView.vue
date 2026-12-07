@@ -105,6 +105,7 @@ import { computed, ref, onBeforeUnmount } from 'vue'
 import { onIonViewWillEnter } from '@ionic/vue'
 import { useRoute, useRouter } from 'vue-router'
 import { expensesRepo, savingAccountsRepo, savingTransactionsRepo, expenseAttachmentsRepo } from '../../../db/repositories'
+import { showAlert } from '../../../composables/useAppDialog'
 import {
   IonPage,
   IonContent,
@@ -237,7 +238,7 @@ export default {
         setAttachmentData(result, `${baseName}.${ext}`)
       } catch (err) {
         console.error('File compression error:', err)
-        alert('Gagal mengompres gambar: ' + err.message)
+        await showAlert({ title: 'Gagal Mengompres Gambar', message: err.message, variant: 'danger' })
       } finally {
         compressing.value = false
       }
@@ -397,7 +398,7 @@ export default {
         await router.push('/expenses')
       } catch (err) {
         console.error('Failed to save expense:', err)
-        alert('Gagal menyimpan pengeluaran: ' + err.message)
+        await showAlert({ title: 'Gagal Menyimpan', message: 'Gagal menyimpan pengeluaran: ' + err.message, variant: 'danger' })
       }
     }
 

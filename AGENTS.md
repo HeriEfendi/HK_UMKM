@@ -178,8 +178,8 @@ Standar `<textarea>` dengan `.app-control`, label, counter karakter (`show-count
 <AppTextarea v-model="form.notes" label="Catatan" :rows="3" placeholder="Keterangan tambahan..." />
 ```
 
-### 9. `AppSelect` — Select Dropdown Form Terstandar
-Standar `<select class="form-select app-control">` dengan label, array `options` atau `<option>` slot, serta opsi `allow-custom` untuk input kategori kustom otomatis.
+### 9. `AppSelect` — Select Dropdown Custom Bertema
+Komponen dropdown custom bertema aplikasi (menggantikan popup `<select>` bawaan sistem) dengan `Teleport`, label, `size` (`xs`–`lg`), array `options` atau `<option>` slot, serta opsi `allow-custom`.
 ```html
 <!-- Contoh Penggunaan -->
 <AppSelect
@@ -189,6 +189,7 @@ Standar `<select class="form-select app-control">` dengan label, array `options`
   allow-custom
   custom-placeholder="Contoh: Sponsor Event"
 />
+<AppSelect v-model.number="period" size="xs" select-class="w-auto bg-light text-muted border fw-bold" no-margin :options="periods" />
 ```
 
 ### 10. `AppDropdown` — Menu Dropdown Popover Kustom
@@ -251,6 +252,19 @@ Standar unggah foto (kamera/galeri/file) serta modal zoom/pratinjau lampiran not
 />
 <AppImagePreviewModal :is-open="showZoomModal" :image-url="attachmentPreviewUrl" @close="showZoomModal = false" />
 ```
+
+### 16. `AppDialogHost` & `useAppDialog` — Dialog Konfirmasi, Alert & Toast Terpusat
+Menggantikan `window.alert()`, `window.confirm()`, `alertController`, dan `toastController` bawaan dengan dialog modal dan toast stack bertema aplikasi.
+```js
+import { showConfirm, showAlert, showAppToast } from '@/composables/useAppDialog'
+
+const ok = await showConfirm({ title: 'Konfirmasi Hapus', message: 'Yakin hapus?', confirmText: 'Hapus', variant: 'danger' })
+await showAlert({ title: 'Informasi', message: 'Data tersimpan.', variant: 'primary' })
+showAppToast('Berhasil disimpan!', 'success')
+```
+
+### 17. `AppDateTimePicker` — Picker Tanggal & Jam Kustom
+Dipakai otomatis oleh `AppInput` ketika `type="date"` atau `type="time"` untuk menggantikan kalender/jam bawaan OS dengan popover bertema aplikasi.
 
 ---
 

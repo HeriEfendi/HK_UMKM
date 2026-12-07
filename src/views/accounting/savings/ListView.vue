@@ -369,6 +369,7 @@
 import { onMounted, ref, computed, defineAsyncComponent, watch, nextTick } from 'vue'
 import { savingAccountsRepo, savingTransactionsRepo } from '../../../db/repositories'
 import { migrateOldSavings } from '../../../db/savingsMigration'
+import { showConfirm } from '../../../composables/useAppDialog'
 import { onIonViewWillEnter } from '@ionic/vue'
 import {
   IonPage, IonContent, IonHeader, IonToolbar, IonTitle, IonButton, IonIcon, IonButtons,
@@ -594,7 +595,12 @@ export default {
     }
 
     const onDeleteAccount = async (id) => {
-      const confirmDelete = confirm('Apakah Anda yakin ingin menghapus akun ini? Seluruh riwayat transaksi di akun ini juga akan ikut terhapus.')
+      const confirmDelete = await showConfirm({
+        title: 'Hapus Akun',
+        message: 'Apakah Anda yakin ingin menghapus akun ini? Seluruh riwayat transaksi di akun ini juga akan ikut terhapus.',
+        confirmText: 'Hapus',
+        variant: 'danger'
+      })
       if (!confirmDelete) return
       try {
         // Delete all transactions of this account
@@ -641,7 +647,12 @@ export default {
     }
 
     const onDeleteTransaction = async (id) => {
-      const confirmDelete = confirm('Hapus riwayat transaksi ini?')
+      const confirmDelete = await showConfirm({
+        title: 'Hapus Transaksi',
+        message: 'Hapus riwayat transaksi ini?',
+        confirmText: 'Hapus',
+        variant: 'danger'
+      })
       if (!confirmDelete) return
       try {
         await savingTransactionsRepo.delete(id)

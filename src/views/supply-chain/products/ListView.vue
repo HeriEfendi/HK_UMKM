@@ -190,7 +190,8 @@
 <script>
 import { ref, onMounted, computed, toRaw, watch } from 'vue'
 import { ProductRepository, CategoryRepository } from '../../../db/repositories'
-import { IonPage, IonContent, IonHeader, IonToolbar, IonTitle, IonButton, IonIcon, IonGrid, IonRow, IonCol, IonButtons, IonBackButton, IonAlert, IonCard, IonCardContent, IonModal, toastController, onIonViewWillEnter, IonInfiniteScroll, IonInfiniteScrollContent } from '@ionic/vue';
+import { IonPage, IonContent, IonHeader, IonToolbar, IonTitle, IonButton, IonIcon, IonGrid, IonRow, IonCol, IonButtons, IonBackButton, IonAlert, IonCard, IonCardContent, IonModal, onIonViewWillEnter, IonInfiniteScroll, IonInfiniteScrollContent } from '@ionic/vue';
+import { showAppToast } from '../../../composables/useAppDialog';
 import { addOutline, trashOutline, createOutline, basketOutline, closeOutline, copyOutline, barcodeOutline, printOutline } from 'ionicons/icons';
 import { readProductImage, saveProductImageFromBase64, deleteProductImage } from '../../../composables/useProductImage';
 import { businessProfile } from '../../../db/businessProfile';
@@ -300,13 +301,7 @@ export default {
           await deleteProductImage(prod.image)
         }
         await ProductRepository.delete(deleteId.value)
-        const toast = await toastController.create({
-          message: 'Produk berhasil dihapus!',
-          duration: 2000,
-          color: 'success',
-          position: 'top'
-        })
-        await toast.present()
+        showAppToast('Produk berhasil dihapus!', 'success', 2000)
         deleteId.value = null
         await fetchData()
       }
@@ -388,14 +383,8 @@ export default {
         dialogEdit.value = false
     }
 
-    const showToast = async (message, color = 'danger') => {
-        const toast = await toastController.create({
-            message,
-            duration: 2000,
-            color,
-            position: 'top'
-        })
-        await toast.present()
+    const showToast = (message, color = 'danger') => {
+      showAppToast(message, color, 2000)
     }
 
     const saveProduct = async (product) => {

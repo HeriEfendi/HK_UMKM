@@ -42,29 +42,27 @@
                   <ion-icon :icon="listOutline" />
                   Pilih Tabel ({{ backupSelectedTables.length }}/{{ allTableNames.length }})
                 </span>
-                <div class="select-actions">
-                  <button class="sel-btn" @click="selectAllBackup">Semua</button>
-                  <button class="sel-btn" @click="deselectAllBackup">Hapus</button>
+                <div class="select-actions d-flex gap-1">
+                  <AppButton variant="ghost-primary" size="xs" @click="selectAllBackup">Semua</AppButton>
+                  <AppButton variant="ghost-danger" size="xs" @click="deselectAllBackup">Hapus</AppButton>
                 </div>
               </div>
               <div class="table-list">
-                <label
+                <div
                   v-for="tbl in allTableNames"
                   :key="'bk-' + tbl"
                   class="table-item"
                   :class="{ checked: backupSelectedTables.includes(tbl) }"
                 >
-                  <input
-                    type="checkbox"
-                    :value="tbl"
+                  <AppCheckbox
                     v-model="backupSelectedTables"
-                    class="hidden-cb"
+                    :value="tbl"
+                    :label="tbl"
+                    :id="`bk-${tbl}`"
+                    label-class="tbl-name"
+                    no-margin
                   />
-                  <span class="cb-box">
-                    <ion-icon v-if="backupSelectedTables.includes(tbl)" :icon="checkmarkOutline" class="cb-check" />
-                  </span>
-                  <span class="tbl-name">{{ tbl }}</span>
-                </label>
+                </div>
               </div>
             </div>
 
@@ -105,29 +103,27 @@
                   <ion-icon :icon="listOutline" />
                   Pilih Tabel ({{ restoreSelectedTables.length }}/{{ allTableNames.length }})
                 </span>
-                <div class="select-actions">
-                  <button class="sel-btn indigo" @click="selectAllRestore">Semua</button>
-                  <button class="sel-btn indigo" @click="deselectAllRestore">Hapus</button>
+                <div class="select-actions d-flex gap-1">
+                  <AppButton variant="ghost-primary" size="xs" @click="selectAllRestore">Semua</AppButton>
+                  <AppButton variant="ghost-danger" size="xs" @click="deselectAllRestore">Hapus</AppButton>
                 </div>
               </div>
               <div class="table-list">
-                <label
+                <div
                   v-for="tbl in allTableNames"
                   :key="'rs-' + tbl"
                   class="table-item indigo"
                   :class="{ checked: restoreSelectedTables.includes(tbl) }"
                 >
-                  <input
-                    type="checkbox"
-                    :value="tbl"
+                  <AppCheckbox
                     v-model="restoreSelectedTables"
-                    class="hidden-cb"
+                    :value="tbl"
+                    :label="tbl"
+                    :id="`rs-${tbl}`"
+                    label-class="tbl-name"
+                    no-margin
                   />
-                  <span class="cb-box indigo">
-                    <ion-icon v-if="restoreSelectedTables.includes(tbl)" :icon="checkmarkOutline" class="cb-check" />
-                  </span>
-                  <span class="tbl-name">{{ tbl }}</span>
-                </label>
+                </div>
               </div>
             </div>
 
@@ -196,6 +192,7 @@ import {
   checkmarkOutline,
 } from 'ionicons/icons';
 import { db } from '@/db/schema';
+import { showConfirm } from '@/composables/useAppDialog';
 import * as XLSX from 'xlsx';
 import { Share } from '@capacitor/share';
 import { Filesystem, Directory } from '@capacitor/filesystem';
@@ -385,9 +382,12 @@ async function handleFileChange(e) {
   }
 
   // Ask for confirmation
-  const confirmRestore = confirm(
-    `Apakah Anda yakin ingin melakukan restore pada ${restoreSelectedTables.value.length} tabel berikut?\n\n${restoreSelectedTables.value.join(', ')}\n\nData pada tabel tersebut akan DIHAPUS dan digantikan sepenuhnya.`
-  );
+  const confirmRestore = await showConfirm({
+    title: 'Konfirmasi Restore',
+    message: `Apakah Anda yakin ingin melakukan restore pada ${restoreSelectedTables.value.length} tabel berikut?\n\n${restoreSelectedTables.value.join(', ')}\n\nData pada tabel tersebut akan DIHAPUS dan digantikan sepenuhnya.`,
+    confirmText: 'Ya, Restore',
+    variant: 'warning'
+  });
   if (!confirmRestore) {
     e.target.value = ''; // Reset file input
     return;

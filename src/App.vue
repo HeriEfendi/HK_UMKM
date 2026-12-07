@@ -2,7 +2,7 @@
   <ion-app>
     <AppSidebar />
     <ion-router-outlet id="main-content" />
-
+    <AppDialogHost />
   </ion-app>
 </template>
 

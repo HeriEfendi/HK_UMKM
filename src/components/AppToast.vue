@@ -2,14 +2,8 @@
   <ion-toast
     :is-open="isOpen"
     :message="message"
+    class="app-toast-theme"
     :class="toastClass"
-    :style="{
-      '--background': bgColor,
-      '--color': '#fff',
-      '--border-radius': '16px',
-      '--box-shadow': '0 4px 12px rgba(0,0,0,0.15)',
-      '--min-height': '60px'
-    }"
     position="top"
     duration="3500"
     @didDismiss="$emit('dismiss')"

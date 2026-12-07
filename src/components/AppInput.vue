@@ -58,6 +58,27 @@
         @keydown="$emit('keydown', $event)"
       ></textarea>
 
+      <AppDateTimePicker
+        v-else-if="type === 'date' || type === 'time'"
+        ref="controlRef"
+        :model-value="modelValue"
+        :mode="type"
+        :control-id="controlId"
+        :name="name"
+        :placeholder="placeholder"
+        :disabled="disabled"
+        :readonly="readonly"
+        :required="required"
+        :min="min"
+        :max="max"
+        :has-error="!!error"
+        :described-by-id="describedById"
+        :size-class="sizeClass"
+        :input-class="inputClass"
+        @update:model-value="$emit('update:modelValue', $event)"
+        @change="$emit('change', $event)"
+      />
+
       <input
         v-else
         :id="controlId"
@@ -130,12 +151,13 @@
 <script>
 import { IonIcon } from '@ionic/vue'
 import { closeCircleOutline, alertCircleOutline } from 'ionicons/icons'
+import AppDateTimePicker from './AppDateTimePicker.vue'
 
 let uidCounter = 0
 
 export default {
   name: 'AppInput',
-  components: { IonIcon },
+  components: { IonIcon, AppDateTimePicker },
   props: {
     modelValue: {
       type: [String, Number],

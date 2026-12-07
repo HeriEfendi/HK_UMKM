@@ -4,12 +4,13 @@ import * as XLSX from 'xlsx'
 import { useRoute } from 'vue-router'
 import { db } from '@/db/schema'
 import { migrateProjectTransactions, getTransactionsByProject, calcProjectTotals } from '@/db/bukuKasMigration'
-import { IonPage, IonContent, IonGrid, IonRow, IonCol, IonCard, IonCardContent, IonCardHeader, IonCardTitle, IonCardSubtitle, IonButton, IonIcon, IonModal, IonHeader, IonToolbar, IonButtons, IonTitle, IonItem, IonLabel, IonInput, IonTextarea, IonSelect, IonSelectOption, IonProgressBar, IonBadge, IonSpinner, IonList, IonListHeader, IonAlert, IonFooter, IonSegment, IonSegmentButton, IonBackButton, IonInfiniteScroll, IonInfiniteScrollContent } from '@ionic/vue';
+import { IonPage, IonContent, IonGrid, IonRow, IonCol, IonCard, IonCardContent, IonCardHeader, IonCardTitle, IonCardSubtitle, IonButton, IonIcon, IonModal, IonHeader, IonToolbar, IonButtons, IonTitle, IonItem, IonLabel, IonInput, IonTextarea, IonSelect, IonSelectOption, IonProgressBar, IonBadge, IonSpinner, IonList, IonListHeader, IonFooter, IonSegment, IonSegmentButton, IonBackButton, IonInfiniteScroll, IonInfiniteScrollContent } from '@ionic/vue';
 import { addOutline, trashOutline, pencilOutline, closeOutline, cloudUploadOutline, cloudDownloadOutline, listOutline, checkmarkCircleOutline, searchOutline, arrowBackOutline, cameraOutline, imageOutline, eyeOutline, documentAttachOutline } from 'ionicons/icons';
 import { CHART_PALETTE, formatIDR, formatCompactNumber, getModernTooltip, getDonutTooltip } from '@/utils/chartThemes'
 import AppToast from '@/components/AppToast.vue'
 import { compressReceiptImage, capturePhotoFromCamera, pickPhotoFromGallery } from '@/utils/attachmentHelper'
 import { transactionAttachmentsRepo } from '@/db/repositories'
+import { showAlert, showConfirm } from '@/composables/useAppDialog'
 
 interface Transaction {
   id: number
@@ -248,7 +249,7 @@ async function onFileInputChange(file: File) {
     setAttachmentData(result, `${baseName}.${ext}`)
   } catch (err: any) {
     console.error('File compression error:', err)
-    alert('Gagal mengompres gambar: ' + (err?.message || 'Error'))
+    await showAlert({ title: 'Gagal Mengompres Gambar', message: err?.message || 'Error', variant: 'danger' })
   } finally {
     compressing.value = false
   }
@@ -433,6 +434,17 @@ async function saveTransaction() {
   } finally {
     submitting.value = false
   }
+}
+
+async function confirmDeleteTransaction(id: number) {
+    const ok = await showConfirm({
+        title: 'Konfirmasi Hapus',
+        message: 'Apakah anda yakin ingin menghapus transaksi ini?',
+        confirmText: 'Hapus',
+        variant: 'danger'
+    })
+    if (!ok) return
+    await deleteTransaction(id)
 }
 
 async function deleteTransaction(id: number) {
@@ -1193,7 +1205,7 @@ onMounted(async () => {
                     </div>
                     <div class="transaction-actions flex-shrink-0 d-flex justify-content-end gap-1">
                       <AppButton variant="ghost-primary" size="sm" icon-only :icon="pencilOutline" title="Edit" @click="openEditDialog(tx)" />
-                      <AppButton variant="ghost-danger" size="sm" icon-only :icon="trashOutline" title="Hapus" @click="dialogDeleteTxId = tx.id" />
+                      <AppButton variant="ghost-danger" size="sm" icon-only :icon="trashOutline" title="Hapus" @click="confirmDeleteTransaction(tx.id)" />
                     </div>
                   </div>
                 </ion-card>
@@ -1246,17 +1258,6 @@ onMounted(async () => {
       <div v-else class="d-flex justify-content-center align-items-center h-100">
         Buku kas tidak ditemukan.
       </div>
-
-      <ion-alert
-        :is-open="dialogDeleteTxId !== null"
-        header="Konfirmasi Hapus"
-        message="Apakah anda yakin ingin menghapus transaksi ini?"
-        :buttons="[
-          { text: 'Batal', role: 'cancel', handler: () => dialogDeleteTxId = null },
-          { text: 'Hapus', role: 'destructive', handler: () => dialogDeleteTxId !== null && deleteTransaction(dialogDeleteTxId) }
-        ]"
-        @didDismiss="dialogDeleteTxId = null"
-      />
     </ion-content>
 
     <!-- Dialogs -->

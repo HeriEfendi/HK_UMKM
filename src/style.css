@@ -1711,6 +1711,512 @@ ion-card.mobile-card,
   color: #93c5fd;
 }
 
+/* Global Themed Confirm/Alert Dialog, Toast, Ionic Fallback, Range & Table */
+.app-dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(15, 23, 42, 0.45);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.app-dialog-card {
+  width: 100%;
+  max-width: 360px;
+  background: #ffffff;
+  border: 1px solid #dbeafe;
+  border-radius: 22px;
+  box-shadow: 0 20px 44px rgba(15, 23, 42, 0.22);
+  overflow: hidden;
+  padding: 22px 20px 18px;
+}
+
+.app-dialog-icon-wrap {
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.6rem;
+}
+
+.app-dialog-icon-wrap.variant-primary {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.app-dialog-icon-wrap.variant-danger {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+.app-dialog-icon-wrap.variant-warning {
+  background: #fef3c7;
+  color: #d97706;
+}
+
+.app-dialog-icon-wrap.variant-success {
+  background: #dcfce7;
+  color: #16a34a;
+}
+
+.app-dialog-message {
+  font-size: 0.88rem;
+  line-height: 1.45;
+  white-space: pre-line;
+}
+
+.app-dialog-actions {
+  margin-top: 20px;
+}
+
+.app-dialog-fade-enter-active,
+.app-dialog-fade-leave-active {
+  transition: opacity 0.16s ease;
+}
+
+.app-dialog-fade-enter-active .app-dialog-card,
+.app-dialog-fade-leave-active .app-dialog-card {
+  transition: transform 0.18s ease, opacity 0.16s ease;
+}
+
+.app-dialog-fade-enter-from,
+.app-dialog-fade-leave-to {
+  opacity: 0;
+}
+
+.app-dialog-fade-enter-from .app-dialog-card,
+.app-dialog-fade-leave-to .app-dialog-card {
+  transform: scale(0.95);
+  opacity: 0;
+}
+
+.app-toast-stack {
+  position: fixed;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 41000;
+  width: calc(100% - 28px);
+  max-width: 420px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.app-toast-card {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #ffffff;
+  box-shadow: 0 12px 26px rgba(15, 23, 42, 0.2);
+  cursor: pointer;
+}
+
+.app-toast-card.variant-success {
+  background: linear-gradient(135deg, #10b981, #059669);
+}
+
+.app-toast-card.variant-warning {
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+}
+
+.app-toast-card.variant-info,
+.app-toast-card.variant-primary {
+  background: linear-gradient(135deg, #3b82f6, #2563eb);
+}
+
+.app-toast-card.variant-danger,
+.app-toast-card.variant-error {
+  background: linear-gradient(135deg, #ef4444, #dc2626);
+}
+
+.app-toast-icon {
+  font-size: 1.25rem;
+}
+
+.app-toast-message {
+  flex: 1;
+  line-height: 1.35;
+}
+
+.app-toast-close {
+  font-size: 1rem;
+  opacity: 0.8;
+}
+
+.app-toast-pop-enter-active,
+.app-toast-pop-leave-active {
+  transition: all 0.2s ease;
+}
+
+.app-toast-pop-enter-from,
+.app-toast-pop-leave-to {
+  opacity: 0;
+  transform: translateY(-10px) scale(0.97);
+}
+
+/* Ionic Alert & Toast Fallback Theme */
+ion-alert .alert-wrapper {
+  border-radius: 22px !important;
+  border: 1px solid #dbeafe;
+  box-shadow: 0 20px 44px rgba(15, 23, 42, 0.2) !important;
+}
+
+ion-alert .alert-title {
+  font-weight: 700 !important;
+  color: #0f172a !important;
+}
+
+ion-alert .alert-message {
+  color: #475569 !important;
+  font-size: 0.88rem !important;
+}
+
+ion-alert .alert-button {
+  font-weight: 700 !important;
+  border-radius: 10px !important;
+}
+
+ion-toast.app-toast-theme {
+  --color: #ffffff;
+  --border-radius: 16px;
+  --box-shadow: 0 12px 26px rgba(15, 23, 42, 0.2);
+  --min-height: 54px;
+}
+
+ion-toast.app-toast-theme.toast-success { --background: #10b981; }
+ion-toast.app-toast-theme.toast-warning { --background: #f59e0b; }
+ion-toast.app-toast-theme.toast-info { --background: #3b82f6; }
+ion-toast.app-toast-theme.toast-error { --background: #ef4444; }
+
+/* Themed Range Slider */
+.form-range.app-range {
+  height: 1.4rem;
+}
+
+.form-range.app-range::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 999px;
+  background-color: #dbeafe;
+}
+
+.form-range.app-range::-webkit-slider-thumb {
+  width: 18px;
+  height: 18px;
+  margin-top: -6px;
+  border-radius: 50%;
+  background-color: var(--bs-primary, #3b82f6);
+  border: 2px solid #ffffff;
+  box-shadow: 0 2px 6px rgba(59, 130, 246, 0.35);
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.form-range.app-range::-webkit-slider-thumb:hover {
+  transform: scale(1.1);
+}
+
+.form-range.app-range::-moz-range-track {
+  height: 6px;
+  border-radius: 999px;
+  background-color: #dbeafe;
+}
+
+.form-range.app-range::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background-color: var(--bs-primary, #3b82f6);
+  border: 2px solid #ffffff;
+  box-shadow: 0 2px 6px rgba(59, 130, 246, 0.35);
+}
+
+/* Themed Light Table */
+.app-table {
+  --bs-table-bg: transparent;
+  --bs-table-hover-bg: #f8fbff;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.app-table thead th {
+  background-color: #eff6ff;
+  color: #1e3a8a;
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  border-bottom: 1px solid #dbeafe;
+  padding: 10px 12px;
+}
+
+.app-table thead th:first-child {
+  border-top-left-radius: 12px;
+}
+
+.app-table thead th:last-child {
+  border-top-right-radius: 12px;
+}
+
+.app-table tbody td {
+  border-color: #e2e8f0;
+  padding: 9px 12px;
+  font-size: 0.84rem;
+}
+
+[data-theme="dark"] .app-dialog-card {
+  background: #111827;
+  border-color: #334155;
+}
+
+[data-theme="dark"] .app-dialog-icon-wrap.variant-primary {
+  background: rgba(59, 130, 246, 0.2);
+  color: #93c5fd;
+}
+
+[data-theme="dark"] .app-dialog-icon-wrap.variant-danger {
+  background: rgba(239, 68, 68, 0.2);
+  color: #fca5a5;
+}
+
+[data-theme="dark"] .app-dialog-icon-wrap.variant-warning {
+  background: rgba(245, 158, 11, 0.2);
+  color: #fcd34d;
+}
+
+[data-theme="dark"] .app-dialog-icon-wrap.variant-success {
+  background: rgba(16, 185, 129, 0.2);
+  color: #6ee7b7;
+}
+
+[data-theme="dark"] ion-alert .alert-wrapper {
+  background: #111827 !important;
+  border-color: #334155;
+}
+
+[data-theme="dark"] ion-alert .alert-title {
+  color: #f8fafc !important;
+}
+
+[data-theme="dark"] ion-alert .alert-message {
+  color: #cbd5e1 !important;
+}
+
+[data-theme="dark"] .form-range.app-range::-webkit-slider-runnable-track {
+  background-color: #334155;
+}
+
+[data-theme="dark"] .form-range.app-range::-moz-range-track {
+  background-color: #334155;
+}
+
+[data-theme="dark"] .app-table thead th {
+  background-color: #0b1220;
+  color: #93c5fd;
+  border-color: #1f2937;
+}
+
+/* Custom Date & Time Picker Popover */
+.app-picker-trigger {
+  cursor: pointer;
+}
+
+.app-picker-icon {
+  color: #64748b;
+  font-size: 1rem;
+}
+
+.app-picker-popover {
+  padding: 12px !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+
+.app-picker-month-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border: none;
+  border-radius: 10px;
+  background: #eff6ff;
+  color: #1e40af;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.app-picker-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #64748b;
+  margin-bottom: 4px;
+}
+
+.app-picker-days-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+
+.app-picker-day {
+  height: 34px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: #0f172a;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.app-picker-day:hover:not(:disabled) {
+  background: #eff6ff;
+}
+
+.app-picker-day.other-month {
+  color: #94a3b8;
+  font-weight: 400;
+}
+
+.app-picker-day.is-today:not(.is-selected) {
+  border: 1.5px solid #3b82f6;
+  color: #1d4ed8;
+}
+
+.app-picker-day.is-selected {
+  background: var(--bs-primary, #3b82f6);
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.app-picker-day:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.app-picker-months-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.app-picker-month-chip {
+  padding: 6px 4px;
+  border: 1px solid #dbeafe;
+  border-radius: 9px;
+  background: #f8fbff;
+  color: #334155;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.app-picker-month-chip.active {
+  background: #dbeafe;
+  border-color: var(--bs-primary, #3b82f6);
+  color: #1e40af;
+  font-weight: 700;
+}
+
+.app-time-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.app-time-col {
+  max-height: 170px;
+  overflow-y: auto;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 4px;
+  background: #f8fbff;
+}
+
+.app-time-col-head {
+  position: sticky;
+  top: 0;
+  background: #f8fbff;
+  text-align: center;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #64748b;
+  padding: 3px 0 5px;
+  z-index: 1;
+}
+
+.app-picker-preset-chip {
+  padding: 3px 8px;
+  border: 1px solid #dbeafe;
+  border-radius: 8px;
+  background: #f8fbff;
+  color: #334155;
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.app-picker-preset-chip:hover {
+  background: #eff6ff;
+}
+
+[data-theme="dark"] .app-picker-icon {
+  color: #94a3b8;
+}
+
+[data-theme="dark"] .app-picker-month-btn {
+  background: #1e293b;
+  color: #93c5fd;
+}
+
+[data-theme="dark"] .app-picker-day {
+  color: #f1f5f9;
+}
+
+[data-theme="dark"] .app-picker-day:hover:not(:disabled) {
+  background: #1e293b;
+}
+
+[data-theme="dark"] .app-picker-day.other-month {
+  color: #64748b;
+}
+
+[data-theme="dark"] .app-picker-month-chip,
+[data-theme="dark"] .app-picker-preset-chip {
+  background: #1e293b;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+
+[data-theme="dark"] .app-picker-month-chip.active {
+  background: #1e3a8a;
+  border-color: #60a5fa;
+  color: #dbeafe;
+}
+
+[data-theme="dark"] .app-time-col,
+[data-theme="dark"] .app-time-col-head {
+  background: #0f172a;
+  border-color: #334155;
+}
+
 .app-modal-footer-bar {
   padding: 12px 16px;
   background-color: #ecf3fd;

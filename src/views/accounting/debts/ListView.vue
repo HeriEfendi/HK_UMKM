@@ -164,17 +164,29 @@
             <div class="col-12 col-md-7">
               <ion-card class="mobile-card m-0 h-100">
                 <ion-card-content class="container-padded">
-                  <div class="d-flex justify-content-between align-items-center mb-2">
-                    <h6 class="fw-bold text-dark mb-0">5 Utang Terbesar (Sisa Pokok)</h6>
-                    <span class="badge bg-light text-muted border text-xs">Pemberi Utang</span>
+                  <div class="d-flex justify-content-between align-items-center mb-2 gap-2">
+                    <h6 class="fw-bold text-dark mb-0">5 Terbesar (Sisa Pokok)</h6>
+                    <AppSelect
+                      v-model="topDebtsTypeFilter"
+                      size="xs"
+                      select-class="w-auto bg-light text-muted border fw-bold"
+                      no-margin
+                      :options="[
+                        { label: 'Semua', value: 'all' },
+                        { label: 'Utang Saya', value: 'payable' },
+                        { label: 'Piutang', value: 'receivable' }
+                      ]"
+                    />
                   </div>
-                  <v-chart 
-                    v-if="activeTab === 'dashboard' && hasTopDebtsData"
-                    :option="topDebtsChartOption" 
-                    autoresize
-                    style="height: 240px; width: 100%;"
-                  />
-                  <div v-else class="text-center py-4 text-muted text-sm">Belum ada data utang aktif untuk ditampilkan.</div>
+                  <div style="min-height: 240px;" class="d-flex flex-column justify-content-center">
+                    <v-chart 
+                      v-if="activeTab === 'dashboard' && hasTopDebtsData"
+                      :option="topDebtsChartOption" 
+                      autoresize
+                      style="height: 240px; width: 100%;"
+                    />
+                    <div v-else class="text-center py-4 text-muted text-sm">Belum ada data aktif untuk ditampilkan.</div>
+                  </div>
                 </ion-card-content>
               </ion-card>
             </div>
@@ -183,17 +195,29 @@
             <div class="col-12 col-md-5">
               <ion-card class="mobile-card m-0 h-100">
                 <ion-card-content class="container-padded">
-                  <div class="d-flex justify-content-between align-items-center mb-2">
+                  <div class="d-flex justify-content-between align-items-center mb-2 gap-2">
                     <h6 class="fw-bold text-dark mb-0">Status Pelunasan</h6>
-                    <span class="badge bg-light text-muted border text-xs">Proporsi</span>
+                    <AppSelect
+                      v-model="statusChartTypeFilter"
+                      size="xs"
+                      select-class="w-auto bg-light text-muted border fw-bold"
+                      no-margin
+                      :options="[
+                        { label: 'Semua', value: 'all' },
+                        { label: 'Utang Saya', value: 'payable' },
+                        { label: 'Piutang', value: 'receivable' }
+                      ]"
+                    />
                   </div>
-                  <v-chart 
-                    v-if="activeTab === 'dashboard' && hasStatusDonutData"
-                    :option="statusDonutOption" 
-                    autoresize
-                    style="height: 240px; width: 100%;"
-                  />
-                  <div v-else class="text-center py-4 text-muted text-sm">Belum ada data status.</div>
+                  <div style="min-height: 240px;" class="d-flex flex-column justify-content-center">
+                    <v-chart 
+                      v-if="activeTab === 'dashboard' && hasStatusDonutData"
+                      :option="statusDonutOption" 
+                      autoresize
+                      style="height: 240px; width: 100%;"
+                    />
+                    <div v-else class="text-center py-4 text-muted text-sm">Belum ada data status.</div>
+                  </div>
                 </ion-card-content>
               </ion-card>
             </div>
@@ -475,7 +499,7 @@ import {
   IonPage, IonContent, IonHeader, IonToolbar, IonTitle, IonButton, 
   IonIcon, IonButtons, IonSegment, IonSegmentButton, IonLabel, 
   IonGrid, IonRow, IonCol, IonCard, IonCardContent, IonSpinner, 
-  alertController, IonInfiniteScroll, IonInfiniteScrollContent
+  IonInfiniteScroll, IonInfiniteScrollContent
 } from '@ionic/vue'
 import { 
   addOutline, trashOutline, createOutline, pencilOutline, 
@@ -483,6 +507,7 @@ import {
   calendarOutline, checkmarkDoneOutline, closeCircleOutline, cashOutline, logoWhatsapp
 } from 'ionicons/icons'
 import { debtsRepo } from '../../../db/repositories'
+import { showConfirm } from '../../../composables/useAppDialog'
 import { businessProfile } from '../../../db/businessProfile'
 import DebtModal from './DebtModal.vue'
 import DebtPaymentModal from './DebtPaymentModal.vue'
@@ -499,6 +524,8 @@ export default {
   },
   setup() {
     const activeTab = ref('dashboard')
+    const topDebtsTypeFilter = ref('all')
+    const statusChartTypeFilter = ref('all')
     const loading = ref(false)
     const debts = ref([])
     
@@ -561,22 +588,15 @@ export default {
     }
 
     const onDelete = async (id) => {
-      const alert = await alertController.create({
-        header: 'Konfirmasi Hapus',
+      const ok = await showConfirm({
+        title: 'Konfirmasi Hapus',
         message: 'Yakin ingin menghapus data utang ini beserta riwayat pembayarannya?',
-        buttons: [
-          { text: 'Batal', role: 'cancel' },
-          { 
-            text: 'Hapus', 
-            role: 'destructive', 
-            handler: async () => { 
-              await debtsRepo.delete(id)
-              await fetchAll() 
-            } 
-          }
-        ]
+        confirmText: 'Hapus',
+        variant: 'danger'
       })
-      await alert.present()
+      if (!ok) return
+      await debtsRepo.delete(id)
+      await fetchAll()
     }
 
     // Calculations
@@ -843,9 +863,16 @@ export default {
     })
 
     // Chart 1: Top 5 Debts
+    const topDebtsFiltered = computed(() => {
+      return debts.value.filter(d => {
+        if (isDebtPaid(d) || getRemainingAmount(d) <= 0) return false
+        if (topDebtsTypeFilter.value === 'all') return true
+        return (d.type || 'payable') === topDebtsTypeFilter.value
+      })
+    })
+
     const topDebtsChartOption = computed(() => {
-      const top5 = [...debts.value]
-        .filter(d => !isDebtPaid(d))
+      const top5 = [...topDebtsFiltered.value]
         .sort((a, b) => getRemainingAmount(a) - getRemainingAmount(b))
         .slice(-5)
 
@@ -880,16 +907,37 @@ export default {
     })
 
     const hasTopDebtsData = computed(() => {
-      return debts.value.some(d => !isDebtPaid(d) && getRemainingAmount(d) > 0)
+      return topDebtsFiltered.value.length > 0
     })
 
     // Chart 2: Status Donut
+    const statusChartDebts = computed(() => {
+      if (statusChartTypeFilter.value === 'all') return debts.value
+      return debts.value.filter(d => (d.type || 'payable') === statusChartTypeFilter.value)
+    })
+
     const statusDonutOption = computed(() => {
+      let unpaidCount = 0
+      let installmentCount = 0
+      let paidCount = 0
+      let overdueCount = 0
+      statusChartDebts.value.forEach(d => {
+        if (isDebtPaid(d)) {
+          paidCount += 1
+        } else if (d.dueDate && getDueDateDiffDays(d.dueDate) < 0) {
+          overdueCount += 1
+        } else if (isPartiallyPaid(d)) {
+          installmentCount += 1
+        } else {
+          unpaidCount += 1
+        }
+      })
+
       const data = [
-        { name: 'Belum Dicicil', value: Math.max(0, summary.value.unpaidCount - summary.value.installmentCount) },
-        { name: 'Sedang Dicicil', value: summary.value.installmentCount },
-        { name: 'Sudah Lunas', value: summary.value.paidCount },
-        { name: 'Terlewat', value: overdueDebtsCount.value }
+        { name: 'Belum Dicicil', value: unpaidCount },
+        { name: 'Sedang Dicicil', value: installmentCount },
+        { name: 'Sudah Lunas', value: paidCount },
+        { name: 'Terlewat', value: overdueCount }
       ].filter(item => item.value > 0)
 
       return {
@@ -921,7 +969,7 @@ export default {
     })
 
     const hasStatusDonutData = computed(() => {
-      return (summary.value.unpaidCount + summary.value.paidCount) > 0
+      return statusChartDebts.value.length > 0
     })
 
     // Chart 3: Due Date Trend (Area)
@@ -1002,8 +1050,8 @@ export default {
       searchQuery, statusFilter, typeFilter, sortBy, filteredDebts,
       displayedDebts, hasMoreDebts, loadMoreDebts,
       summary, overdueDebtsCount, paidPercentage, scheduledDebts,
-      topDebtsChartOption, hasTopDebtsData,
-      statusDonutOption, hasStatusDonutData,
+      topDebtsChartOption, hasTopDebtsData, topDebtsTypeFilter,
+      statusDonutOption, hasStatusDonutData, statusChartTypeFilter,
       dueTrendChartOption, hasDueTrendData,
       fetchAll, openModal, openPaymentModal, onDelete, togglePaidStatus,
       isDebtPaid, isPartiallyPaid, getPaidAmount, getRemainingAmount, getProgressPercent,

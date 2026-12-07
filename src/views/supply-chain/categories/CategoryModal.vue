@@ -76,7 +76,8 @@
 
 <script>
 import { ref, computed, watch } from 'vue'
-import { IonModal, IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonIcon, IonContent, toastController } from '@ionic/vue';
+import { IonModal, IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonIcon, IonContent } from '@ionic/vue';
+import { showAppToast } from '../../../composables/useAppDialog';
 import {
   checkmarkOutline, fastFoodOutline, cafeOutline, shirtOutline,
   colorPaletteOutline, sparklesOutline, basketOutline, pricetagOutline
@@ -136,14 +137,8 @@ export default {
       if (val) loadCategory()
     })
 
-    const showToast = async (msg, color = 'danger') => {
-      const toast = await toastController.create({
-        message: msg,
-        duration: 2000,
-        color: color,
-        position: 'top'
-      })
-      await toast.present()
+    const showToast = (msg, color = 'danger') => {
+      showAppToast(msg, color, 2000)
     }
 
     const save = async () => {

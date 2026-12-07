@@ -52,14 +52,26 @@
           <div class="col-12 col-lg-6">
             <ion-card class="mobile-card m-0 h-100">
               <ion-card-content class="container-padded">
-                <div class="d-flex justify-content-between align-items-center mb-3">
+                <div class="d-flex justify-content-between align-items-center mb-3 gap-2">
                   <h6 class="fw-bold text-dark mb-0">Distribusi Status</h6>
-                  <span class="badge bg-light text-muted border small">Task</span>
+                  <AppSelect
+                    v-model="statusChartPriorityFilter"
+                    size="xs"
+                    select-class="w-auto bg-light text-muted border fw-bold"
+                    no-margin
+                    :options="[
+                      { label: 'Semua Prioritas', value: 'ALL' },
+                      { label: 'Highest', value: 'Highest' },
+                      { label: 'High', value: 'High' },
+                      { label: 'Medium', value: 'Medium' },
+                      { label: 'Low', value: 'Low' }
+                    ]"
+                  />
                 </div>
-                <div v-if="hasStatusData">
-                  <v-chart :option="statusDonutOption" autoresize style="height: 250px; width: 100%;" />
+                <div style="min-height: 250px;" class="d-flex flex-column justify-content-center">
+                  <v-chart v-if="hasStatusData" :option="statusDonutOption" autoresize style="height: 250px; width: 100%;" />
+                  <div v-else class="text-center py-4 text-muted">Tidak ada data task.</div>
                 </div>
-                <div v-else class="text-center py-4 text-muted">Tidak ada data task.</div>
               </ion-card-content>
             </ion-card>
           </div>
@@ -67,14 +79,25 @@
           <div class="col-12 col-lg-6">
             <ion-card class="mobile-card m-0 h-100">
               <ion-card-content class="container-padded">
-                <div class="d-flex justify-content-between align-items-center mb-2">
+                <div class="d-flex justify-content-between align-items-center mb-2 gap-2">
                   <h6 class="fw-bold text-dark mb-0">Prioritas Task</h6>
-                  <span class="badge bg-light text-muted border small">Count</span>
+                  <AppSelect
+                    v-model="priorityChartStatusFilter"
+                    size="xs"
+                    select-class="w-auto bg-light text-muted border fw-bold"
+                    no-margin
+                    :options="[
+                      { label: 'Semua Status', value: 'ALL' },
+                      { label: 'TO DO', value: 'TO DO' },
+                      { label: 'IN PROGRESS', value: 'IN PROGRESS' },
+                      { label: 'DONE', value: 'DONE' }
+                    ]"
+                  />
                 </div>
-                <div v-if="hasPriorityData">
-                  <v-chart :option="priorityChartOption" autoresize style="height: 250px; width: 100%;" />
+                <div style="min-height: 250px;" class="d-flex flex-column justify-content-center">
+                  <v-chart v-if="hasPriorityData" :option="priorityChartOption" autoresize style="height: 250px; width: 100%;" />
+                  <div v-else class="text-center py-4 text-muted">Tidak ada data prioritas.</div>
                 </div>
-                <div v-else class="text-center py-4 text-muted">Tidak ada data prioritas.</div>
               </ion-card-content>
             </ion-card>
           </div>
@@ -276,6 +299,8 @@ export default {
     const confirmRevertTask = ref<any>(null)
     const formRef = ref<any>(null)
     const activeTab = ref('dashboard')
+    const statusChartPriorityFilter = ref('ALL')
+    const priorityChartStatusFilter = ref('ALL')
 
     watch(activeTab, (tab) => {
       if (tab === 'dashboard') {
@@ -495,12 +520,17 @@ export default {
       return { total: tasks.value.length, overdue, dueToday, done, avgPoints }
     })
 
-    const hasStatusData = computed(() => tasks.value.length > 0)
+    const statusChartTasks = computed(() => {
+      if (statusChartPriorityFilter.value === 'ALL') return tasks.value
+      return tasks.value.filter(task => (task.priority || 'Medium') === statusChartPriorityFilter.value)
+    })
+
+    const hasStatusData = computed(() => statusChartTasks.value.length > 0)
 
     const statusDonutOption = computed(() => {
       const groups: Record<string, number> = { 'TO DO': 0, 'IN PROGRESS': 0, DONE: 0, OVERDUE: 0 }
       const today = new Date().toISOString().split('T')[0]
-      tasks.value.forEach(task => {
+      statusChartTasks.value.forEach(task => {
         if (task.due_date && task.due_date < today && task.status !== 'DONE') {
           groups.OVERDUE += 1
         } else {
@@ -543,11 +573,16 @@ export default {
       }
     })
 
-    const hasPriorityData = computed(() => tasks.value.length > 0)
+    const priorityChartTasks = computed(() => {
+      if (priorityChartStatusFilter.value === 'ALL') return tasks.value
+      return tasks.value.filter(task => task.status === priorityChartStatusFilter.value)
+    })
+
+    const hasPriorityData = computed(() => priorityChartTasks.value.length > 0)
 
     const priorityChartOption = computed(() => {
       const counts: Record<string, number> = { Highest: 0, High: 0, Medium: 0, Low: 0 }
-      tasks.value.forEach(task => { counts[task.priority || 'Medium'] = (counts[task.priority || 'Medium'] || 0) + 1 })
+      priorityChartTasks.value.forEach(task => { counts[task.priority || 'Medium'] = (counts[task.priority || 'Medium'] || 0) + 1 })
 
       return {
         color: ['#6366f1'],
@@ -683,6 +718,8 @@ export default {
       hasStatusData,
       priorityChartOption,
       hasPriorityData,
+      statusChartPriorityFilter,
+      priorityChartStatusFilter,
       refreshTasks,
       formatDate,
       exportExcel,

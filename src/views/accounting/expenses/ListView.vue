@@ -297,7 +297,8 @@
 
 <script>
 import { ref, computed, defineAsyncComponent, watch, nextTick } from 'vue'
-import { onIonViewWillEnter, IonPage, IonContent, IonHeader, IonToolbar, IonTitle, IonButton, IonIcon, IonButtons, IonSegment, IonSegmentButton, IonLabel, IonGrid, IonRow, IonCol, IonCard, IonCardContent, IonModal, alertController, IonInfiniteScroll, IonInfiniteScrollContent } from '@ionic/vue';
+import { onIonViewWillEnter, IonPage, IonContent, IonHeader, IonToolbar, IonTitle, IonButton, IonIcon, IonButtons, IonSegment, IonSegmentButton, IonLabel, IonGrid, IonRow, IonCol, IonCard, IonCardContent, IonModal, IonInfiniteScroll, IonInfiniteScrollContent } from '@ionic/vue';
+import { showAlert, showConfirm } from '../../../composables/useAppDialog'
 import { addOutline, trashOutline, pencilOutline, createOutline, documentAttachOutline, closeOutline, receiptOutline } from 'ionicons/icons';
 import { expensesRepo, savingAccountsRepo, savingTransactionsRepo, expenseAttachmentsRepo } from '../../../db/repositories'
 import { db } from '../../../db/schema'
@@ -374,7 +375,7 @@ export default {
           }
           showReceiptModal.value = true
         } else {
-          alert('Lampiran nota tidak ditemukan atau belum tersimpan.')
+          await showAlert({ title: 'Nota Tidak Ditemukan', message: 'Lampiran nota tidak ditemukan atau belum tersimpan.', variant: 'warning' })
         }
       } catch (err) {
         console.error('Failed to load receipt:', err)
@@ -441,32 +442,25 @@ export default {
     }
 
     const onDelete = async (id) => {
-      const alert = await alertController.create({
-        header: 'Konfirmasi',
+      const ok = await showConfirm({
+        title: 'Konfirmasi Hapus',
         message: 'Yakin ingin hapus data pengeluaran ini? Pengeluaran yang memotong tabungan akan mengembalikan saldo otomatis.',
-        buttons: [
-          { text: 'Batal', role: 'cancel' },
-          { 
-            text: 'Hapus', 
-            role: 'destructive', 
-            handler: async () => {
-              try {
-                const item = await expensesRepo.getById(id)
-                if (item && item.savingTxId) {
-                  // Revert saving transaction
-                  await savingTransactionsRepo.delete(item.savingTxId)
-                }
-                await expensesRepo.delete(id)
-                await expenseAttachmentsRepo.deleteByExpenseId(id)
-                await fetchAll()
-              } catch (err) {
-                console.error('Failed to delete expense:', err)
-              }
-            } 
-          }
-        ]
-      });
-      await alert.present();
+        confirmText: 'Hapus',
+        variant: 'danger'
+      })
+      if (!ok) return
+      try {
+        const item = await expensesRepo.getById(id)
+        if (item && item.savingTxId) {
+          // Revert saving transaction
+          await savingTransactionsRepo.delete(item.savingTxId)
+        }
+        await expensesRepo.delete(id)
+        await expenseAttachmentsRepo.deleteByExpenseId(id)
+        await fetchAll()
+      } catch (err) {
+        console.error('Failed to delete expense:', err)
+      }
     }
 
     const formatPrice = (price) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(Number(price || 0))
