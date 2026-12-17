@@ -175,11 +175,19 @@
                   type="button"
                   class="swatch-btn"
                   :class="{ active: form.color === c.name }"
-                  :style="{ backgroundColor: c.hex, borderColor: c.border }"
+                  :style="{
+                    backgroundColor: isDarkTheme ? c.darkHex : c.hex,
+                    borderColor: isDarkTheme ? 'rgba(255,255,255,0.28)' : c.border
+                  }"
                   :title="c.label"
+                  :aria-label="`Warna ${c.label}`"
                   @click="form.color = c.name"
                 >
-                  <ion-icon v-if="form.color === c.name" :icon="checkmarkOutline" style="color:#000;" />
+                  <ion-icon
+                    v-if="form.color === c.name"
+                    :icon="checkmarkOutline"
+                    :style="{ color: isDarkTheme ? '#f8fafc' : '#0f172a' }"
+                  />
                 </button>
               </div>
             </div>
@@ -218,11 +226,15 @@ import {
   type NoteItem, type NoteLabel, type ChecklistItem
 } from '@/db/noteRepository'
 import { showAppToast } from '@/composables/useAppDialog'
+import store, { resolveEffectiveTheme } from '@/store'
+
+const isDarkTheme = computed(() => resolveEffectiveTheme(store.state.theme) === 'dark')
 
 // ── Color helper ─────────────────────────────────────────────────────────────
 const noteColorHex = computed(() => {
   const c = NOTE_COLORS.find(x => x.name === form.value.color)
-  return c ? c.hex : '#ffffff'
+  if (!c) return isDarkTheme.value ? '#1e293b' : '#ffffff'
+  return isDarkTheme.value ? c.darkHex : c.hex
 })
 
 const noteColorStyle = computed(() => ({
@@ -577,11 +589,23 @@ select.font-style-select {
   background-color: rgba(15, 23, 42, 0.85) !important;
 }
 
-.color-swatches-grid { display: flex; gap: 8px; flex-wrap: wrap; }
+.color-swatches-grid {
+  display: flex;
+  gap: 8px;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  padding: 6px 2px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.color-swatches-grid::-webkit-scrollbar {
+  display: none;
+}
 
 .swatch-btn {
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 auto;
   border-radius: 50%;
   border: 2px solid;
   cursor: pointer;

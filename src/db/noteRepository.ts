@@ -32,13 +32,21 @@ export interface NoteLabel {
 export const NOTE_COLORS = [
   { name: 'default', label: 'Default', hex: '#ffffff', darkHex: '#1e293b', border: '#cbd5e1' },
   { name: 'coral', label: 'Koral', hex: '#faebd7', darkHex: '#451a1a', border: '#f3d5b5' },
+  { name: 'rose', label: 'Mawar', hex: '#ffe4e6', darkHex: '#4c1d24', border: '#fecdd3' },
   { name: 'peach', label: 'Peach', hex: '#ffe4c4', darkHex: '#432818', border: '#f7c59f' },
+  { name: 'amber', label: 'Amber', hex: '#fef3c7', darkHex: '#452c0c', border: '#fde68a' },
   { name: 'yellow', label: 'Kuning', hex: '#fef08a', darkHex: '#423b0c', border: '#fde047' },
+  { name: 'lime', label: 'Lime', hex: '#ecfccb', darkHex: '#283b12', border: '#d9f99d' },
+  { name: 'emerald', label: 'Hijau Daun', hex: '#dcfce7', darkHex: '#143d2b', border: '#bbf7d0' },
   { name: 'mint', label: 'Mint', hex: '#d1fae5', darkHex: '#0c3b2e', border: '#a7f3d0' },
   { name: 'teal', label: 'Teal', hex: '#ccfbf1', darkHex: '#0f3938', border: '#99f6e4' },
+  { name: 'cyan', label: 'Sian', hex: '#cffafe', darkHex: '#0f3742', border: '#a5f3fc' },
   { name: 'sky', label: 'Biru Muda', hex: '#e0f2fe', darkHex: '#0c2d48', border: '#bae6fd' },
+  { name: 'indigo', label: 'Indigo', hex: '#e0e7ff', darkHex: '#232954', border: '#c7d2fe' },
+  { name: 'lavender', label: 'Lavender', hex: '#ede9fe', darkHex: '#2e2252', border: '#ddd6fe' },
   { name: 'purple', label: 'Ungu', hex: '#f3e8ff', darkHex: '#3b1c54', border: '#e9d5ff' },
   { name: 'pink', label: 'Merah Muda', hex: '#fce7f3', darkHex: '#4d1933', border: '#fbcfe8' },
+  { name: 'sand', label: 'Pasir', hex: '#f5f5f4', darkHex: '#292524', border: '#e7e5e4' },
   { name: 'gray', label: 'Abu-abu', hex: '#f1f5f9', darkHex: '#1f2937', border: '#e2e8f0' },
 ];
 

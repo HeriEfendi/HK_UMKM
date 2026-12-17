@@ -809,25 +809,41 @@ onMounted(loadData)
   background: #d1fae5;
 }
 
-.color-default { background-color: #ffffff !important; border-color: #cbd5e1 !important; }
-.color-coral   { background-color: #faebd7 !important; border-color: #f3d5b5 !important; }
-.color-peach   { background-color: #ffe4c4 !important; border-color: #f7c59f !important; }
-.color-yellow  { background-color: #fef08a !important; border-color: #fde047 !important; }
-.color-mint    { background-color: #d1fae5 !important; border-color: #a7f3d0 !important; }
-.color-teal    { background-color: #ccfbf1 !important; border-color: #99f6e4 !important; }
-.color-sky     { background-color: #e0f2fe !important; border-color: #bae6fd !important; }
-.color-purple  { background-color: #f3e8ff !important; border-color: #e9d5ff !important; }
-.color-pink    { background-color: #fce7f3 !important; border-color: #fbcfe8 !important; }
-.color-gray    { background-color: #f1f5f9 !important; border-color: #e2e8f0 !important; }
+.color-default  { background-color: #ffffff !important; border-color: #cbd5e1 !important; }
+.color-coral    { background-color: #faebd7 !important; border-color: #f3d5b5 !important; }
+.color-rose     { background-color: #ffe4e6 !important; border-color: #fecdd3 !important; }
+.color-peach    { background-color: #ffe4c4 !important; border-color: #f7c59f !important; }
+.color-amber    { background-color: #fef3c7 !important; border-color: #fde68a !important; }
+.color-yellow   { background-color: #fef08a !important; border-color: #fde047 !important; }
+.color-lime     { background-color: #ecfccb !important; border-color: #d9f99d !important; }
+.color-emerald  { background-color: #dcfce7 !important; border-color: #bbf7d0 !important; }
+.color-mint     { background-color: #d1fae5 !important; border-color: #a7f3d0 !important; }
+.color-teal     { background-color: #ccfbf1 !important; border-color: #99f6e4 !important; }
+.color-cyan     { background-color: #cffafe !important; border-color: #a5f3fc !important; }
+.color-sky      { background-color: #e0f2fe !important; border-color: #bae6fd !important; }
+.color-indigo   { background-color: #e0e7ff !important; border-color: #c7d2fe !important; }
+.color-lavender { background-color: #ede9fe !important; border-color: #ddd6fe !important; }
+.color-purple   { background-color: #f3e8ff !important; border-color: #e9d5ff !important; }
+.color-pink     { background-color: #fce7f3 !important; border-color: #fbcfe8 !important; }
+.color-sand     { background-color: #f5f5f4 !important; border-color: #e7e5e4 !important; }
+.color-gray     { background-color: #f1f5f9 !important; border-color: #e2e8f0 !important; }
 
-[data-theme="dark"] .color-default { background-color: #1e293b !important; border-color: #334155 !important; color: #f8fafc; }
-[data-theme="dark"] .color-coral   { background-color: #451a1a !important; border-color: #782a2a !important; color: #fecdd3; }
-[data-theme="dark"] .color-peach   { background-color: #432818 !important; border-color: #7c4424 !important; color: #ffedd5; }
-[data-theme="dark"] .color-yellow  { background-color: #423b0c !important; border-color: #716415 !important; color: #fef9c3; }
-[data-theme="dark"] .color-mint    { background-color: #0c3b2e !important; border-color: #156952 !important; color: #d1fae5; }
-[data-theme="dark"] .color-teal    { background-color: #0f3938 !important; border-color: #1a605f !important; color: #ccfbf1; }
-[data-theme="dark"] .color-sky     { background-color: #0c2d48 !important; border-color: #174e7c !important; color: #e0f2fe; }
-[data-theme="dark"] .color-purple  { background-color: #3b1c54 !important; border-color: #64318e !important; color: #f3e8ff; }
-[data-theme="dark"] .color-pink    { background-color: #4d1933 !important; border-color: #842e5a !important; color: #fce7f3; }
-[data-theme="dark"] .color-gray    { background-color: #1f2937 !important; border-color: #374151 !important; color: #f3f4f6; }
+[data-theme="dark"] .color-default  { background-color: #1e293b !important; border-color: #334155 !important; color: #f8fafc; }
+[data-theme="dark"] .color-coral    { background-color: #451a1a !important; border-color: #782a2a !important; color: #fecdd3; }
+[data-theme="dark"] .color-rose     { background-color: #4c1d24 !important; border-color: #881337 !important; color: #ffe4e6; }
+[data-theme="dark"] .color-peach    { background-color: #432818 !important; border-color: #7c4424 !important; color: #ffedd5; }
+[data-theme="dark"] .color-amber    { background-color: #452c0c !important; border-color: #78350f !important; color: #fef3c7; }
+[data-theme="dark"] .color-yellow   { background-color: #423b0c !important; border-color: #716415 !important; color: #fef9c3; }
+[data-theme="dark"] .color-lime     { background-color: #283b12 !important; border-color: #3f6212 !important; color: #ecfccb; }
+[data-theme="dark"] .color-emerald  { background-color: #143d2b !important; border-color: #166534 !important; color: #dcfce7; }
+[data-theme="dark"] .color-mint     { background-color: #0c3b2e !important; border-color: #156952 !important; color: #d1fae5; }
+[data-theme="dark"] .color-teal     { background-color: #0f3938 !important; border-color: #1a605f !important; color: #ccfbf1; }
+[data-theme="dark"] .color-cyan     { background-color: #0f3742 !important; border-color: #155e75 !important; color: #cffafe; }
+[data-theme="dark"] .color-sky      { background-color: #0c2d48 !important; border-color: #174e7c !important; color: #e0f2fe; }
+[data-theme="dark"] .color-indigo   { background-color: #232954 !important; border-color: #3730a3 !important; color: #e0e7ff; }
+[data-theme="dark"] .color-lavender { background-color: #2e2252 !important; border-color: #5b21b6 !important; color: #ede9fe; }
+[data-theme="dark"] .color-purple   { background-color: #3b1c54 !important; border-color: #64318e !important; color: #f3e8ff; }
+[data-theme="dark"] .color-pink     { background-color: #4d1933 !important; border-color: #842e5a !important; color: #fce7f3; }
+[data-theme="dark"] .color-sand     { background-color: #292524 !important; border-color: #44403c !important; color: #f5f5f4; }
+[data-theme="dark"] .color-gray     { background-color: #1f2937 !important; border-color: #374151 !important; color: #f3f4f6; }
 </style>
