@@ -365,8 +365,8 @@ button.btn-action:disabled {
 }
 
 .btn-icon-action {
-  width: 34px;
-  height: 34px;
+  width: 40px;
+  height: 40px;
   padding: 0 !important;
   border-radius: 10px !important;
   display: inline-flex;
@@ -375,8 +375,8 @@ button.btn-action:disabled {
 }
 
 .btn-icon-action.btn-sm {
-  width: 30px;
-  height: 30px;
+  width: 36px;
+  height: 36px;
   border-radius: 8px !important;
 }
 
@@ -1399,18 +1399,16 @@ ion-card.mobile-card,
   margin: 0 0 14px 0;
   overflow: hidden;
   border-radius: 22px !important;
-  background: rgba(255,255,255,.94);
+  background: rgba(255,255,255,.97);
   box-shadow: 0 4px 12px rgba(15, 23, 42, .04) !important;
-  backdrop-filter: blur(12px);
 }
 
 .mobile-card-sm {
   margin: 0;
   overflow: hidden;
   border-radius: 16px !important;
-  background: rgba(255,255,255,.94);
+  background: rgba(255,255,255,.97);
   box-shadow: 0 4px 12px rgba(15, 23, 42, .04) !important;
-  backdrop-filter: blur(12px);
 }
 
 .mobile-card-header {
