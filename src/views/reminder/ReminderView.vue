@@ -5,8 +5,8 @@
       subtitle="Catat hari-hari penting, atur pengulangan, dan dapatkan notifikasi otomatis."
     >
       <template #actions>
-        <AppButton variant="secondary" size="md" :icon="sparklesOutline" title="Gunakan template pengingat usaha siap pakai" @click="templateModalOpen = true">
-          Template UMKM
+        <AppButton variant="secondary" size="md" :icon="sparklesOutline" title="Gunakan template pengingat siap pakai" @click="templateModalOpen = true">
+          Template
         </AppButton>
         <AppButton variant="light" size="md" :icon="notificationsOutline" title="Kirim notifikasi uji coba ke perangkat" @click="testNotification">
           Tes Notif
@@ -253,10 +253,10 @@
 
     <!-- Template Pengingat Siap Pakai Modal (M-09) -->
     <ion-modal :is-open="templateModalOpen" @didDismiss="templateModalOpen = false">
-      <AppModalHeader title="Template Pengingat UMKM" @close="templateModalOpen = false" />
+      <AppModalHeader title="Template Pengingat" @close="templateModalOpen = false" />
 
       <ion-content class="app-content-wrap ion-padding bg-light">
-        <p class="text-muted small mb-3">Pilih salah satu template agenda bisnis di bawah ini untuk langsung mengisi dan mengaktifkan pengingat otomatis:</p>
+        <p class="text-muted small mb-3">Pilih template agenda di bawah ini untuk langsung mengisi dan mengaktifkan pengingat otomatis:</p>
 
         <div class="d-flex flex-column gap-3">
           <div 
@@ -266,16 +266,20 @@
             @click="applyBusinessTemplate(tpl)"
           >
             <div class="d-flex align-items-center gap-3">
-              <div class="rounded-3 p-3 text-center fs-2" :style="{ background: tpl.bg || '#eff6ff' }">
+              <div
+                class="rounded-3 d-grid flex-shrink-0 fs-2"
+                style="width: 56px; height: 56px; place-items: center;"
+                :style="{ background: isDarkTheme ? (tpl.darkBg || '#1e293b') : (tpl.bg || '#eff6ff') }"
+              >
                 {{ tpl.emoji }}
               </div>
-              <div class="flex-grow-1">
-                <div class="d-flex align-items-center justify-content-between mb-1">
+              <div class="flex-grow-1 min-w-0">
+                <div class="d-flex align-items-center justify-content-between gap-2 mb-1">
                   <h6 class="fw-bold text-dark mb-0 fs-6">{{ tpl.title }}</h6>
-                  <span class="badge bg-primary text-xs">{{ tpl.recurrenceLabel }}</span>
+                  <span class="badge bg-primary text-xs flex-shrink-0">{{ tpl.recurrenceLabel }}</span>
                 </div>
                 <p class="text-muted text-xs mb-1">{{ tpl.description }}</p>
-                <small class="text-indigo fw-semibold">⏰ Jam Notifikasi: {{ tpl.time }}</small>
+                <small class="text-indigo fw-semibold">Jam Notifikasi: {{ tpl.time }}</small>
               </div>
             </div>
           </div>
@@ -301,6 +305,9 @@ import {
 } from '@/db/reminderRepository'
 import { scheduleReminderNotifications, triggerTestNotification } from '@/utils/reminderNotifications'
 import { showAppToast, showConfirm } from '@/composables/useAppDialog'
+import store, { resolveEffectiveTheme } from '@/store'
+
+const isDarkTheme = computed(() => resolveEffectiveTheme(store.state.theme) === 'dark')
 
 async function testNotification() {
   const success = await triggerTestNotification()
@@ -354,9 +361,10 @@ const businessTemplates = [
     title: 'Setor & Lapor Pajak UMKM (PPN / PPh Final)',
     emoji: '🏛️',
     bg: '#fef3c7',
+    darkBg: '#423310',
     category: 'Bisnis',
     recurrenceLabel: 'Bulanan (Tgl 15)',
-    description: 'Kewajiban pembayaran pajak UMKM bulanan sebelum tanggal 15 agar bebas denda administrasi.',
+    description: 'Pembayaran pajak UMKM bulanan sebelum tanggal 15 agar bebas denda administrasi.',
     recurringType: 'monthly' as const,
     recurringDayOfMonth: 15,
     time: '09:00',
@@ -366,33 +374,36 @@ const businessTemplates = [
     title: 'Stock Opname & Cek Fisik Barang',
     emoji: '📦',
     bg: '#eff6ff',
+    darkBg: '#1e3a5f',
     category: 'Stok',
     recurrenceLabel: 'Mingguan (Senin)',
-    description: 'Penghitungan fisik stok barang toko vs catatan sistem untuk mendeteksi barang hilang atau rusak.',
+    description: 'Penghitungan fisik stok barang vs catatan sistem untuk mendeteksi selisih.',
     recurringType: 'weekly' as const,
-    recurringDays: [1], // Senin
+    recurringDays: [1],
     time: '08:30',
     notifyMode: 'on_day' as const
   },
   {
-    title: 'Bayar Tagihan Listrik, Air & Wi-Fi Toko',
+    title: 'Bayar Tagihan Listrik, Air & Wi-Fi',
     emoji: '💡',
     bg: '#f0fdf4',
+    darkBg: '#143d2b',
     category: 'Operasional',
     recurrenceLabel: 'Bulanan (Tgl 20)',
-    description: 'Pelunasan tagihan listrik pascabayar/token, air PDAM, dan internet toko sebelum batas akhir.',
+    description: 'Pelunasan tagihan listrik, air PDAM, dan internet sebelum jatuh tempo.',
     recurringType: 'monthly' as const,
     recurringDayOfMonth: 20,
     time: '10:00',
     notifyMode: '3_days' as const
   },
   {
-    title: 'Tutup Buku & Evaluasi Laba Rugi Bulanan',
+    title: 'Tutup Buku & Evaluasi Laba Rugi',
     emoji: '📊',
     bg: '#faf5ff',
+    darkBg: '#2e1d47',
     category: 'Keuangan',
     recurrenceLabel: 'Bulanan (Tgl 28)',
-    description: 'Analisis omset penjualan, margin keuntungan, dan evaluasi biaya operasional bulan berjalan.',
+    description: 'Rekap omset penjualan, margin keuntungan, dan biaya operasional bulanan.',
     recurringType: 'monthly' as const,
     recurringDayOfMonth: 28,
     time: '17:00',
@@ -402,28 +413,124 @@ const businessTemplates = [
     title: 'Penagihan Piutang & Kasbon Pelanggan',
     emoji: '📥',
     bg: '#fff7ed',
+    darkBg: '#432818',
     category: 'Keuangan',
     recurrenceLabel: 'Mingguan (Jumat)',
-    description: 'Follow-up ramah via WhatsApp kepada pelanggan yang memiliki catatan kasbon jatuh tempo.',
+    description: 'Follow-up pelanggan yang memiliki catatan kasbon mendekati jatuh tempo.',
     recurringType: 'weekly' as const,
-    recurringDays: [5], // Jumat
+    recurringDays: [5],
     time: '14:00',
     notifyMode: 'on_day' as const
+  },
+  {
+    title: 'Bayar Gaji / Upah Karyawan',
+    emoji: '💵',
+    bg: '#dcfce7',
+    darkBg: '#143d2b',
+    category: 'Bisnis',
+    recurrenceLabel: 'Bulanan (Tgl 25)',
+    description: 'Pengingat rekap presensi ceklok dan pembayaran gaji karyawan tepat waktu.',
+    recurringType: 'monthly' as const,
+    recurringDayOfMonth: 25,
+    time: '09:00',
+    notifyMode: '3_days' as const
+  },
+  {
+    title: 'Bayar Sewa Tempat / Cicilan / KPR',
+    emoji: '🏠',
+    bg: '#e0f2fe',
+    darkBg: '#0c2d48',
+    category: 'Keuangan',
+    recurrenceLabel: 'Bulanan (Tgl 1)',
+    description: 'Pembayaran rutin sewa ruko, kontrakan, cicilan kendaraan, atau angsuran bulanan.',
+    recurringType: 'monthly' as const,
+    recurringDayOfMonth: 1,
+    time: '08:00',
+    notifyMode: '3_days' as const
+  },
+  {
+    title: 'Tagihan Pulsa, Paket Data & Langganan',
+    emoji: '📱',
+    bg: '#f3e8ff',
+    darkBg: '#3b1c54',
+    category: 'Pribadi',
+    recurrenceLabel: 'Bulanan (Tgl 25)',
+    description: 'Perpanjangan paket data, nomor HP, dan langganan aplikasi sebelum habis.',
+    recurringType: 'monthly' as const,
+    recurringDayOfMonth: 25,
+    time: '10:00',
+    notifyMode: 'on_day' as const
+  },
+  {
+    title: 'Servis Kendaraan & Ganti Oli',
+    emoji: '🛵',
+    bg: '#ffe4e6',
+    darkBg: '#4c1d24',
+    category: 'Pribadi',
+    recurrenceLabel: 'Bulanan (Tgl 10)',
+    description: 'Pengecekan kondisi motor/mobil operasional, ban, rem, dan jadwal ganti oli.',
+    recurringType: 'monthly' as const,
+    recurringDayOfMonth: 10,
+    time: '09:00',
+    notifyMode: '3_days' as const
+  },
+  {
+    title: 'Minum Vitamin / Obat Harian',
+    emoji: '💊',
+    bg: '#ccfbf1',
+    darkBg: '#0f3938',
+    category: 'Pribadi',
+    recurrenceLabel: 'Harian (07:30)',
+    description: 'Pengingat rutin harian agar tidak lupa minum vitamin atau obat tepat waktu.',
+    recurringType: 'daily' as const,
+    time: '07:30',
+    notifyMode: 'on_day' as const
+  },
+  {
+    title: 'Backup Database & Catatan Penting',
+    emoji: '💾',
+    bg: '#e0e7ff',
+    darkBg: '#232954',
+    category: 'Umum',
+    recurrenceLabel: 'Mingguan (Minggu)',
+    description: 'Ekspor data aplikasi ke Excel sebagai cadangan rutin agar data tetap aman.',
+    recurringType: 'weekly' as const,
+    recurringDays: [0],
+    time: '20:00',
+    notifyMode: 'on_day' as const
+  },
+  {
+    title: 'Ulang Tahun Keluarga / Hari Penting',
+    emoji: '🎂',
+    bg: '#fce7f3',
+    darkBg: '#4d1933',
+    category: 'Pribadi',
+    recurrenceLabel: 'Tahunan',
+    description: 'Pengingat hari ulang tahun orang terdekat atau tanggal spesial tahunan.',
+    recurringType: 'yearly' as const,
+    time: '08:00',
+    notifyMode: '7_days' as const
   }
 ]
 
 function applyBusinessTemplate(tpl: typeof businessTemplates[0]) {
   const today = new Date()
   let dateStr = ''
+  const fmt = (dt: Date) => {
+    const y = dt.getFullYear()
+    const m = String(dt.getMonth() + 1).padStart(2, '0')
+    const d = String(dt.getDate()).padStart(2, '0')
+    return `${y}-${m}-${d}`
+  }
+
   if (tpl.recurringType === 'weekly' && tpl.recurringDays && tpl.recurringDays.length > 0) {
     const targetDay = tpl.recurringDays[0]
     const diff = (targetDay - today.getDay() + 7) % 7
     const nextDate = new Date(today)
     nextDate.setDate(today.getDate() + diff)
-    const y = nextDate.getFullYear()
-    const m = String(nextDate.getMonth() + 1).padStart(2, '0')
-    const d = String(nextDate.getDate()).padStart(2, '0')
-    dateStr = `${y}-${m}-${d}`
+    dateStr = fmt(nextDate)
+  } else if (tpl.recurringType === 'daily' || tpl.recurringType === 'yearly') {
+    dateStr = fmt(today)
   } else {
     const year = today.getFullYear()
     const month = String(today.getMonth() + 1).padStart(2, '0')
