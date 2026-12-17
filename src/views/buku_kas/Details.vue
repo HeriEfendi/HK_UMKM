@@ -6,7 +6,7 @@ import { db } from '@/db/schema'
 import { migrateProjectTransactions, getTransactionsByProject, calcProjectTotals } from '@/db/bukuKasMigration'
 import { IonPage, IonContent, IonGrid, IonRow, IonCol, IonCard, IonCardContent, IonCardHeader, IonCardTitle, IonCardSubtitle, IonButton, IonIcon, IonModal, IonHeader, IonToolbar, IonButtons, IonTitle, IonItem, IonLabel, IonInput, IonTextarea, IonSelect, IonSelectOption, IonProgressBar, IonBadge, IonSpinner, IonList, IonListHeader, IonFooter, IonSegment, IonSegmentButton, IonBackButton, IonInfiniteScroll, IonInfiniteScrollContent } from '@ionic/vue';
 import { addOutline, trashOutline, pencilOutline, closeOutline, cloudUploadOutline, cloudDownloadOutline, listOutline, checkmarkCircleOutline, searchOutline, arrowBackOutline, cameraOutline, imageOutline, eyeOutline, documentAttachOutline } from 'ionicons/icons';
-import { CHART_PALETTE, formatIDR, formatCompactNumber, getModernTooltip, getDonutTooltip } from '@/utils/chartThemes'
+import { CHART_PALETTE, getChartColors, formatIDR, formatCompactNumber, getModernTooltip, getDonutTooltip } from '@/utils/chartThemes'
 import AppToast from '@/components/AppToast.vue'
 import { compressReceiptImage, capturePhotoFromCamera, pickPhotoFromGallery } from '@/utils/attachmentHelper'
 import { transactionAttachmentsRepo } from '@/db/repositories'
@@ -821,12 +821,13 @@ const categoryTotals = computed(() => {
 })
 
 const donutChartOption = computed(() => {
+  const c = getChartColors()
   const data = Object.entries(categoryTotals.value)
     .filter(([_, val]) => val > 0)
     .map(([name, value]) => ({ name, value }))
 
   return {
-    color: CHART_PALETTE,
+    color: c.palette,
     tooltip: getDonutTooltip('Rp'),
     legend: {
       bottom: 0,
@@ -834,7 +835,7 @@ const donutChartOption = computed(() => {
       icon: 'circle',
       itemWidth: 8,
       itemHeight: 8,
-      textStyle: { color: '#64748b', fontSize: 11 }
+      textStyle: { color: c.text, fontSize: 11 }
     },
     series: [
       {
@@ -845,7 +846,7 @@ const donutChartOption = computed(() => {
         avoidLabelOverlap: true,
         itemStyle: {
           borderRadius: 6,
-          borderColor: '#ffffff',
+          borderColor: c.surfaceBorder,
           borderWidth: 2
         },
         label: { show: false },
@@ -908,8 +909,9 @@ const cashFlowData = computed(() => {
 })
 
 const barChartOption = computed(() => {
+  const c = getChartColors()
   return {
-    color: ['#10b981', '#ef4444'],
+    color: [c.income, c.expense],
     tooltip: getModernTooltip((params: any) => {
       let res = `<div style="font-weight:600;margin-bottom:6px;">${params[0]?.name || ''}</div>`
       params.forEach((item: any) => {
@@ -926,7 +928,7 @@ const barChartOption = computed(() => {
       icon: 'circle',
       itemWidth: 8,
       itemHeight: 8,
-      textStyle: { color: '#64748b', fontSize: 11 }
+      textStyle: { color: c.text, fontSize: 11 }
     },
     grid: {
       top: '12%',
@@ -938,15 +940,15 @@ const barChartOption = computed(() => {
     xAxis: {
       type: 'category',
       data: cashFlowData.value.months,
-      axisLine: { lineStyle: { color: '#e2e8f0' } },
+      axisLine: { lineStyle: { color: c.axisLine } },
       axisTick: { show: false },
-      axisLabel: { color: '#64748b', fontSize: 11, fontWeight: 500 }
+      axisLabel: { color: c.text, fontSize: 11, fontWeight: 500 }
     },
     yAxis: {
       type: 'value',
-      splitLine: { lineStyle: { type: 'dashed', color: '#f1f5f9' } },
+      splitLine: { lineStyle: { type: 'dashed', color: c.splitLine } },
       axisLabel: {
-        color: '#64748b',
+        color: c.text,
         fontSize: 10,
         formatter: (val: number) => formatCompactNumber(val)
       }

@@ -63,7 +63,7 @@
           <div v-for="product in displayedProducts" :key="product.id" class="col-6 col-sm-4 col-md-3">
             <ion-card class="mobile-card m-0 h-100 d-flex flex-column">
               <ion-card-content class="p-2 d-flex flex-column h-100">
-                <div class="position-relative text-center rounded-3 overflow-hidden mb-2" style="height: 100px; background: #f0edff;">
+                <div class="position-relative text-center rounded-3 bg-light overflow-hidden mb-2" style="height: 100px;">
                   <img v-if="product.imageURL" :src="product.imageURL" class="w-100 h-100" style="object-fit: cover;" />
                   <div v-else class="d-flex h-100 align-items-center justify-content-center text-muted"><ion-icon :icon="basketOutline" style="font-size:2rem;" /></div>
                   <span v-if="product.featured === 1" class="badge bg-warning text-dark position-absolute top-0 start-0 m-1" style="font-size: 0.6rem;">Unggulan</span>

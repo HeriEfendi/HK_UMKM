@@ -2,9 +2,14 @@
   <ion-header class="app-header">
     <ion-toolbar class="app-toolbar">
       <div class="app-hero gap-2">
-        <div class="d-flex align-items-center justify-content-between gap-2">
-          <ion-title class="app-hero-title p-0">{{ title }}</ion-title>
-          <div v-if="$slots.actions" class="d-flex align-items-center gap-2 flex-shrink-0">
+        <div class="d-flex align-items-center justify-content-between gap-2 flex-wrap">
+          <h1
+            class="app-hero-title m-0 p-0 flex-grow-1 min-w-0"
+            :class="{ 'has-actions': Boolean($slots.actions) }"
+          >
+            {{ title }}
+          </h1>
+          <div v-if="$slots.actions" class="d-flex align-items-center gap-2 flex-shrink-0 ms-auto">
             <slot name="actions" />
           </div>
         </div>
@@ -17,11 +22,11 @@
 </template>
 
 <script>
-import { IonHeader, IonToolbar, IonTitle } from '@ionic/vue'
+import { IonHeader, IonToolbar } from '@ionic/vue'
 
 export default {
   name: 'AppPageHeader',
-  components: { IonHeader, IonToolbar, IonTitle },
+  components: { IonHeader, IonToolbar },
   props: {
     title: {
       type: String,

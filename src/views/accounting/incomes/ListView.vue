@@ -194,7 +194,8 @@
         </div>
 
         <!-- Net Profit Hero Card -->
-        <div class="mobile-card p-4 mb-3 border-0 shadow-lg text-white position-relative overflow-hidden" :style="{ background: plData.netProfit >= 0 ? 'linear-gradient(135deg, #059669 0%, #10b981 100%)' : 'linear-gradient(135deg, #dc2626 0%, #ef4444 100%)' }">
+        <div class="mobile-card p-4 mb-3 border-0 shadow-lg text-white position-relative overflow-hidden" :class="plData.netProfit >= 0 ? 'banner-profit' : 'banner-loss'">
+          <ion-icon :icon="walletOutline" class="banner-watermark-icon" />
           <small class="text-white-50 d-block text-uppercase fw-bold">LABA / RUGI BERSIH (NET PROFIT)</small>
           <div class="fs-2 fw-black mt-1">{{ formatPrice(plData.netProfit) }}</div>
           <div class="d-flex justify-content-between align-items-center mt-3 pt-2 border-top border-white border-opacity-25 text-xs text-white-50">

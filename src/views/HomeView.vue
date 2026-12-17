@@ -7,38 +7,6 @@
           <h1>Halo, mau kelola apa hari ini?</h1>
           <p class="hero-subtitle">{{ storeProfile.tagline || 'Akses cepat semua modul kerja dan catatan bisnis dalam satu tempat.' }}</p>
         </div>
-
-        <!-- Business Metric Snapshot Cards -->
-        <div class="row g-2 mt-3">
-          <div class="col-6 col-md-3">
-            <div class="kpi-mini-card">
-              <span class="kpi-label">Penjualan Hari Ini</span>
-              <div class="kpi-val text-white">{{ formatPrice(kpi.salesToday) }}</div>
-              <small class="kpi-sub">{{ kpi.countToday }} transaksi</small>
-            </div>
-          </div>
-          <div class="col-6 col-md-3">
-            <div class="kpi-mini-card">
-              <span class="kpi-label">Est. Laba Hari Ini</span>
-              <div class="kpi-val text-emerald-light">+{{ formatPrice(kpi.profitToday) }}</div>
-              <small class="kpi-sub">Laba kotor penjualan</small>
-            </div>
-          </div>
-          <div class="col-6 col-md-3">
-            <div class="kpi-mini-card">
-              <span class="kpi-label">Stok Perlu Restock</span>
-              <div class="kpi-val" :class="kpi.lowStockCount > 0 ? 'text-warning' : 'text-white'">{{ kpi.lowStockCount }} Item</div>
-              <router-link to="/stock" class="kpi-sub text-white text-decoration-underline">Cek stok &rarr;</router-link>
-            </div>
-          </div>
-          <div class="col-6 col-md-3">
-            <div class="kpi-mini-card">
-              <span class="kpi-label">Jatuh Tempo Segera</span>
-              <div class="kpi-val" :class="kpi.dueDebtsCount > 0 ? 'text-danger fw-bold' : 'text-white'">{{ kpi.dueDebtsCount }} Catatan</div>
-              <router-link to="/debts" class="kpi-sub text-white text-decoration-underline">Cek utang/piutang &rarr;</router-link>
-            </div>
-          </div>
-        </div>
       </section>
 
       <ion-grid class="menu-grid">
@@ -68,15 +36,19 @@
     </ion-content>
 
     <!-- FAB Gear Button -->
-    <div
+    <button
+      type="button"
       class="fab-gear"
+      aria-label="Atur tampilan menu"
       :style="{ bottom: fabPos.y + 'px', right: fabPos.x + 'px' }"
       @mousedown="startDrag"
       @touchstart.prevent="startDrag"
+      @keydown.enter.prevent="openSettings"
+      @keydown.space.prevent="openSettings"
       :class="{ dragging: isDragging }"
     >
       <ion-icon :icon="settingsOutline" />
-    </div>
+    </button>
 
     <!-- Settings Modal -->
     <ion-modal :is-open="settingsOpen" @didDismiss="settingsOpen = false" class="settings-modal">
@@ -97,9 +69,26 @@
             @dragend="onDragEnd"
             :data-dragging="dragIndex === index"
           >
-            <!-- Drag Handle -->
-            <div class="drag-handle">
-              <ion-icon :icon="reorderTwoOutline" />
+            <!-- Reorder Controls (Touch & Keyboard Accessible) -->
+            <div class="d-flex flex-column gap-1 flex-shrink-0">
+              <button
+                type="button"
+                class="reorder-step-btn"
+                :disabled="index === 0"
+                :aria-label="`Naikkan ${item.name}`"
+                @click="moveItem(index, -1)"
+              >
+                <ion-icon :icon="chevronUpOutline" />
+              </button>
+              <button
+                type="button"
+                class="reorder-step-btn"
+                :disabled="index === settingsItems.length - 1"
+                :aria-label="`Turunkan ${item.name}`"
+                @click="moveItem(index, 1)"
+              >
+                <ion-icon :icon="chevronDownOutline" />
+              </button>
             </div>
 
             <!-- Icon + Info -->
@@ -157,10 +146,10 @@
           <!-- Empty State -->
           <div v-if="upcomingReminders.length === 0" class="empty-state py-5">
             <div class="empty-icon-wrap mb-3">
-              <ion-icon :icon="calendarOutline" style="font-size: 2.8rem; color: #94a3b8;" />
+              <ion-icon :icon="calendarOutline" class="fs-1 text-secondary" />
             </div>
             <h6 class="fw-bold text-dark mb-1">Tidak Ada Agenda</h6>
-            <p class="text-muted text-xs mb-0">Semua tenang! Belum ada pengingat dalam 30 hari ke depan.</p>
+            <p class="text-muted text-xs mb-0">Belum ada pengingat dalam 30 hari ke depan.</p>
           </div>
 
           <!-- Reminder Cards List -->
@@ -243,7 +232,8 @@ import {
   personOutline, cashOutline, timeOutline, cartOutline, layersOutline,
   informationCircleOutline, settingsOutline, closeOutline, reorderTwoOutline,
   alarmOutline, calendarOutline, journalOutline, arrowUpCircleOutline,
-  cardOutline, listOutline, peopleOutline, cloudDownloadOutline, storefrontOutline
+  cardOutline, listOutline, peopleOutline, cloudDownloadOutline, storefrontOutline,
+  chevronUpOutline, chevronDownOutline
 } from 'ionicons/icons'
 
 import { ReminderRepository, getNextOccurrence, daysUntil } from '@/db/reminderRepository'
@@ -288,16 +278,6 @@ export default {
   },
   setup() {
     const storeProfile = businessProfile
-
-    const kpi = ref({
-      salesToday: 0,
-      countToday: 0,
-      profitToday: 0,
-      lowStockCount: 0,
-      dueDebtsCount: 0
-    })
-
-    const formatPrice = (price) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(price || 0)
 
     // ── Menu state ─────────────────────────────────────────────────────────
     const menuItems = ref(loadSettings())
@@ -357,6 +337,15 @@ export default {
     }
     function onDragEnd() { dragIndex.value = null }
 
+    function moveItem(index, direction) {
+      const target = index + direction
+      if (target < 0 || target >= settingsItems.value.length) return
+      const arr = [...settingsItems.value]
+      const [moved] = arr.splice(index, 1)
+      arr.splice(target, 0, moved)
+      settingsItems.value = arr
+    }
+
     // ── FAB drag position ───────────────────────────────────────────────────
     const fabPos = ref({ x: 20, y: 28 })
     const isDragging = ref(false)
@@ -389,6 +378,7 @@ export default {
         document.removeEventListener('touchmove', moveHandler)
         document.removeEventListener('mouseup', upHandler)
         document.removeEventListener('touchend', upHandler)
+        document.removeEventListener('touchcancel', upHandler)
         if (!hasMoved) {
           // Ini tap murni, langsung buka modal tanpa bergantung @click
           openSettings()
@@ -399,6 +389,7 @@ export default {
       document.addEventListener('touchmove', moveHandler, { passive: false })
       document.addEventListener('mouseup', upHandler)
       document.addEventListener('touchend', upHandler)
+      document.addEventListener('touchcancel', upHandler)
     }
 
     // ── Fetch counts ────────────────────────────────────────────────────────
@@ -438,35 +429,8 @@ export default {
         } = await import('../db/repositories')
 
         const allProducts = await ProductRepository.getAll().catch(() => [])
-        const lowStockItems = allProducts.filter(p => p.stock !== null && p.stock !== undefined && p.stock <= 10)
-
         const allSales = await salesRepo.getAll().catch(() => [])
-        const nowLocal = new Date()
-        const todayStr = `${nowLocal.getFullYear()}-${String(nowLocal.getMonth() + 1).padStart(2, '0')}-${String(nowLocal.getDate()).padStart(2, '0')}`
-        const toLocalIsoDate = (val) => {
-          if (!val) return ''
-          const dt = new Date(val)
-          if (isNaN(dt.getTime())) return String(val).slice(0, 10)
-          return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`
-        }
-        const todaySales = allSales.filter(s => s.createdAt && toLocalIsoDate(s.createdAt) === todayStr)
-        const salesToday = todaySales.reduce((sum, s) => sum + Number(s.totalAmount || 0), 0)
-        const profitToday = todaySales.reduce((sum, s) => {
-          if (s.profit !== undefined) return sum + Number(s.profit)
-          const cost = s.totalCost || (Array.isArray(s.items) ? s.items.reduce((is, it) => is + ((it.costPrice || 0) * it.quantity), 0) : 0)
-          return sum + (Number(s.totalAmount || 0) - cost)
-        }, 0)
-
         const allDebts = await debtsRepo.getAll().catch(() => [])
-        const activeDebts = allDebts.filter(d => d.status !== 'Lunas' && d.status !== 'Paid')
-        const dueDebts = activeDebts.filter(d => {
-          if (!d.dueDate) return false
-          const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(d.dueDate))
-          const due = m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : new Date(d.dueDate)
-          const todayMid = new Date(nowLocal.getFullYear(), nowLocal.getMonth(), nowLocal.getDate())
-          const diffDays = Math.round((due.getTime() - todayMid.getTime()) / (1000 * 60 * 60 * 24))
-          return diffDays <= 7
-        })
 
         const allCategories = await CategoryRepository.getAll().catch(() => [])
         const allExpenses = await expensesRepo.getAll().catch(() => [])
@@ -483,14 +447,6 @@ export default {
         updateCount('/cashier', allSales.length)
         updateCount('/expenses', allExpenses.length)
         updateCount('/stock', allStockMutations.length)
-
-        kpi.value = {
-          salesToday,
-          countToday: todaySales.length,
-          profitToday,
-          lowStockCount: lowStockItems.length,
-          dueDebtsCount: dueDebts.length
-        }
       } catch (e) {
         console.error('Gagal memuat count:', e)
       }
@@ -547,13 +503,12 @@ export default {
     return {
       visibleMenuItems,
       storeProfile,
-      kpi,
-      formatPrice,
       settingsOpen, settingsItems,
       openSettings, saveSettings, resetSettings,
-      dragIndex, onDragStart, onDragOver, onDragEnd,
+      dragIndex, onDragStart, onDragOver, onDragEnd, moveItem,
       fabPos, isDragging, startDrag,
       settingsOutline, closeOutline, reorderTwoOutline, calendarOutline, alarmOutline,
+      chevronUpOutline, chevronDownOutline,
       reminderPopupOpen, upcomingReminders,
       getDaysUntil: getDaysUntilSync, getDaysLabel, getDaysClass, formatPopupDate
     }
@@ -562,44 +517,6 @@ export default {
 </script>
 
 <style scoped>
-/* ── Business KPI Snapshot ────────────────────────────── */
-.kpi-mini-card {
-  background: rgba(255, 255, 255, 0.12);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 14px;
-  padding: 10px 12px;
-  display: flex;
-  flex-direction: column;
-  transition: transform 0.15s ease, background 0.15s ease;
-}
-.kpi-mini-card:hover {
-  background: rgba(255, 255, 255, 0.18);
-  transform: translateY(-2px);
-}
-.kpi-label {
-  font-size: 0.7rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: rgba(255, 255, 255, 0.75);
-  font-weight: 700;
-  margin-bottom: 2px;
-}
-.kpi-val {
-  font-size: 1.05rem;
-  font-weight: 800;
-  line-height: 1.2;
-}
-.kpi-sub {
-  font-size: 0.68rem;
-  color: rgba(255, 255, 255, 0.7);
-  margin-top: 3px;
-}
-.text-emerald-light {
-  color: #6ee7b7 !important;
-}
-
 /* ── FAB Gear ─────────────────────────────────────────── */
 .fab-gear {
   position: fixed;
@@ -607,21 +524,20 @@ export default {
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  background: rgba(30, 41, 59, 0.45);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border: 1px solid rgba(255,255,255,0.15);
+  background: #1e293b;
+  border: 1px solid rgba(255,255,255,0.22);
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   transition: background 0.2s, transform 0.2s, opacity 0.2s;
-  opacity: 0.6;
-  box-shadow: 0 4px 16px rgba(0,0,0,0.18);
+  opacity: 0.92;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.24);
   user-select: none;
   touch-action: none;
+  padding: 0;
 }
-.fab-gear:hover { opacity: 1; background: rgba(30,41,59,0.75); }
+.fab-gear:hover, .fab-gear:focus-visible { opacity: 1; background: #0f172a; }
 .fab-gear.dragging { opacity: 0.9; transform: scale(1.1); cursor: grabbing; }
 .fab-gear ion-icon { font-size: 1.4rem; color: #fff; pointer-events: none; }
 
@@ -657,11 +573,23 @@ export default {
 }
 .menu-settings-item.item-disabled { opacity: 0.45; }
 
-.drag-handle {
-  color: #94a3b8;
-  font-size: 1.2rem;
-  flex-shrink: 0;
-  cursor: grab;
+.reorder-step-btn {
+  width: 36px;
+  height: 28px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #475569;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.95rem;
+  cursor: pointer;
+  padding: 0;
+}
+.reorder-step-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
 }
 
 .item-icon-wrap {
@@ -715,8 +643,6 @@ export default {
   height: 42px;
   border-radius: 14px;
   background: rgba(255, 255, 255, 0.2);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
   border: 1px solid rgba(255, 255, 255, 0.25);
   display: flex;
   align-items: center;
@@ -750,8 +676,8 @@ export default {
 }
 
 .reminder-close-btn {
-  width: 34px;
-  height: 34px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
   border: 1px solid rgba(255, 255, 255, 0.2);
   background: rgba(255, 255, 255, 0.16);
@@ -785,9 +711,7 @@ export default {
   display: flex;
   overflow: hidden;
   border-radius: 20px;
-  background: rgba(255, 255, 255, 0.94);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: #ffffff;
   box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
   border: 1px solid rgba(226, 232, 240, 0.8);
   transition: transform 0.15s ease, box-shadow 0.15s ease;
@@ -864,5 +788,38 @@ export default {
   padding: 14px 16px;
   background: #ecf3fd;
   border-top: 1px solid rgba(226, 232, 240, 0.8);
+}
+
+[data-theme="dark"] .settings-hint,
+[data-theme="dark"] .item-desc,
+[data-theme="dark"] .reminder-date-text {
+  color: #94a3b8;
+}
+
+[data-theme="dark"] .menu-settings-item,
+[data-theme="dark"] .reminder-item-card {
+  background: #111827;
+  border-color: #1f2937;
+}
+
+[data-theme="dark"] .item-name,
+[data-theme="dark"] .reminder-title-text {
+  color: #f8fafc;
+}
+
+[data-theme="dark"] .reorder-step-btn,
+[data-theme="dark"] .reminder-emoji-box {
+  background: #1e293b;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+
+[data-theme="dark"] .reminder-modal,
+[data-theme="dark"] .reminder-modal-wrap,
+[data-theme="dark"] .reminder-modal-content,
+[data-theme="dark"] .reminder-modal-footer {
+  --background: #0b1220;
+  background: #0b1220;
+  border-top-color: #1f2937;
 }
 </style>

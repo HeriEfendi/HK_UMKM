@@ -43,6 +43,7 @@
                 :value="formatPrice(summary.total)"
                 :subtitle="`${debts.length} catatan utang`"
                 color="dark"
+                border-color="secondary"
                 :icon="walletOutline"
               />
             </div>
