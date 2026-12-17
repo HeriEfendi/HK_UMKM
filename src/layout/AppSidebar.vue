@@ -1,10 +1,23 @@
 <template>
   <ion-menu content-id="main-content" side="end" class="app-sidebar">
     <ion-content class="sidebar-content">
-      <div class="sidebar-hero">
-        <p class="eyebrow">Workspace</p>
-        <h2>Menu Aplikasi</h2>
-        <p>Akses cepat modul kerja, keuangan, supply chain, dan pengaturan.</p>
+      <div class="sidebar-header d-flex align-items-center justify-content-between">
+        <span class="sidebar-title">Menu</span>
+        <div class="d-flex align-items-center gap-2">
+          <button
+            type="button"
+            class="sidebar-theme-btn d-flex align-items-center gap-1"
+            :aria-label="`Tema saat ini: ${currentThemeMeta.label}. Ketuk untuk ganti tema`"
+            :title="`Tema: ${currentThemeMeta.label}`"
+            @click="cycleTheme"
+          >
+            <ion-icon :icon="currentThemeMeta.icon" />
+            <span>{{ currentThemeMeta.label }}</span>
+          </button>
+          <button type="button" class="sidebar-close-btn" aria-label="Tutup menu" @click="closeMenu">
+            <ion-icon :icon="closeOutline" />
+          </button>
+        </div>
       </div>
 
       <div class="sidebar-section" v-for="group in menuGroups" :key="group.title">
@@ -45,13 +58,29 @@
 </template>
 
 <script>
+import { computed } from 'vue';
+import { useStore } from 'vuex';
 import { IonMenu, IonContent, IonList, IonItem, IonLabel, IonIcon, menuController } from '@ionic/vue';
-import { checkmarkCircleOutline, documentTextOutline, walletOutline, arrowDownCircleOutline, arrowUpCircleOutline, cardOutline, basketOutline, listOutline, peopleOutline, personOutline, logOutOutline, timeOutline, cartOutline, layersOutline, informationCircleOutline, cloudDownloadOutline, alarmOutline, journalOutline } from 'ionicons/icons';
+import { checkmarkCircleOutline, documentTextOutline, walletOutline, arrowDownCircleOutline, arrowUpCircleOutline, cardOutline, basketOutline, listOutline, peopleOutline, personOutline, logOutOutline, timeOutline, cartOutline, layersOutline, informationCircleOutline, cloudDownloadOutline, alarmOutline, journalOutline, closeOutline, sunnyOutline, moonOutline, phonePortraitOutline } from 'ionicons/icons';
 
 export default {
   name: 'AppSidebar',
   components: { IonMenu, IonContent, IonList, IonItem, IonLabel, IonIcon },
   setup() {
+    const store = useStore()
+    const currentTheme = computed(() => store.state.theme)
+    const themeOptions = [
+      { value: 'light', label: 'Terang', icon: sunnyOutline },
+      { value: 'dark', label: 'Gelap', icon: moonOutline },
+      { value: 'system', label: 'Sistem', icon: phonePortraitOutline },
+    ]
+    const currentThemeMeta = computed(() => themeOptions.find(o => o.value === currentTheme.value) || themeOptions[2])
+    const cycleTheme = () => {
+      const idx = themeOptions.findIndex(o => o.value === currentTheme.value)
+      const next = themeOptions[(idx + 1) % themeOptions.length]
+      store.commit('setTheme', next.value)
+    }
+
     const menuGroups = [
       {
         title: 'Personal',
@@ -99,7 +128,7 @@ export default {
       else window.close()
     }
 
-    return { menuGroups, exitApp, logOutOutline, closeMenu }
+    return { menuGroups, exitApp, logOutOutline, closeOutline, closeMenu, currentThemeMeta, cycleTheme }
   },
 }
 </script>
@@ -113,29 +142,28 @@ export default {
   --background: linear-gradient(180deg, #ecf3fd 0%, #f8fbff 48%, #ffffff 100%);
 }
 
-.sidebar-hero {
-  margin: 16px 14px 12px;
-  padding: 18px;
-  border-radius: 26px;
-  color: white;
-  background:
-    radial-gradient(circle at top right, rgba(255,255,255,.34), transparent 34%),
-    linear-gradient(135deg, #0f766e 0%, #2563eb 54%, #7c3aed 100%);
-  box-shadow: 0 18px 40px rgba(37, 99, 235, .20);
+.sidebar-header {
+  padding: 12px 12px 6px 16px;
 }
 
-.sidebar-hero h2 {
-  margin: 0;
-  font-size: 1.35rem;
-  line-height: 1.1;
-  font-weight: 900;
+.sidebar-title {
+  font-size: 1rem;
+  font-weight: 800;
+  color: #0f172a;
 }
 
-.sidebar-hero p:last-child {
-  margin: 8px 0 0;
-  font-size: .86rem;
-  line-height: 1.4;
-  opacity: .86;
+.sidebar-close-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  background: rgba(255, 255, 255, 0.85);
+  color: #334155;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  cursor: pointer;
 }
 
 .sidebar-section {
@@ -204,5 +232,62 @@ export default {
 .danger-item {
   --accent: #dc2626;
   margin: 0 10px 18px;
+}
+
+[data-theme="dark"] .sidebar-title {
+  color: #f8fafc;
+}
+
+.sidebar-theme-btn {
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  background: rgba(255, 255, 255, 0.85);
+  color: #334155;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sidebar-theme-btn ion-icon {
+  font-size: 1rem;
+}
+
+[data-theme="dark"] .sidebar-close-btn,
+[data-theme="dark"] .sidebar-theme-btn {
+  background: #1e293b;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+
+[data-theme="dark"] .sidebar-content {
+  --background: linear-gradient(180deg, #0b1220 0%, #030712 100%);
+}
+
+[data-theme="dark"] .section-title {
+  color: #94a3b8;
+}
+
+[data-theme="dark"] .sidebar-item {
+  --background: #111827;
+  border-color: #1f2937;
+}
+
+[data-theme="dark"] .sidebar-item.router-link-active,
+[data-theme="dark"] .sidebar-item:active {
+  --background: color-mix(in srgb, var(--accent) 18%, #111827);
+}
+
+[data-theme="dark"] .sidebar-icon {
+  background: color-mix(in srgb, var(--accent, #2563eb) 18%, #111827);
+}
+
+[data-theme="dark"] .sidebar-item h3 {
+  color: #f8fafc;
+}
+
+[data-theme="dark"] .sidebar-item p {
+  color: #94a3b8;
 }
 </style>

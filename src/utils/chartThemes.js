@@ -1,4 +1,5 @@
 import * as echarts from 'echarts/core'
+import store, { resolveEffectiveTheme } from '@/store'
 
 export const CHART_PALETTE = [
   '#10b981', // emerald
@@ -12,6 +13,37 @@ export const CHART_PALETTE = [
   '#14b8a6', // teal
   '#f97316'  // orange
 ]
+
+export const CHART_PALETTE_DARK = [
+  '#059669', // emerald muted
+  '#2563eb', // blue muted
+  '#d97706', // amber muted
+  '#dc2626', // red muted
+  '#7c3aed', // violet muted
+  '#0891b2', // cyan muted
+  '#db2777', // pink muted
+  '#4f46e5', // indigo muted
+  '#0d9488', // teal muted
+  '#c2410c'  // orange muted
+]
+
+export const getChartColors = () => {
+  const isDark = resolveEffectiveTheme(store.state.theme) === 'dark'
+  return {
+    isDark,
+    palette: isDark ? CHART_PALETTE_DARK : CHART_PALETTE,
+    surfaceBorder: isDark ? '#182234' : '#ffffff',
+    splitLine: isDark ? '#263449' : '#f1f5f9',
+    axisLine: isDark ? '#334155' : '#e2e8f0',
+    text: isDark ? '#94a3b8' : '#64748b',
+    income: isDark ? '#059669' : '#10b981',
+    expense: isDark ? '#dc2626' : '#ef4444',
+    primary: isDark ? '#2563eb' : '#3b82f6',
+    indigo: isDark ? '#4f46e5' : '#6366f1',
+    teal: isDark ? '#0f766e' : '#0d9488',
+    orange: isDark ? '#c2410c' : '#ea580c',
+  }
+}
 
 export const formatIDR = (val) => {
   return new Intl.NumberFormat('id-ID', {

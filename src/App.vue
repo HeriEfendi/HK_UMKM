@@ -14,6 +14,7 @@ import { provide, onMounted, onUnmounted } from 'vue';
 import { useStore } from 'vuex';
 import { useRouter, useRoute } from 'vue-router';
 import { App } from '@capacitor/app';
+import { applyTheme } from './store';
 
 export default {
   name: 'App',
@@ -26,6 +27,13 @@ export default {
 
     let lastBackPress = 0;
     let backListener;
+    let mediaQuery;
+
+    const handleSystemThemeChange = () => {
+      if (store.state.theme === 'system') {
+        applyTheme('system');
+      }
+    };
 
     const handleBackButton = async ({ canGoBack }) => {
       // Nested detail pages must return to their list page.
@@ -53,10 +61,16 @@ export default {
     };
 
     onMounted(async () => {
+      applyTheme(store.state.theme);
+      if (typeof window !== 'undefined' && window.matchMedia) {
+        mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+        mediaQuery.addEventListener?.('change', handleSystemThemeChange);
+      }
       backListener = await App.addListener('backButton', handleBackButton);
     });
 
     onUnmounted(() => {
+      mediaQuery?.removeEventListener?.('change', handleSystemThemeChange);
       backListener?.remove();
     });
   },
