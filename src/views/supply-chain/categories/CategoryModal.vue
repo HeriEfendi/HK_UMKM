@@ -30,14 +30,15 @@
           <!-- Pilihan Warna Tag -->
           <div class="field-group">
             <label class="app-field-label">Warna Aksen</label>
-            <div class="d-flex flex-wrap gap-2 pt-1">
+            <div class="d-flex flex-nowrap gap-2 py-1 overflow-x-auto">
               <button
                 type="button"
                 v-for="c in colorOptions"
                 :key="c"
-                class="color-chip-btn"
+                class="color-chip-btn flex-shrink-0"
                 :style="{ background: c }"
                 :class="{ active: selectedColor === c }"
+                :aria-label="`Pilih warna ${c}`"
                 @click="selectedColor = c"
               >
                 <ion-icon v-if="selectedColor === c" :icon="checkmarkOutline" class="text-white" />
@@ -78,11 +79,9 @@
 import { ref, computed, watch } from 'vue'
 import { IonModal, IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonIcon, IonContent } from '@ionic/vue';
 import { showAppToast } from '../../../composables/useAppDialog';
-import {
-  checkmarkOutline, fastFoodOutline, cafeOutline, shirtOutline,
-  colorPaletteOutline, sparklesOutline, basketOutline, pricetagOutline
-} from 'ionicons/icons';
+import { checkmarkOutline } from 'ionicons/icons';
 import { CategoryRepository } from '../../../db/repositories'
+import { CATEGORY_COLORS, CATEGORY_ICONS, getCategoryIcon } from '../../../utils/categoryOptions'
 
 export default {
   name: 'CategoryModal',
@@ -94,31 +93,10 @@ export default {
     const selectedColor = ref('#10b981')
     const selectedIcon = ref('food')
 
-    const colorOptions = [
-      '#10b981', // emerald
-      '#0ea5e9', // sky
-      '#6366f1', // indigo
-      '#8b5cf6', // purple
-      '#f59e0b', // amber
-      '#ef4444', // red
-      '#ec4899', // pink
-      '#475569', // slate
-    ]
+    const colorOptions = CATEGORY_COLORS
+    const iconOptions = CATEGORY_ICONS
 
-    const iconOptions = [
-      { name: 'food', label: 'Makanan', icon: fastFoodOutline },
-      { name: 'drink', label: 'Minuman', icon: cafeOutline },
-      { name: 'fashion', label: 'Pakaian', icon: shirtOutline },
-      { name: 'craft', label: 'Kerajinan', icon: colorPaletteOutline },
-      { name: 'retail', label: 'Sembako', icon: basketOutline },
-      { name: 'featured', label: 'Spesial', icon: sparklesOutline },
-      { name: 'tag', label: 'Umum', icon: pricetagOutline },
-    ]
-
-    const selectedIconObj = computed(() => {
-      const match = iconOptions.find(i => i.name === selectedIcon.value)
-      return match ? match.icon : pricetagOutline
-    })
+    const selectedIconObj = computed(() => getCategoryIcon(selectedIcon.value))
 
     const loadCategory = async () => {
       if (props.categoryId) {

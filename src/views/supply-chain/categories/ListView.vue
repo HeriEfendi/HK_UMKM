@@ -103,11 +103,8 @@ import { ref, computed, onMounted } from 'vue'
 import { CategoryRepository, ProductRepository } from '../../../db/repositories'
 import { IonPage, IonContent, IonHeader, IonToolbar, IonTitle, IonButton, IonIcon, IonButtons, onIonViewWillEnter, IonInfiniteScroll, IonInfiniteScrollContent } from '@ionic/vue';
 import { showAppToast, showConfirm } from '../../../composables/useAppDialog';
-import {
-  addOutline, trashOutline, createOutline, listOutline,
-  fastFoodOutline, cafeOutline, shirtOutline, colorPaletteOutline,
-  sparklesOutline, basketOutline, pricetagOutline
-} from 'ionicons/icons';
+import { addOutline, trashOutline, createOutline, listOutline } from 'ionicons/icons';
+import { getCategoryIcon } from '../../../utils/categoryOptions'
 import CategoryModal from './CategoryModal.vue'
 
 export default {
@@ -162,18 +159,7 @@ export default {
       return products.value.reduce((sum, p) => sum + (Number(p.stock || 0) * Number(p.price || 0)), 0)
     })
 
-    const getCatIcon = (iconName) => {
-      const map = {
-        food: fastFoodOutline,
-        drink: cafeOutline,
-        fashion: shirtOutline,
-        craft: colorPaletteOutline,
-        retail: basketOutline,
-        featured: sparklesOutline,
-        tag: pricetagOutline
-      }
-      return map[iconName] || pricetagOutline
-    }
+    const getCatIcon = (iconName) => getCategoryIcon(iconName)
 
     const editCategory = (id) => {
       selectedCategoryId.value = id
