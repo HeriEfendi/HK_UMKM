@@ -38,7 +38,6 @@ import { VChart } from './plugins/echarts'
 
 // Styles
 import 'bootstrap/dist/css/bootstrap.min.css'
-import '@fortawesome/fontawesome-free/css/all.min.css'
 import './style.css'
 
 // Bootstrap JS
